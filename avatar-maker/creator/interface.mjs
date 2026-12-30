@@ -1,6 +1,6 @@
 import { tones,regions } from './capture.mjs';
 import { icon,hydrate,$ } from './stage.mjs';
-import { types,cap,slots,lineTitle,outfitName,pieceName,hairName,themes,match } from './options.mjs';
+import { types,cap,slots,lineTitle,outfitName,pieceName,hairName,match } from './options.mjs';
 import { lines,kitList,Kit3D,Hair,CLASSIC } from './studio.mjs';
 
 export const esc=v=>String(v??'').replace(/[&"'<>]/g,a=>({'&':'&amp;','"':'&quot;',"'":'&#39;','<':'&lt;','>':'&gt;'}[a]));
@@ -57,8 +57,7 @@ export function bar(type,filters){
   let left=slots[type]?chips(slots[type],f.slot):'';
   if(type==='classic')left+=pick('line','Collection',{all:'All styles',...lines,fresh:'New mixes'},f.line,true);
   if(type==='wear')left+=pick('shape','Garment',{all:'All shapes',...Object.fromEntries(kitList.filter(g=>g.kind===(f.slot?'bottom':'top')).map(g=>[g.name,g.title]))},f.shape,true);
-  if(type==='face'&&f.slot===1)left+=pick('theme','Theme',{all:'All themes',...named(themes)},f.theme,true);
-  if(type==='face'&&f.slot===0)left+=action('tune','sliders','Edit');
+  if(type==='face'&&f.slot!==2)left+=action('tune','sliders','Edit');
   if(type==='hair')left+=action('tune','sliders','Color');
   if(type==='body')left='<h2>Body</h2>'+action('studio','scissors','Studio tools');
   if(type==='gear')left='<h2>Accessories</h2>'+action('clearGear','trash_can','Clear');

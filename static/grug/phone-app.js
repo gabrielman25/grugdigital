@@ -572,7 +572,7 @@
     var g = D.createElement('nav'); g.className = 'pa-apps'; g.setAttribute('aria-label', 'Apps');
     g.innerHTML = [
       ['Avatar Maker', '/avatar-maker/', '/avatar-maker/icons/icon-192.png'], ['Skins', '/minecraft-skins/', '/static/grug/menu-previews/skins.webp'], ['Skin converter', '/skins/', '/static/grug/tools/roblox-import-demo-result.webp'],
-      ['Faces', '/roblox-faces/', '/static/grug/experimental/roblox-faces.webp'], ['People', '/asset-studio/characters/', '/static/grug/menu-previews/grugsapiens.webp'], ['Chains', '/roblox-custom-chain-maker/', '/roblox-custom-chain-maker/menu-preview.webp'],
+      ['Faces', '/roblox-classic-clothing/?kind=faces&view=browse', '/static/grug/experimental/roblox-faces.webp'], ['People', '/asset-studio/characters/', '/static/grug/menu-previews/grugsapiens.webp'], ['Chains', '/roblox-custom-chain-maker/', '/roblox-custom-chain-maker/menu-preview.webp'],
       ['Skies', '/roblox-skyboxes/', '/static/grug/experimental/roblox-skyboxes.webp'], ['Cars', '/roblox-car-maker/', '/roblox-car-maker/menu-preview.webp']
     ].map(function (l) { return '<a href="' + l[1] + '"><img src="' + l[2] + '" alt="" width="192" height="192" decoding="async">' + l[0] + '</a>'; }).join('');
     col.prepend(f, g);

@@ -1,3 +1,4 @@
+import {sketchCanvas,loadSketches} from './sketch-face.mjs';
 import { layer,tailored } from './capture.mjs';
 import { Hair,HairGen,HairMesh } from '../engines/hair.mjs';
 import { Kit3D } from '../engines/kit.mjs';
@@ -37,6 +38,7 @@ export function pixels(data,w=585,h=559){
   return c;
 }
 export function decal(face,size=DECAL){
+  if(face?.sketch===1)return sketchCanvas(face,size);
   const d=drawFace(face,{size});
   return pixels(d.data,d.size,d.size);
 }
@@ -54,7 +56,7 @@ export const kitList=Kit3D.GARMENTS;
 export const isSlot=(d,slot)=>!!d&&kitList.some(g=>g.kind===slot&&g.name===d.name);
 const sources=Promise.all([engineJSON('catalog'),engineJSON('pieces'),engineJSON('r15'),read('starter/first.json').then(r=>r.json()),read('illustrated/index.json').then(r=>r.json())]);
 export let catalog,pieces,skeleton,starters,illustrated;
-export const loaded=sources.then(v=>{[catalog,pieces,skeleton,starters,illustrated]=v});
+export const loaded=Promise.all([sources,loadSketches()]).then(([v])=>v).then(v=>{[catalog,pieces,skeleton,starters,illustrated]=v});
 let maker;
 async function classic(){
   if(!maker)maker=Promise.all([import('../engines/classic.mjs'),engineJSON('collections'),engineJSON('kimi')])

@@ -2,19 +2,29 @@
 <html lang="en" data-g-accent="blue">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Roblox Clothing &amp; Accessories Catalog | Grug Digital</title>
-<meta name="description" content="Browse original Roblox Classic shirts, pants, hairstyles, accessories and fitted 3D wear. Preview designs; downloads require a Grug commercial license.">
+<title>Roblox Clothing, Accessories &amp; Illustrated Faces | Grug Digital</title>
+<meta name="description" content="Copy Roblox face IDs, mix hand-drawn features and save a free PNG. Explore Classic clothing, accessories and fitted 3D wear with licensed downloads.">
 <link rel="canonical" href="https://grugdigital.com/roblox-classic-clothing/">
-<meta property="og:title" content="Roblox Clothing &amp; Accessories Catalog | Grug Digital"><meta property="og:description" content="Browse original Roblox Classic shirts, pants, hairstyles, accessories and fitted 3D wear. Preview designs; downloads require a Grug commercial license.">
+<meta property="og:title" content="Roblox Clothing, Accessories &amp; Illustrated Faces | Grug Digital"><meta property="og:description" content="Copy Roblox face IDs, mix hand-drawn features and save a free PNG. Explore Classic clothing, accessories and fitted 3D wear with licensed downloads.">
 <link rel="icon" href="/static/grug/logo-tile.svg">
 <link rel="stylesheet" href="/static/grug/grug.css"><link rel="stylesheet" href="/static/grug/menu.css">
 <link rel="stylesheet" href="/static/grug/generated-catalog.css"><link rel="stylesheet" href="/roblox-accessories/accessories.css">
 <script defer src="/static/grug/grug.js"></script><script defer src="/static/grug/menu.js"></script>
+<link rel="stylesheet" href="./illustrated.css">
 </head>
 <body class="g-root" data-catalog="clothing">
 <nav class="g-nav" aria-label="Grug Digital"><a href="/" aria-label="Home"><span data-g-logo="lockup"></span></a><div class="g-nav-links"><a href="/asset-studio/">Asset Studio</a><button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button></div></nav>
 <main class="gc-main">
  <div class="gc-toolbar"><label class="gc-search"><i data-g-icon="magnifying_glass"></i><input id="gcSearch" type="search" maxlength="80" aria-label="Search designs" placeholder="Search clothes, glasses, hair…"></label><div class="gc-tools"><label class="gc-studio-switcher" data-studio-switcher="wearables"></label><button id="gcMobileFilters" class="g-btn gc-filter-toggle" aria-controls="gcFilters" aria-expanded="false" type="button">Filters</button><button id="gcShuffle" class="g-btn g-btn--primary" type="button"><i data-g-icon="dice"></i>Shuffle</button><button id="gcLicense" class="g-btn" type="button">License</button><a class="g-btn gc-convert" href="/skins/">Convert Roblox avatar</a></div></div>
- <section class="gc-content"><aside class="gc-sidebar"><div id="gcFilters"></div><p class="gc-note">Original Grug designs. Browse freely; downloads require an active <a href="https://polysw.itch.io/pack-shack-license">commercial license</a>. <a href="/avatar-maker/">Open Avatar Maker</a>.</p></aside><div><div id="gcCompactFilters" class="gc-market-filters" aria-label="Catalog filters"></div><div class="gc-results-head"><h2 id="gcResultTitle">All designs</h2><p id="gcCount">Generated as you browse</p></div><div id="gcStatus" class="gc-feedback" role="status"></div><div id="gcGrid" class="gc-grid" aria-label="Wearables catalog"></div><div class="gc-sentinel"><button class="g-btn" id="gcMore">Load more</button></div></div></section>
-</main><script type="module" src="./wearables.mjs"></script><script type="module" src="/static/grug/studio-switcher.mjs"></script>
+ <section class="gc-content"><aside class="gc-sidebar"><div id="gcFilters"></div><p class="gc-note">Face IDs and custom sketch PNGs are free. Other downloads require an active <a href="https://polysw.itch.io/pack-shack-license">commercial license</a>. <a href="/avatar-maker/">Open Avatar Maker</a>.</p></aside><div><section id="ffPanel" hidden aria-label="Illustrated faces">
+  <label class="ff-toggle"><input type="checkbox" role="switch" id="ffIDs" checked>Roblox IDs only</label>
+  <select id="ffGroup" aria-label="Face collection"></select>
+  <div class="ff-choices"><button type="button" id="ffTry" class="g-btn">Try anime on R6</button><button type="button" class="g-btn" id="ffNew">Mix a face</button></div>
+  <span id="ffHint"></span><a href="https://polysw.itch.io/face-maker-for-roblox" class="ff-pack" rel="noopener noreferrer" target="_blank">36 original PNGs · $1</a></section>
+  <div id="gcCompactFilters"  class="gc-market-filters" aria-label="Catalog filters"></div><div class="gc-results-head"><h2 id="gcResultTitle">All designs</h2><p id="gcCount">Generated as you browse</p></div><div id="gcStatus" class="gc-feedback" role="status"></div><div id="gcGrid" class="gc-grid" aria-label="Wearables catalog"></div><div class="gc-sentinel"><button class="g-btn" id="gcMore">Load more</button></div></div></section>
+</main>
+<dialog aria-label="Try anime faces on R6" id="ffR6"><header><strong>Anime faces on R6</strong><button type="button" class="g-btn">Done</button></header>
+ <div id="ffLoading" role="status">Loading the R6 preview…</div><div id="r6-try" role="region" aria-label="Try anime faces on an R6 avatar"></div>
+</dialog>
+<script type="module" src="./wearables.mjs"></script><script type="module" src="/static/grug/studio-switcher.mjs"></script>
 </body></html>
