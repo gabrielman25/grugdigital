@@ -215,9 +215,35 @@ function loadWords(){
 export function connect(instance){
  studio=instance;
  if(/^#ask(?:-|$)/.test(location.hash))loadWords();
- studio?.host?.addEventListener('focusin',event=>{
+ const host=studio?.host;
+ host?.addEventListener('focusin',event=>{
    if(!words&&event.target.matches('.chat textarea'))loadWords();
  });
+ // Click and Enter both submit this native form. On a cold connection the
+ // synchronous router must not treat a pending import as a negative match.
+ // Resume the original submit at most once, only for the same draft + chat.
+ const waiting=new WeakSet();
+ host?.addEventListener('submit',event=>{
+   const form=event.target, field=form.querySelector('.chat textarea');
+   if(words || !field?.value.trim() || !form.closest('.chat'))return;
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   if(waiting.has(form))return;
+   waiting.add(form);
+   const draft=field.value, chat=studio.chat?.open, url=location.href;
+   form.setAttribute('aria-busy','true');
+   loadWords().then(ready=>{
+     waiting.delete(form);
+     form.removeAttribute('aria-busy');
+     if(!form.isConnected || field.value!==draft || studio.chat?.open!==chat || location.href!==url)return;
+     if(ready)form.requestSubmit();
+     else {
+       field.setCustomValidity('I could not load the word map. Your question is still here. Reload to try again.');
+       field.reportValidity();
+       field.setCustomValidity('');
+     }
+   });
+ },true);
 }
 function route(text,log){
  const legacy=recognize(text,log);
@@ -229,7 +255,7 @@ window.GrugCatalogMegan={
    return start?words.answer(studio,start,log,reply):reply(text,log);
  },
  mount,
- recognize(text,log){return recognize(text,log)||route(text,log)},
+ recognize(text,log){return recognize(text,log)||(!words&&!!loading)||route(text,log)},
  get suggestions(){
    loadWords();
    return [...suggestions,'Make a medieval wooden throne','Define a satchel','Find Sims 4 décor'];

@@ -81,3 +81,20 @@
   .mg-result small{font-size:12px}
   .mg-result b{font-size:13px;padding:10px 12px}
 }
+
+/* The summary stays compact above Studio's model cards. */
+.chat .mg-reason[open] {width:100%;padding:2px 15px 7px}
+.chat .mg-reason .mg-row {display:grid;grid-template-columns:9em 1fr;gap:0 10px}
+.chat .mg-reason .mg-row strong {font-weight:650}
+.chat .mg-reason .mg-row span {min-width:0}
+.chat .mg-reason .mg-grammar {color:var(--mut);font-size:13px}
+.chat .mg-settings {margin-top:3px}
+.chat .mg-settings summary {text-decoration:underline;text-underline-offset:.18em;min-height:34px}
+.chat .mg-settings[open] summary {margin-bottom:0}
+.chat .mg-settings[open] p {margin-bottom:7px}
+@container(max-width:500px){
+  .chat .mg-reason[open] {padding-inline:12px}
+  .chat .mg-reason .mg-row {grid-template-columns:7em 1fr;gap:0 8px}
+  .chat .mg-settings summary {min-height:44px}
+  .chat .mg-reason summary {gap:8px}
+}

@@ -153,7 +153,7 @@ def sources():
 def registry(raw, src, senses):
     studio, kinds, models, groups, count, release, pages = src
     check(raw["schema"] == SCHEMA, "Unknown tag schema")
-    check(set(raw) == {"schema", "concepts", "tags", "pages", "controls", "categories"}, "Unknown registry section")
+    check(set(raw) == {"schema", "concepts", "tags", "pages", "controls", "categories", "profiles"}, "Unknown registry section")
     routes = {p["url"]: p for p in pages}
     for url, phrases in raw["pages"].items():
         check(url in routes, f"No known tool at {url}")
@@ -208,11 +208,37 @@ def registry(raw, src, senses):
             check(cursor in categories and cursor not in chain, f"Missing or circular parent {cursor}")
             chain.add(cursor)
             cursor = categories[cursor].get("parent")
+    profiles = raw["profiles"]
+    stock = read("asset-studio/stock.json")["kinds"]
+    for code, spec in profiles.items():
+        asset = spec["asset"]
+        check(re.fullmatch("[a-z][a-z0-9-]*", code) and asset in models and models[asset][4]
+              and not kinds[asset].get("scene"), f"No procedural model for {code}")
+        check(set(spec) <= {"asset", "locks", "color", "reason", "signals", "accents", "stock"}
+              and spec["reason"].strip() and spec["color"] in spec["locks"], f"Incomplete profile {code}")
+        choices(asset, spec["locks"])
+        check(spec["color"] in kinds[asset]["color"], f"Unsupported color field {code}")
+        for tag in spec.get("signals", []):
+            check(tag in tags and tag.split(":")[0] in {"style", "theme", "material"}, f"Unknown trait {tag}")
+        for tag in spec.get("accents", []):
+            check(tag in tags and tag.startswith("color:"), f"Unknown accent {tag}")
+        if "stock" in spec:
+            seed, expected = spec["stock"]
+            shelf = stock[asset]
+            item = next((r for r in shelf["rows"] if r[0] == seed), None)
+            check(item and expected, f"Missing finder example {code}")
+            fields = dict(zip(shelf["keys"], item[1:]))
+            check(all(fields.get(k) == v for k, v in expected.items()), f"Stale finder example {code}")
+            # Stock sheets use six tiles per row (Studio's 400 x 320 contract).
+            # Share the actual preset tile instead of an unrelated family icon.
+            check(not kinds[asset].get("tile"), f"Nonstandard stock tile for {code}")
+            spec["stock"] = [seed, fields["~name"], shelf["rows"].index(item)]
+    used = set()
     names = {}
     for key, entry in concepts.items():
         check(key.startswith("object:"), "Use an object ID for a lexical root")
         check(set(entry) <= {"names", "sense", "depth", "asset", "closest", "pages", "wear",
-                             "locks", "label", "related", "note", "hint", "facets"}, f"Unknown field in {key}")
+                             "locks", "label", "related", "note", "hint", "facets", "category", "looks"}, f"Unknown field in {key}")
         check(entry.get("names"), f"Empty concept {key}")
         for name in entry["names"]:
             word = norm(name)
@@ -224,6 +250,7 @@ def registry(raw, src, senses):
             syn = senses[lemma][int(rank)-1]
             check(syn not in roots and 0 <= entry.get("depth", 0) <= 5, f"Duplicate sense / unsafe depth {key}")
             entry["sense"] = syn
+            entry["reading"] = [lemma, int(rank), len(senses[lemma])]
             roots[syn] = (key, entry.get("depth", 0))
         if "asset" in entry:
             check(entry["asset"] in models, f"Missing asset for {key}")
@@ -234,10 +261,27 @@ def registry(raw, src, senses):
             check(entry["wear"] in ("satchel", "outfit", "skin"), f"Missing native adapter {key}")
         for tag in entry.get("facets", []):
             check(tag in tags, f"Unknown facet {key}/{tag}")
+        if "category" in entry:
+            check(entry["category"] in categories, f"Unknown category for {key}")
+        looks = entry.get("looks", [])
+        for i, rule in enumerate(looks):
+            code = rule["use"]
+            check(entry.get("asset") and code in profiles and set(rule) <= {"use", "when", "without", "names"},
+                  f"Invalid profile rule for {key}")
+            check(len(rule) > 1 or (i == len(looks)-1 and profiles[code]["asset"] == entry["asset"]),
+                  f"Put the default last and use the default asset for {key}")
+            for tag in rule.get("when", []) + rule.get("without", []):
+                check(tag in tags or tag in concepts, f"Unknown context {key}/{tag}")
+            for term in rule.get("names", []):
+                check(term in entry["names"], f"Unrecognized alias {key}/{term}")
+            if profiles[code]["asset"] != entry["asset"]:
+                check(not entry.get("locks") and entry.get("closest"), f"Invalid alternate for {key}")
+            used.add(code)
         for ref in entry.get("related", []):
             check(ref in concepts and ref != key, f"Broken relation on {key}")
         for url in entry.get("pages", []):
             check(url in routes, f"Missing page for {key}")
+    check(used == set(profiles), "Unused appearance profile")
     for asset, rules in raw["controls"].items():
         check(asset in models and models[asset][4], f"No generator for {asset}")
         for mod, locks in rules.items():
@@ -245,7 +289,7 @@ def registry(raw, src, senses):
             choices(asset, locks)
     return dict(schema=SCHEMA, buckets=BUCKETS, release=release, models=models, groups=groups,
                 pages=pages, concepts=concepts, tags=tags, controls=raw["controls"],
-                categories=categories), roots, parents
+                categories=categories, profiles=profiles), roots, parents
 
 
 def bucket(text):
@@ -342,7 +386,7 @@ def build(archive):
                  assets=len(r["models"]), groups=len(r["groups"]), stock=src[4], release=src[5],
                  pages=len(r["pages"]), concepts=len(r["concepts"]), roots=len(roots),
                  relatedSynsets=len(nearest)-len(roots), directLemmas=exact, extendedLemmas=related,
-                 tags=len(r["tags"]), spellings=sum(map(len, r["tags"].values())),
+                 profiles=len(r["profiles"]), tags=len(r["tags"]), spellings=sum(map(len, r["tags"].values())),
                  exceptionForms=len(r["exceptions"]), dictionaryRaw=raw_size,
                  dictionaryGzip=sum(len(v) for k, v in files.items() if k.endswith(".bin")),
                  registryRaw=len(files["registry.mjs"]), registryGzip=len(gzip.compress(files["registry.mjs"], mtime=0)))

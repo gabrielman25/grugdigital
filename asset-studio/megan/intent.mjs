@@ -2,6 +2,7 @@
 // A null decision belongs to the original conversation (including its scene,
 // people, cart and follow-up handlers). Do not send the prompt to a service.
 import R from './registry.mjs';
+import {voice,finderLine} from './voice.mjs';
 import {normalize as clean, forms, lookup, definition} from './dictionary.mjs';
 import {pathFor, propertiesFor, modelCategories} from './taxonomy.mjs';
 
@@ -82,6 +83,13 @@ function term(text) {
     if (hit.count===1 && end<words.length && tags.has(hit.spelling) &&
         !loose.test(words[end]) && !tags.has(words[end])) continue;
     top = hit;
+  }
+  // A qualified head outranks an equally short trait used as a noun.
+  // “Volcano with lava” describes a volcano, not a second request for lava.
+  if (top && tags.has(top.spelling) && top.start>0) {
+    const before = words.slice(0,top.start);
+    const earlier = phrase(before,aliases,before.at(-1)==='with'?before.length-1:before.length);
+    if (earlier && R.concepts[earlier.value]?.looks) top=earlier;
   }
   if (!top) return {word:'',...extract(text)};
   const other = words.slice(0,top.start).concat(words.slice(top.end)).join(' ');
@@ -197,7 +205,7 @@ function pass(text, log, knows) {
   if (/\bbass\b/.test(yes) && !part) {
     const music = /\b(?:music|musical|stage|guitar|instrument|gig|band|concert|strings?|electric)\b/.test(yes);
     const fish = /\b(?:fish|water|aquatic|fishing|lake|river|fishery|pond|freshwater|tank|aquarium)\b/.test(yes);
-    if (music===fish) return {kind:'clarify',subject:'bass',mode:!!def,say:'Do you mean a bass guitar or a fish?',chips:['Bass guitar','Freshwater bass'],links:[],tags:[]};
+    if (music===fish) return {kind:'clarify',subject:'bass',mode:!!def,say:voice.bass,chips:['Bass guitar','Freshwater bass'],links:[],tags:[]};
     return {kind:'word',key:music?'object:bass-instrument':'object:bass-fish',word:'bass',ids:all.ids,omit,define:!!def,grammar:grammarHints};
   }
   if ((!def || nav) && !(wantsWatch && !all.ids.includes('platform:minecraft'))) {
@@ -217,6 +225,11 @@ function pass(text, log, knows) {
   if (hit.key==='object:skin' && !def && !no) return;
   if (hit.key && R.concepts[hit.key].wear==='outfit' && !def && !/^(?:(?:make|a|an|roblox|me|i|want) )*(?:outfit|clothes|clothing set)$/.test(yes)) return;
   if (hit.key==='object:watch' && !wantsWatch && !def) return;
+  const profiled=access(R.concepts,hit.key)?.looks;
+  if (profiled && !def && hit.rest.length && !nav && !/\b(?:and|plus|room|scene|landscape|portrait|person|avatar|character|npc)\b/.test(yes)) {
+    // Unknown qualifiers should not let the scene search take over.
+    return {kind:'clarify',subject:'modifier',say:'I recognize “'+safeWord(hit.word)+'”, but I cannot place “'+safeWord(hit.rest.join(' '))+'”. Which detail matters most?',chips:[makeChip(hit.word)],links:[],tags:[hit.key]};
+  }
   if (!def && !no && !wantsWatch && hit.rest.length && !['object:satchel','object:anime'].includes(hit.key)) {
     if (hit.word || knows?.(hit.rest.join(' ')) || hit.rest.length>4) return;
   }
@@ -239,9 +252,33 @@ export function classify(text,log=[],knows) {
 }
 const shorten = gloss=>gloss.length<=168 ? gloss : gloss.slice(0,165).replace(/\s+\S*$/,'')+'…';
 const safeWord = s=>String(s).slice(0,65);
+// More specific context wins over the unqualified default. Resolve equal
+// evidence in registry order. Keep the selected rule for the visible receipt.
+export function appearance(entry,c) {
+  if (!entry?.looks || c.define) return;
+  for (const rule of entry.looks) {
+    const from = (rule.when||[]).filter(t=>c.ids.includes(t));
+    const without = (rule.without||[]).filter(t=>c.omit.includes(t));
+    const named = rule.names?.includes(c.word);
+    if (!from.length && !without.length && !named && (rule.when || rule.names || rule.without)) continue;
+    return {profile:rule.use, look:access(R.profiles,rule.use), from, without, named};
+  }
+}
+
 function fold(entry) {
   const meaning = {links:entry.links||[], tags:entry.tags||[]};
   if (entry.definition) meaning.definition=entry.definition;
+  if (entry.word) {
+    const def=access(R.concepts,entry.key);
+    meaning.match={
+      word:safeWord(entry.word), id:entry.key, kind:entry.kind, reading:entry.reading,
+      direct:entry.path?.[0], inherited:entry.path?.slice(1), facets:entry.facets,
+      generator:entry.asset, nearby:!!entry.closest, depth:entry.distance||0,
+      from:entry.from, without:entry.without, name:entry.named, profile:entry.profile,
+      reason:entry.look?.reason, problem:entry.problem, requested:entry.ids?.filter(id=>!id.startsWith('action:')),
+      nameMatch:def?.names.includes(entry.word), rule:entry.key?'concept':entry.asset?'catalog':null
+    };
+  }
   if (entry.offline && entry.kind!=='meaning') meaning.offline=true;
   if (entry.kind==='clarify') {meaning.clarify=entry.subject||'bat';meaning.define=!!entry.mode;}
   if (entry.suggest) meaning.suggest=entry.suggest;
@@ -260,7 +297,7 @@ export async function resolve(plan) {
   let entry = access(R.concepts,c.key), syn = entry?.sense, number;
   let display = c.word, distance=0, otherSenses=0, category=R.classes[syn], role='n', actual;
   try {
-    if (syn) number = R.rootIds[syn];
+    if (syn) { number = R.rootIds[syn]; c.reading=entry.reading; }
     if (!entry && !c.asset || c.define) {
       const found = (c.compound && await lookup(c.compound)) || await lookup(c.word);
       const group = found?.parts.find(p=>p.pos===(c.part||'n')) || (!c.part && c.define ? found?.parts[0] : null);
@@ -270,6 +307,7 @@ export async function resolve(plan) {
         display=found.word;
         const sense=group.senses.find(s=>s.id===number)||group.senses[0];
         number=sense.id;
+        c.reading=[found.word,group.senses.indexOf(sense)+1,group.senses.length];
         category=sense.category;
         otherSenses=group.senses.length-1;
         actual = found.word;
@@ -285,18 +323,20 @@ export async function resolve(plan) {
       }
     }
     if (number!=null && (c.define || distance || !entry?.asset && !entry?.wear || entry.closest || entry.wear==='satchel' ||
-        c.key?.startsWith('object:bat-') || !entry.names.includes(c.word) || display.split(' ').length===1 && display.length>8)) {
+        entry?.looks || c.key?.startsWith('object:bat-') || !entry.names.includes(c.word) || display.split(' ').length===1 && display.length>8)) {
       const gloss = await definition(number);
       if (gloss) c.definition={word:safeWord(display),gloss:shorten(gloss),more:!!otherSenses,id:number,pos:role};
     }
   } catch { c.offline=true; }
   if (number!=null && !c.define) c.grammar=[...(c.grammar||[]),[actual||display,role]].slice(0,5);
 
-  const model = entry?.asset||c.asset, row = access(R.models, model);
+  c.distance=distance;
+  if (!distance) Object.assign(c,appearance(entry,c));
+  const model = c.look?.asset||entry?.asset||c.asset, row = access(R.models, model);
   c.asset = row ? model : null;
   c.label = entry?.label||row?.[0]||firstName(c.key);
-  const path = pathFor(category || modelCategories(model)[0]);
-  const facets = propertiesFor(path,entry);
+  const path = c.path = pathFor(entry?.category || category || modelCategories(model)[0]);
+  const facets = c.facets = propertiesFor(path,entry);
   c.tags = unique([...traits(c),...path,...facets]);
   c.group = row && R.groups[row[1]];
   c.links = entry?.pages||[];
@@ -313,10 +353,12 @@ export async function resolve(plan) {
     return c;
   }
   const unwanted = new Set(c.omit);
-  if (c.unresolved || c.tags.some(t=>unwanted.has(t)) || unwanted.has('model:'+model)
-    || c.omit.some(t=>(model && R.concepts[t]?.asset===model) || t.startsWith('category:') || t.startsWith('platform:'))) {
+  const excludedLook = [...c.look?.signals||[],...c.look?.accents||[]].some(t=>unwanted.has(t));
+  const opposing = c.ids.includes('style:dormant') && (c.ids.includes('style:erupting') || c.ids.includes('material:lava') || c.ids.includes('style:glowing'));
+  if (c.unresolved || opposing || excludedLook || c.tags.some(t=>unwanted.has(t)) || unwanted.has('model:'+model)
+    || c.omit.some(t=>(!c.without?.includes(t) && model && R.concepts[t]?.asset===model) || t.startsWith('category:') || t.startsWith('platform:'))) {
     c.kind='conflict'; c.links=[];
-    c.say='I can’t reliably satisfy those exclusions. I haven’t made anything. Which detail should I keep?';
+    c.say=voice.conflict;
     return c;
   }
   const context = path.map(x=>R.categories[x]);
@@ -328,12 +370,11 @@ export async function resolve(plan) {
     const subject=actual||c.word;
     const label=path.map(describeTag).filter(x=>x!==subject).slice(0,2).join(' and ');
     if (path.includes('category:fish')) {
-      c.say='I matched “'+safeWord(subject)+'” to '+(path.includes('category:shark')?'shark, then fish':'fish')+
-        '. I have a generic fish pet, but no exact species model.'+
+      c.say=voice.fish(safeWord(subject),path.includes('category:shark')?'shark, then fish':'fish')+
         (c.ids.includes('style:glowing')?' I can’t add a glow effect.':'');
       c.chips=['Make a fish pet'];
     } else {
-      c.say='I don’t have an exact model. '+(label?'The closest categories are '+label+'.':'');
+      c.say=voice.near(safeWord(subject),label || 'a broader category');
       if (!c.links.length) c.links=['/asset-studio/'];
     }
     return c;
@@ -341,7 +382,7 @@ export async function resolve(plan) {
   if (!entry && !row) {
     c.kind='missing';
     c.say= c.offline ? 'I can’t check that word right now. Try again, or browse the models.' :
-      c.definition?'I found the word, but I don’t have a matching model.':'I couldn’t match that wording to a model or noun.';
+      c.definition?voice.unavailable(safeWord(c.word)):voice.unknown(safeWord(c.word));
     c.links=['/asset-studio/'];
     return c;
   }
@@ -382,6 +423,12 @@ export function phoneRecipe(c,stock=false) {
   const [name,,seed,index]=row;
   const color=c.ids?.find(id=>id.startsWith('color:'))?.split(':')[1];
   const concept=access(R.concepts,c.key);
+  if (c.look?.stock && !color && !stock) {
+    const [sample,title,tile]=c.look.stock;
+    return {name:title,index,tile,asset:c.asset,note:finderLine(c,title),
+      href:'/asset-studio/?mode=standard#item-'+c.asset+'-'+sample};
+  }
+  if (c.look && !stock) return {name,index,chat:true,note:voice.finderCustom,href:'/asset-studio/?mode=standard#ask'};
   const expression=[color,c.ids?.includes('material:wood')?'wooden':'',
     concept?.locks?.kind, c.asset==='wpawnclutter'?'':name].filter(Boolean).join(' ');
   const hash=stock ? 'item-'+c.asset+'-'+seed : 'search-'+encodeURIComponent(expression.replace(/\s+/g,'-'));

@@ -33,7 +33,10 @@
     "category:room": {"groups":["Rooms"],"pages":["/level-editor/"]},
     "category:treasure": {"groups":["Treasure","Gems and crystals"]},
     "category:craft": {"groups":["Sewing and knitting","Pottery","Model kits","Art supplies","Stained glass"]},
-    "category:aquarium": {"groups":["Aquariums"],"pages":["/aquarium-studio/"]}
+    "category:aquarium": {"groups":["Aquariums"],"pages":["/aquarium-studio/"]},
+    "category:mountain": {"parent":"category:landform"},
+    "category:landform": {"parent":"category:landscape","assets":["trcrater","trdune","trplateau","trcliff"]},
+    "category:rock": {"parent":"category:landscape","assets":["trboulders","troutcrop","trspires"]}
   },
   "concepts": {
     "object:chair": {"names":["chair","dining chair"],"sense":"chair.1","asset":"chair","depth":3},
@@ -88,7 +91,7 @@
     "object:crown": {"names":["crown","royal crown"],"sense":"crown.4","asset":"crown","depth":2},
     "object:key": {"names":["key"],"sense":"key.1","asset":"key","depth":1},
     "object:lock": {"names":["lock","padlock"],"sense":"lock.1","asset":"lock","depth":2},
-    "object:potion": {"names":["potion","elixir","mana potion","magic potion"],"sense":"potion.1","asset":"potion","depth":2},
+    "object:potion": {"names":["potion","elixir","mana potion","magic potion","healing potion","health potion"],"sense":"potion.1","asset":"potion","depth":2,"looks":[{"use":"mana","names":["mana potion"]},{"use":"healing","names":["healing potion","health potion"]}]},
     "object:coin": {"names":["coin","gold piece"],"sense":"coin.1","asset":"coin","depth":2},
     "object:chest": {"names":["chest","loot chest","pirate chest","coffer"],"sense":"chest.2","asset":"chest","depth":2},
     "object:treasure-chest": {"names":["treasure chest","treasure box"],"sense":"treasure chest.1","asset":"chest"},
@@ -98,11 +101,11 @@
     "object:idol": {"names":["idol"],"sense":"idol.1","asset":"idol","depth":1},
     "object:gem": {"names":["gem","precious stone"],"sense":"gem.2","asset":"gem","depth":2},
     "object:crystal": {"names":["crystal"],"sense":"crystal.1","asset":"crystal","depth":1},
-    "object:rock": {"names":["rock","boulder"],"sense":"rock.1","asset":"trboulders","depth":2},
+    "object:rock": {"names":["rock","boulder"],"sense":"rock.1","asset":"trboulders","depth":2,"category":"category:rock","looks":[{"use":"hot-rock","when":["style:erupting","style:glowing","material:lava"]},{"use":"volcanic-stone","when":["style:volcanic"]},{"use":"ice-stone","when":["style:snowy","material:ice"]}]},
     "object:tree": {"names":["tree","shade tree"],"sense":"tree.1","asset":"ploak","depth":4},
     "object:oak": {"names":["oak tree","oak"],"sense":"oak.2","asset":"ploak","depth":3},
     "object:pine": {"names":["pine tree","pine"],"sense":"pine.1","asset":"plpine","depth":3},
-    "object:maple": {"names":["maple tree","maple"],"sense":"maple.2","asset":"plmaple","depth":3},
+    "object:maple": {"names":["maple tree","maple"],"sense":"maple.2","asset":"plmaple","depth":3,"looks":[{"use":"autumn-maple","when":["theme:autumn"]}]},
     "object:willow": {"names":["willow tree","willow"],"sense":"willow.1","asset":"plwillow","depth":3},
     "object:birch": {"names":["birch tree","birch"],"sense":"birch.2","asset":"plbirch","depth":3},
     "object:palm": {"names":["palm tree","palm"],"sense":"palm.3","asset":"plpalm","depth":3},
@@ -111,10 +114,10 @@
     "object:bamboo": {"names":["bamboo"],"sense":"bamboo.2","asset":"plbamboo","depth":2},
     "object:fern": {"names":["fern"],"sense":"fern.1","asset":"plfern","depth":2},
     "object:flower": {"names":["flower"],"sense":"flower.1","asset":"pltulip","depth":3},
-    "object:rose": {"names":["rose","rose bush"],"sense":"rose.1","asset":"plrose","depth":2},
+    "object:rose": {"names":["rose","rose bush"],"sense":"rose.1","asset":"plrose","depth":2,"looks":[{"use":"rose-bloom"}]},
     "object:tulip": {"names":["tulip"],"sense":"tulip.1","asset":"pltulip","depth":2},
-    "object:sunflower": {"names":["sunflower"],"sense":"sunflower.1","asset":"plsunflower","depth":2},
-    "object:lavender": {"names":["lavender"],"sense":"lavender.1","asset":"pllavender","depth":1},
+    "object:sunflower": {"names":["sunflower"],"sense":"sunflower.1","asset":"plsunflower","depth":2,"looks":[{"use":"sunflower-bloom"}]},
+    "object:lavender": {"names":["lavender"],"sense":"lavender.1","asset":"pllavender","depth":1,"looks":[{"use":"lavender-bloom"}]},
     "object:pumpkin": {"names":["pumpkin plant","pumpkin vine"],"sense":"pumpkin.1","asset":"plpumpkin","depth":1},
     "object:corn": {"names":["corn","maize"],"sense":"corn.1","asset":"plcorn","depth":2},
     "object:wheat": {"names":["wheat"],"sense":"wheat.1","asset":"plwheat","depth":2},
@@ -147,7 +150,19 @@
     "object:guitar": {"names":["guitar"],"sense":"guitar.1","asset":"wpawnguitar","depth":1},
     "object:toast-toad": {"names":["toast toad","toaster toad"],"asset":"monstertoad","related":["object:toad"],"facets":["theme:fantasy"]},
     "object:settee": {"names":["settee"],"sense":"settee.2","asset":"sofa"},
-    "object:animal": {"names":["animal"],"sense":"animal.1","pages":["/roblox-pet-maker/"],"note":"Pet Maker has several animals you can customize."}
+    "object:animal": {"names":["animal"],"sense":"animal.1","pages":["/roblox-pet-maker/"],"note":"Pet Maker has several animals you can customize."},
+    "object:volcano": {"names":["volcano","volcanic mountain","volcanic cone"],"sense":"volcano.2","category":"category:mountain","asset":"trboulders","closest":true,"facets":["style:volcanic"],"looks":[{"use":"crater-rim","when":["style:dormant"],"without":["object:lava","object:magma","material:lava","style:erupting","style:glowing","color:orange","color:red"]},{"use":"snowy-ridge","when":["style:snowy","theme:winter","material:ice"]},{"use":"volcanic-stone","when":["color:blue","color:green","color:teal","color:purple","color:gray","color:pink","color:cream","color:brown"]},{"use":"hot-rock","when":["style:erupting","style:glowing","material:lava"]},{"use":"hot-rock"}],"related":["object:crater","object:volcanic-rock"]},
+    "object:crater": {"names":["crater","volcanic crater"],"sense":"crater.1","category":"category:landform","asset":"trcrater","closest":true,"looks":[{"use":"crater-rim"}]},
+    "object:caldera": {"names":["caldera"],"sense":"caldera.1","category":"category:landform","asset":"trcrater","closest":true,"facets":["style:volcanic"],"looks":[{"use":"crater-rim"}]},
+    "object:lava": {"names":["lava","lava rock","lava boulder","lava stone"],"sense":"lava.1","category":"category:rock","asset":"trboulders","closest":true,"facets":["style:volcanic"],"looks":[{"use":"volcanic-stone","when":["color:blue","color:green","color:teal","color:purple","color:gray","color:pink","color:cream","color:brown"]},{"use":"hot-rock"}]},
+    "object:magma": {"names":["magma","molten rock"],"sense":"magma.1","category":"category:rock","asset":"trboulders","closest":true,"looks":[{"use":"volcanic-stone","when":["color:blue","color:green","color:teal","color:purple","color:gray","color:pink","color:cream","color:brown"]},{"use":"hot-rock"}]},
+    "object:volcanic-rock": {"names":["volcanic rock","volcanic stone","volcanic boulder"],"sense":"volcanic rock.1","category":"category:rock","asset":"trboulders","facets":["style:volcanic"],"looks":[{"use":"hot-rock","when":["style:erupting","style:glowing","material:lava"]},{"use":"volcanic-stone"}]},
+    "object:basalt": {"names":["basalt","basalt rock","basalt boulder"],"sense":"basalt.1","category":"category:rock","asset":"trboulders","facets":["style:volcanic"],"looks":[{"use":"basalt-stone"}]},
+    "object:glacier": {"names":["glacier","glacial ice"],"sense":"glacier.1","category":"category:landscape","asset":"trboulders","closest":true,"facets":["material:ice"],"looks":[{"use":"ice-stone"}]},
+    "object:iceberg": {"names":["iceberg"],"sense":"iceberg.1","category":"category:landscape","asset":"trboulders","closest":true,"facets":["material:ice","habitat:marine"],"looks":[{"use":"ice-stone"}]},
+    "object:mountain": {"names":["mountain","mountain peak"],"sense":"mountain.1","category":"category:mountain","asset":"trspires","closest":true,"looks":[{"use":"snowy-ridge","when":["style:snowy","theme:winter","material:ice"]},{"use":"rocky-summit"}]},
+    "object:desert": {"names":["desert","sandy desert"],"sense":"desert.1","category":"category:landscape","asset":"trdune","closest":true,"looks":[{"use":"sand-ridge"}]},
+    "object:dune": {"names":["dune","sand dune","desert dune"],"sense":"dune.1","category":"category:landform","asset":"trdune","facets":["material:sand"],"looks":[{"use":"sand-ridge"}]}
   },
   "tags": {
     "category:furniture": ["furniture","furnishing","furnishings"],
@@ -230,16 +245,28 @@
     "style:bright": ["bright","vivid","vibrant","colorful"],
     "category:instrument": ["instrument","music","musical","stage","guitar","concert"],
     "category:fish": ["fish","fishes","fishing"],
-    "category:aquarium": ["aquarium","tank","fishtank","fish tank"]
+    "category:aquarium": ["aquarium","tank","fishtank","fish tank"],
+    "style:dormant": ["dormant","inactive","extinct","sleeping","cooled","quiet","non erupting"],
+    "style:erupting": ["erupting","eruptive","eruptions","erupted","erupt","molten","fiery","active","burning"],
+    "style:volcanic": ["volcanic","igneous"],
+    "style:snowy": ["snowy","snow covered","snow capped","snowcapped","icy","frozen"],
+    "material:ice": ["ice","glacial"],
+    "material:sand": ["sand","sandy"],
+    "material:lava": ["lava","magma"]
   },
   "controls": {
     "chair": {"material:wood":{"hard":"oak","second":"oak"},"material:oak":{"hard":"oak","second":"oak"},"material:walnut":{"hard":"walnut","second":"walnut"},"theme:medieval":{"style":"ladder back","ornate":0.95,"tall":1},"theme:royal":{"ornate":1,"tall":1},"style:ornate":{"ornate":1},"style:plain":{"ornate":0},"style:large":{"tall":1},"style:small":{"tall":0.2}},
     "medievalsword": {"style:small":{"length":0.7,"style":"arming"},"style:large":{"length":1.55,"style":"longsword"},"material:wood":{"wrap":"wood","wood":"oak"},"material:leather":{"wrap":"leather"}},
     "chest": {"material:wood":{"body":"oak"},"material:walnut":{"body":"walnut"},"material:oak":{"body":"oak"},"style:closed":{"open":0},"style:open":{"open":1}},
-    "potion": {"color:blue":{"liquid":"blue lagoon"},"color:red":{"liquid":"dragon blood"},"color:green":{"liquid":"green smoothie"},"color:purple":{"liquid":"amethyst"},"color:pink":{"liquid":"pink lemonade"}},
+    "potion": {"color:blue":{"liquid":"blue lagoon","hue":0},"color:red":{"liquid":"dragon blood","hue":0},"color:green":{"liquid":"green smoothie","hue":0},"color:purple":{"liquid":"amethyst","hue":0},"color:pink":{"liquid":"pink lemonade","hue":0}},
     "sofa": {"material:leather":{"cloth":"leather"},"material:velvet":{"cloth":"velvet"}},
     "armchair": {"material:leather":{"cloth":"leather"},"material:velvet":{"cloth":"velvet"}},
-    "loveseat": {"material:leather":{"cloth":"leather"},"material:velvet":{"cloth":"velvet"}}
+    "loveseat": {"material:leather":{"cloth":"leather"},"material:velvet":{"cloth":"velvet"}},
+    "trboulders": {"color:purple":{"tone":"violet"},"color:gray":{"tone":"grey"},"color:brown":{"tone":"soil"}},
+    "plmaple": {"color:blue":{"leafColor":"cobalt"},"color:red":{"leafColor":"crimson"},"color:green":{"leafColor":"emerald"},"color:purple":{"leafColor":"plum"},"color:teal":{"leafColor":"turquoise"}},
+    "plsunflower": {"color:purple":{"flowerColor":"violet"}},
+    "pllavender": {"color:purple":{"flowerColor":"violet"}},
+    "plrose": {"color:purple":{"flowerColor":"violet"}}
   },
   "pages": {
     "/gacha-to-minecraft/": ["gacha club","gacha avatar","gacha offline code","gacha converter"],
@@ -269,5 +296,21 @@
     "/papercraft/": ["paper figure","papercraft"],
     "/tabletop-map-studio/": ["tabletop map","battle map"],
     "/ugc/": ["ugc maker","accessory maker","hair maker"]
+  },
+  "profiles": {
+    "hot-rock": {"asset":"trboulders","reason":"Hot lava is a visual cue for an active volcano. The boulder model puts orange-red cracks in stone.","locks":{"style":"lava","tone":"black","glow":1,"count":4,"ground":"dirt","groundColor":"ash","cover":"none","moss":0,"snow":0,"lichen":0,"stains":0,"splash":0},"color":"tone","signals":["material:lava","style:erupting","style:glowing"],"accents":["color:orange","color:red"],"stock":["r6",{"style":"lava"}]},
+    "volcanic-stone": {"asset":"trboulders","reason":"Volcanic stone keeps the rock texture and allows a different tone without the fixed lava glow.","locks":{"style":"volcanic","tone":"charcoal","count":4,"ground":"dirt","groundColor":"ash","cover":"none","moss":0,"snow":0,"lichen":0,"stains":0,"splash":0,"glow":0},"color":"tone","signals":["style:volcanic"],"stock":["r5",{"style":"volcanic"}]},
+    "basalt-stone": {"asset":"trboulders","reason":"Basalt has its own rock finish. Its cooled stone is often dark.","locks":{"style":"basalt","tone":"charcoal","ground":"dirt","groundColor":"ash","cover":"none","moss":0,"snow":0,"lichen":0,"stains":0,"splash":0},"color":"tone","stock":["r2",{"style":"basalt"}]},
+    "crater-rim": {"asset":"trcrater","reason":"A ring hill has a raised rim and a hollow center. It can show a quiet crater without glowing lava.","locks":{"height":1.8,"groundColor":"ash","style":"volcanic","stones":0,"width":6,"depth":6,"tone":"black","ground":"dirt","bare":0.85,"moss":0,"snow":0,"lichen":0,"stains":0,"splash":0,"lumps":0.32},"color":"groundColor","signals":["style:dormant","style:volcanic"],"stock":["r6",{"groundColor":"ash"}]},
+    "ice-stone": {"asset":"trboulders","reason":"Ice texture and a cap of snow suggest the surface of a glacier. The model is a group of stationary boulders.","locks":{"style":"ice","tone":"ice","count":4,"ground":"snow","groundColor":"snow","cover":"snow","moss":0,"snow":0.6,"lichen":0,"stains":0,"splash":0},"color":"tone","signals":["material:ice","style:snowy"],"stock":["r4",{"style":"ice"}]},
+    "rocky-summit": {"asset":"trspires","reason":"Tall spires give the silhouette of a rocky peak.","locks":{"height":6,"count":3,"style":"granite","tone":"grey","ground":"dirt","groundColor":"ash","cover":"none","moss":0,"snow":0,"lichen":0,"stains":0,"splash":0},"color":"tone","stock":["r0",{"style":"granite"}]},
+    "snowy-ridge": {"asset":"trspires","reason":"A high ridge of spires can carry snow on the tips.","locks":{"height":6,"count":3,"style":"ice","tone":"ice","ground":"snow","groundColor":"snow","cover":"snow","moss":0,"snow":0.6,"lichen":0,"stains":0,"splash":0},"color":"tone","signals":["style:snowy","material:ice","theme:winter"],"stock":["r1",{"cover":"snow"}]},
+    "sand-ridge": {"asset":"trdune","reason":"A dune is a wind-shaped ridge of sand. Its shape fits a sandy desert.","locks":{"ground":"sand","groundColor":"sand","style":"desert","tone":"gold","bare":1,"stones":0.12,"moss":0,"snow":0,"lichen":0,"stains":0,"splash":0},"color":"groundColor","signals":["material:sand"],"stock":["r0",{"ground":"sand"}]},
+    "sunflower-bloom": {"asset":"plsunflower","reason":"The ripe stage shows the sunflower petals. Their usual yellow is a default you can change.","locks":{"stage":"ripe","flowerColor":"yellow","season":"summer","leafColor":"natural","mutate":0,"weathered":0,"fullness":1.2},"color":"flowerColor","stock":["r0",{"stage":"ripe"}]},
+    "rose-bloom": {"asset":"plrose","reason":"A summer rose bush shows open blooms. Red is the default for this garden variety.","locks":{"growth":1,"flowerColor":"red","season":"summer","leafColor":"natural","mutate":0,"weathered":0,"fullness":1.2},"color":"flowerColor","stock":["r9",{"flowerColor":"red"}]},
+    "lavender-bloom": {"asset":"pllavender","reason":"Violet evokes the flowering spikes of common lavender.","locks":{"growth":1,"flowerColor":"violet","leafColor":"natural","mutate":0,"weathered":0,"fullness":1.2},"color":"flowerColor","stock":["r0",{"flowerColor":"natural"}]},
+    "autumn-maple": {"asset":"plmaple","reason":"The autumn setting puts leaves in their fall colors. Orange is the default here.","locks":{"season":"autumn","leafColor":"orange","mutate":0,"weathered":0,"fullness":1.25,"growth":1},"color":"leafColor","stock":["r0",{"season":"autumn"}]},
+    "mana": {"asset":"potion","reason":"Blue is a common game convention for mana. The liquid is a color choice only.","locks":{"liquid":"blue lagoon","hue":0,"fill":0.9,"contents":"nothing"},"color":"liquid"},
+    "healing": {"asset":"potion","reason":"Red is a common game convention for health. The model adds no gameplay effect.","locks":{"liquid":"dragon blood","hue":0,"fill":0.9,"contents":"nothing"},"color":"liquid"}
   }
 }

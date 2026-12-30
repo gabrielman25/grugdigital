@@ -1,6 +1,7 @@
 // A bridge to GrugStudio's *existing* reply, shelf and live recipe contracts.
 // No custom mesh renderer, cart, unlock flag, price, or download path.
 import R from './registry.mjs';
+import {modelLine,voice} from './voice.mjs';
 import {classify, resolve, response, describeTag, pages, posName, makeChip} from './intent.mjs';
 import {licenseURL} from './dictionary.mjs';
 
@@ -9,13 +10,31 @@ const short = id=>id.split(':')[1], cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const display = (arr,limit=5)=>[...new Set(arr.filter(Boolean))].slice(0,limit).join(' · ');
 const ignore = new Set(['theme:medieval','theme:royal','theme:fantasy','theme:pirate','style:retro','style:classic']);
 
+// Native search also indexes incidental scene words. A scene-only keyword
+// is too weak to authorize an unrelated family of object cards.
+const incidental = new WeakMap();
+function nativeWord(S,word) {
+  if (word.includes(' ') || !S.isWord(word)) return false;
+  if (!incidental.has(S)) {
+    const scenes=new Set(), objects=new Set();
+    for (const k of Object.values(S.by)) {
+      if (!k.ready) continue;
+      const bucket=k.scene?scenes:objects;
+      for (const token of (k.words||'').toString().toLowerCase().split(/[^a-z0-9]+/)) bucket.add(token);
+      for (const token of (k.name||'').split(' ')) objects.add(token);
+    }
+    incidental.set(S,new Set([...scenes].filter(w=>!objects.has(w))));
+  }
+  return !incidental.get(S).has(word);
+}
+
 export function plan(studio,text,history,legacy) {
   if (!studio?.S?.by || studio.o?.onPick) return null;
   const input = studio.host.querySelector('.chat textarea');
   if (!input || /^(?:Who do you need|What kind of place)/.test(input.placeholder)) return null;
   // Preserve the native wardrobe follow-up exactly.
   if (legacy && history?.at(-1)?.catalog?.request && !/\b(?:satchels?|outfit|anime|maker|convert|without|except|not)\b/i.test(text)) return null;
-  const c=classify(text,history,word=>!word.includes(' ')&&studio.S.isWord(word));
+  const c=classify(text,history,word=>nativeWord(studio.S,word));
   if (!c) return null;
   if (legacy && c.kind==='word' && !c.define && !c.omit.length && !['object:satchel','object:outfit','object:anime'].includes(c.key)) return null;
   if (c.kind==='word' && !c.define && !c.omit.length && !c.again) {
@@ -57,15 +76,37 @@ function binding(k,id) {
 }
 
 function details(c,k) {
-  const locks={...own(R.concepts,c.key)?.locks}, applied=[],missing=[];
+  const look=c.look;
+  const locks={...own(R.concepts,c.key)?.locks,...look?.locks}, applied=[],missing=[];
+  const provided=new Set();
+  const colors=c.ids.filter(id=>id.startsWith('color:'));
+  if (look && colors.length>1) return null;
+  const fieldFor=field=>[k.ctl[field].label||field,String(locks[field])];
   for (const id of c.ids) {
     if (!/^(?:theme|style|color|material):/.test(id)) continue;
+    if (look?.signals?.includes(id) || look?.accents?.includes(id)) {
+      applied.push(id);
+      continue;
+    }
     const change=binding(k,id);
-    if (change) { Object.assign(locks,change); applied.push(id); }
-    else if (!ignore.has(id)) missing.push(id);
+    // Color must bind to the intended part (petals, not leaves). A second
+    // explicit choice may not undo an earlier one or a defining shape.
+    if (look && id.startsWith('color:') && !change?.[look.color]) {
+      return {problem:voice.colorUnavailable(c.word,describeTag(id),k.name)};
+    }
+    if (change) {
+      for (const [field,value] of Object.entries(change)) {
+        if (provided.has(field) && locks[field]!==value) return null;
+        if (look && field==='style' && locks.style!==value) return null;
+        locks[field]=value;
+        provided.add(field);
+      }
+      applied.push(id);
+    } else if (!ignore.has(id)) missing.push(id);
   }
+  if (look && missing.some(id=>['style:dormant','style:erupting','style:glowing','material:lava'].includes(id))) return null;
   for (const id of c.omit) {
-    if (id.startsWith('object:') || id.startsWith('model:')) continue;
+    if (id.startsWith('object:') || id.startsWith('model:') || c.without?.includes(id)) continue;
     const forbidden=binding(k,id);
     if (!forbidden) return null;
     for (const [field,bad] of Object.entries(forbidden)) {
@@ -74,40 +115,17 @@ function details(c,k) {
       const safe=options(k,field).find(x=>x!==bad && !c.omit.some(tag=>x.split(' ').includes(short(tag))));
       if (!safe) return null;
       locks[field]=safe;
+      provided.add(field);
     }
   }
   if (!Object.entries(locks).every(([field,value])=>supports(k,field,value))) return null;
-  return {locks,applied,missing};
+  const fields=Object.keys(locks);
+  return {locks, applied, missing, explicit:fields.filter(field=>provided.has(field)).map(fieldFor),
+    inferred:fields.filter(field=>!provided.has(field)).map(fieldFor)};
 }
 
 const fail = msg=>({say:msg,picks:[],chips:[]});
 const unavailable = ()=>fail('I can’t use this recipe right now. Try the original catalog or ask again.');
-function planText(c,k,{locks,applied,missing}) {
-  const key=c.key, name=c.label||k.name;
-  let say;
-  if (key==='object:throne') {
-    const look=c.ids.includes('theme:medieval')?'For a medieval seat I’ll':'I’ll';
-    say='I don’t have a throne. '+look+' use a tall '+(locks.hard?locks.hard+' ':'')+'chair with a ladder back.';
-  } else if (key==='object:dagger') {
-    say='There’s no dagger here. I’ll use the shortest arming sword as a stand-in.';
-  } else if (key==='object:watch') {
-    say='I can make a wristwatch prop from Pawn shop. There’s no dedicated wearable watch maker here.';
-  } else if (key==='object:bass-instrument') {
-    say='For a music stage, I’ll use the bass setting on the guitar model.';
-  } else if (c.closest) {
-    say='I don’t have that exact model. I’ll use the '+name+' as a stand-in.';
-  } else {
-    const related=c.definition && c.definition.word!==name && !c.ids.includes('action:define');
-    say=related ? 'I matched “'+c.definition.word+'” to the '+name+' in '+k.group+'.' :
-      'I’ll make variations of the '+name+' from '+k.group+'.';
-  }
-  const parts=applied.filter(id=>id.startsWith('color:') || id.startsWith('material:')&&key!=='object:throne');
-  if (parts.length) say+=' I’ll use '+parts.map(describeTag).join(' and ')+'.';
-  if (c.omit.length) say+=' I’ve excluded '+c.omit.map(describeTag).join(' and ')+' from the main choices.';
-  if (missing.length) say+=' There’s no '+missing.map(describeTag).join(' or ')+' setting here.';
-  return say;
-}
-
 async function models(studio,c,request) {
   const S=studio.S,k=own(S.by,c.asset), row=own(R.models,c.asset);
   if (!k || !row || !k.ready || k.name!==row[0] || k.group!==R.groups[row[1]]) return unavailable();
@@ -117,7 +135,13 @@ async function models(studio,c,request) {
     return response(c);
   }
   const spec=details(c,k);
-  if (!spec) return fail('I can’t keep those settings together on the '+k.name+'. I haven’t made a substitute.');
+  if (!spec || spec.problem) {
+    c.kind='conflict';
+    c.say=spec?.problem||voice.mismatch(c.word,k.name);
+    c.problem=c.say;
+    c.chips=[makeChip(own(R.concepts,c.key)?.names?.[0]||k.name)];
+    return response(c);
+  }
   const {locks}=spec;
   const {key,word,asset,ids,omit,again,grammar}=request;
   const seedKey=[k.id,word,JSON.stringify(locks),again||0].join('/');
@@ -138,7 +162,8 @@ async function models(studio,c,request) {
   m.model=k.id;
   m.bound=bound;
   m.settings=Object.entries(locks).map(([name,value])=>[k.ctl[name].label||name,String(value)]);
-  result.say=planText(c,k,spec);
+  Object.assign(m.match,{explicit:spec.explicit,inferred:spec.inferred,applied:spec.applied,missing:spec.missing});
+  result.say=modelLine(c,k,spec,describeTag);
   result.picks=[...fresh,...shelf];
   result.q=[requestText];
   result.tags=[{key:'catalog',say:display([k.name,...spec.applied.map(describeTag)],4)}];
@@ -186,6 +211,59 @@ function card(href,image,name,out) {
   return a;
 }
 
+// Render a receipt from the saved match and the exact settings sent to
+// Studio. Keep dictionary ancestry, optional facets and color choices apart.
+function receipt(more,info) {
+  const m=info.match;
+  if (!m) return;
+  const list=values=>display((values||[]).map(describeTag),12);
+  const line=(label,text)=>{
+    if (!text) return;
+    const p=el('p','mg-row');
+    p.append(el('strong','',label),el('span','',text));
+    more.append(p);
+  };
+  const gloss=info.definition, role=posName(gloss?.pos||'n');
+  const [lemma,rank,count]=m.reading||[];
+  const sense=lemma?lemma+' · '+role+' '+rank+' of '+count:'';
+  if (gloss && m.profile) line('Meaning',display([sense,gloss.gloss]));
+  else if (sense) line('Meaning',sense);
+  else line('Your word',m.word);
+  const head=describeTag(m.id||'') || m.word;
+  if (m.id || m.generator || m.direct) line('Direct',display([head,describeTag(m.direct||'')]));
+  line('Broader',m.inherited?.map(describeTag).join(' → '));
+  line('Properties',list(m.facets));
+  const row=own(R.models,info.model||info.suggest);
+  const backed=!!info.model && m.kind==='model';
+  const target=row && cap(row[0])+' · '+R.groups[row[1]];
+  if (backed) {
+    const choice=m.nearby?'Closest model':'Catalog match';
+    line(choice,target);
+    const context=display([list(m.from),m.without?.length?'without '+list(m.without):'',m.name?m.word:'']);
+    if (m.profile) line('Why this one',m.reason);
+    else if (m.nearby) line('Why this one','The catalog pairs '+head+' with this substitute. There is no exact model here.');
+    else if (m.rule==='catalog') line('Why this one','The model name matched your wording.');
+    else if (m.rule==='concept') line('Why this one',m.nameMatch?'This name is listed for '+row[0]+'.':'The selected meaning maps to '+head+'.');
+    if (context) line('Selected by',context);
+    const fmt=(values,n)=>display((values||[]).map(([key,val])=>key+' '+val),n);
+    line('Applied request',display([list(m.applied),fmt(m.explicit,6)]));
+    line('Defaults used',fmt(m.inferred,4));
+    line('Unavailable',list(m.missing));
+    if (info.settings?.length>4) {
+      const full=el('details','mg-settings');
+      full.append(el('summary','','All '+info.settings.length+' recipe settings'),el('p','',fmt(info.settings,30)));
+      more.append(full);
+    }
+  } else {
+    if (m.kind==='conflict') line('No model made',m.problem?'I did not apply any defaults.':'The request conflicts with the available settings.');
+    if (m.kind==='missing') line('No model made','I found no supported catalog match.');
+    if (m.kind==='near') line('Related only',target || 'A category alone cannot identify an exact model.');
+    if (m.kind==='wear') line('Catalog','The wardrobe uses its own matching options.');
+    if (m.requested?.length) line('Requested',list(m.requested));
+  }
+  if (info.omit?.length) line('Exclusions',list(info.omit));
+}
+
 export function mount(host,record,studio) {
   const info=record?.meaning;
   if (!info || host.querySelector('[data-meaning]') || !host.isConnected) return;
@@ -201,26 +279,31 @@ export function mount(host,record,studio) {
   const tags=terms.map(describeTag);
   if (info.model && own(R.models,info.model)) tags.unshift(R.models[info.model][0]);
   const word=info.definition;
-  if (word?.gloss) {
+  if (word?.gloss && !info.match?.profile) {
     const p=el('p','mg-gloss');
     p.append(el('strong','',cap(word.word)),el('small','',posName(word.pos)),document.createTextNode(word.gloss));
     panel.append(p);
   }
   if (info.offline) panel.append(el('p','mg-gloss','The local dictionary didn’t load. I’ll use the catalog tags I have.'));
-  if (tags.length || info.grammar?.length || info.pos || word) {
+  if (info.match || tags.length || info.grammar?.length || info.pos || word) {
     const more=el('details','mg-reason'), title=el('summary');
-    title.append(el('span','',display(tags.length?tags:['Word meanings'],6)),el('b','','Why?'));
+    const m=info.match;
+    const term=m?.word||tags[0], target=info.model && own(R.models,info.model)?.[0];
+    const caption=term && target && term!==target ? cap(term)+' → '+target :
+      display(tags.length?tags:[term||'Word meanings'],3);
+    title.append(el('span','',caption),el('b','','Why this result?'));
     more.append(title);
+    receipt(more,info);
     if (info.links?.length) {
       const tools=info.links.map(url=>pages.get(url)?.name).filter(Boolean);
       if (tools.length) more.append(el('p','','I matched the request to '+tools.join(' and ')+' in Grug’s tool list.'));
     }
-    if (info.grammar?.length) more.append(el('p','',display(info.grammar.map(([w,p])=>w+' ('+posName(p)+')'))));
+    if (info.grammar?.length) more.append(el('p','mg-grammar',display(info.grammar.map(([w,p])=>w+' ('+posName(p)+')'))));
     if (info.pos?.length) more.append(el('p','',display(info.pos.map(([p,n])=>n+' '+posName(p)+(n>1?' senses':' sense')))));
-    if (info.settings?.length) more.append(el('p','',display(info.settings.map(([key,v])=>key+' '+v),7)));
-    if (info.omit?.length) more.append(el('p','','Left out of the main choices — '+display(info.omit.map(describeTag))));
-    if (tags.length>6) more.append(el('p','',display(tags,15)));
-    if (info.grammar?.length || info.pos || word) {
+    if (!m && info.settings?.length) more.append(el('p','',display(info.settings.map(([key,v])=>key+' '+v),7)));
+    if (!m && info.omit?.length) more.append(el('p','','Left out of the main choices — '+display(info.omit.map(describeTag))));
+    if (!m && tags.length>3) more.append(el('p','',display(tags,15)));
+    if (info.grammar?.length || info.pos || word || m?.reading) {
       const source=el('a','mg-source','WordNet 3.0 · license');
       source.href=licenseURL;source.target='_blank';source.rel='noopener noreferrer';
       more.append(source);

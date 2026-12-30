@@ -100,6 +100,13 @@ window.GrugPhoneAsk = function (o) {
     }, function () {});
   }
   function model(m, color, hint) {
+    // Profiles link directly to a stock recipe. Show its actual tile in
+    // Studio's six-column sheet, not the family's generic finder thumbnail.
+    if (hint && Number.isInteger(hint.tile) && hint.tile >= 0 && /^[a-z0-9]+$/.test(hint.asset)) {
+      var tile = hint.tile, sheet = '/asset-studio/pics/' + hint.asset + '.webp';
+      return '<a class="mo" href="' + o.esc(hint.href) + '"><i style="background-image:url(' + sheet + ');background-size:600% auto;background-position:' +
+        -(tile % 6) * 8.2 + 'rem ' + -Math.floor(tile / 6) * 6.56 + 'rem"></i><span>' + o.esc(hint.name) + '</span></a>';
+    }
     var s = Math.floor(m.i / 48), k = m.i % 48; return '<a class="mo" href="' + (hint ? o.esc(hint.href) : '/asset-studio/#search-' + encodeURIComponent((color ? color + '-' : '') + m.name.replace(/\s+/g, '-'))) + '"><i style="background-image:url(/static/grug/store/models-' + s + '.webp);background-position:' + -(k % 8) * 8.2 + 'rem ' + -Math.floor(k / 8) * 6.56 + 'rem"></i><span>' + o.esc(hint ? hint.name : m.name.charAt(0).toUpperCase() + m.name.slice(1)) + '</span></a>';
   }
   function catalog(q) {   // clothes, accessories and skins, by the same ear Megan has in the asset studio
@@ -134,9 +141,10 @@ window.GrugPhoneAsk = function (o) {
         var hint = w.phoneRecipe(c);
         if (!hint) return;
         if (c.omit.length) return ['The quick finder can’t guarantee exclusions. Choose a specific finish in Asset Studio.',line(byId.find)];
-        title = c.closest ? 'The closest model here is a ' + hint.name + '.' :
-          c.key === 'object:watch' ? 'I can find a wristwatch prop. There’s no dedicated watch maker here.' : 'I matched that to ' + hint.name + '.';
-        result = '<div class="row">' + model(models[hint.index],hint.color, hint) + '</div>';
+        title = hint.note || (c.closest ? 'The closest model here is a ' + hint.name + '.' :
+          c.key === 'object:watch' ? 'I can find a wristwatch prop. There’s no dedicated watch maker here.' : 'I matched that to ' + hint.name + '.');
+        result = hint.chat ? '<a class="li" href="' + o.esc(hint.href) + '"><b>Ask in Asset Studio</b><i>Open</i></a>' :
+          '<div class="row">' + model(models[hint.index],hint.color, hint) + '</div>';
         src = {group:'models',id:'find',words:S.split(hint.name)};
       } else {
         if (c.kind === 'missing' && !plan.define) return;
