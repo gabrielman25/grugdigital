@@ -56,6 +56,21 @@ export async function onRequest(ctx) {
   const { request, next, env } = ctx;
   if (request.method !== 'GET' && request.method !== 'HEAD') return next();
   const url = new URL(request.url);
+  // The agent API owns its responses, including 404s. Never forward its
+  // credentials to legacy or inject the phone shell into a render document.
+  if (/^\/api\/asset-studio(?:\/|$)/.test(url.pathname)) return next();
+  // These modules are bundled into the Worker. The public site needs only
+  // the setup page, skill, docs and six designated sample files.
+  if (/^\/src\/asset-agent(?:\/|$)/.test(url.pathname)) {
+    return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  }
+  // Browser Run uses extra headers on subrequests, too. Discard its already
+  // consumed nonce on Studio resources and never fall through to legacy.
+  if (request.headers.has('X-Grug-Job') && /^\/(asset-studio|static)\//.test(url.pathname)) {
+    const resource = new Request(request);
+    resource.headers.delete('X-Grug-Job');
+    return next(resource);
+  }
   const legacy = new URL((env && env.LEGACY_ORIGIN) || LEGACY_ORIGIN);
   const path = url.pathname;
 
@@ -119,7 +134,8 @@ async function fromLegacy(ctx, legacy, path, url, fallback) {
 // A page whose footer already links /directory/ (the storefront's) is left alone. Otherwise the link joins the page's
 // own footer, or, with no footer, sits in a small grey bar at the end of the page. Full-screen pages (the games, the
 // studios: a page that doesn't scroll, or one a canvas fills) get no bar, so nothing covers or shifts a game.
-const DIR = /^\/directory(\/|\/index\.html)?$/;
+// The credential page has its own directory link and blocks extra inline scripts.
+const DIR = /^\/(?:directory|agents\/asset-studio)(\/|\/index\.html)?$/;
 const DIRLINK = `<script data-grug-dirlink>(function(){
   if (window.top !== window.self) return;
   var done = false;
@@ -182,7 +198,7 @@ const PHONE = `<script data-grug-phone>(function(w,d){try{
     add('meta', { name: 'apple-mobile-web-app-title', content: 'Grug Store' });
     add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
   }
-  d.write('<link rel="stylesheet" href="/static/grug/phone-app.css?v=97366efe99"><script src="/static/grug/phone-app.js?v=3879a763a4"><\\/script>');
+  d.write('<link rel="stylesheet" href="/static/grug/phone-app.css?v=97366efe99"><script src="/static/grug/phone-app.js?v=4ea6978871"><\\/script>');
 } catch (e) {}})(window, document)</script>`;
 let phoneHash = null;
 function phonePolicy(csp, hash) {

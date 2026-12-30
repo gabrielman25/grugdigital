@@ -185,6 +185,13 @@ export function install(app, eager) {
     else location.assign(url);
   }});
   std.hidden = roblox.hidden = true;
+  // The agent setup is a separate page. Keep this Studio mode for Back.
+  switcher.add(new Option('Connect AI', 'agents'));
+  switcher.addEventListener('change', () => {
+    if (switcher.value !== 'agents') return;
+    switcher.value = app.root.classList.contains('mx-on') ? 'roblox' : 'standard';
+    location.assign('/agents/asset-studio/');
+  });
   holder.append(switcher);
   const brand = bar.querySelector('.brand .logo'),
     brandURL = brand?.getAttribute('href');
