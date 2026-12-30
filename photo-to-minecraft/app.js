@@ -1,3 +1,4 @@
+import {magic} from './magic.js?v=3'
 import {makeSkin,TOPS,BOTTOMS} from '../skins/feed/outfit.js'
 import {render,body} from '../skins/experimental/heads/render3d.js'
 import {CLOTHS,HAIRS,IRISES,SKINS} from '../skins/experimental/heads/head/index.js'
@@ -8,20 +9,22 @@ const main=document.querySelector('main'), renderer=document.createElement('canv
 const keys=['shirt','pants','skin','hair','eyes'],names=['Shirt','Pants','Face','Hair','Eyes']
 const defaults={shirt:'#9be338',pants:'#394561',skin:'#c58860',hair:'#463126',eyes:'#56535c'}
 const palettes=[CLOTHS,CLOTHS,SKINS,Object.values(HAIRS).flat(),IRISES]
-let session=0,revision=0,detector,poses=[],rects=[],evidence={},selected,mode='mc',task='',anchor,step,rb,rows=[]
+let session=0,revision=0,detector,poses=[],rects=[],evidence={},selected,mode='mc',task='',anchor,step,rb,books=new Map(),book,busy=false,rotation,turnFrame
 const status=t=>$('status').textContent=t
 function screen(id){
- const ids=['start','subject','results']
+ const ids=['start','subject','platform','results']
  ids.forEach((key,i)=>{
   $(key).hidden=id!==key
   const item=document.querySelectorAll('main li')[i]
   if(key===id)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current')
  })
  main.scrollTop=0;status('')
+ const heading=$(id).querySelector('h2')
+ heading.tabIndex=-1;heading.focus({preventScroll:true})
 }
 function clear(){
- session++;revision++;poses=[];rects=[];selected=null;evidence={};anchor=null;task='';rows=[]
- $('file').value='';$('boxes').replaceChildren();$('cards').replaceChildren();$('evidence').replaceChildren()
+ session++;revision++;poses=[];rects=[];selected=null;evidence={};anchor=null;task='';books.clear();book=null;stop()
+ $('file').value='';$('boxes').replaceChildren();$('swatches').replaceChildren();$('evidence').replaceChildren()
  src.width=src.height=$('small').width=$('small').height=0
 }
 function reset(){
@@ -70,7 +73,8 @@ async function detect(){
 }
 async function choose(i){
  const id=++session
- selected=rects[i];task='sampling';$('boxes').replaceChildren()
+ selected=rects[i];if(books.has(selected)){evidence=books.get(selected).evidence;finish();return}
+ task='sampling';$('boxes').replaceChildren()
  mark(selected,document.createElement('i'))
  guide('Matching the outfit…','Checking face, hair, clothing and visible limbs.')
  try{
@@ -115,7 +119,7 @@ $('crop').onclick=()=>{
 }
 function manual(){
  session++;task='pick';step=0;evidence={};anchor=null
- if(!selected)selected=rects[0]||{x:0,y:0,w:src.width,h:src.height}
+ if(!selected)selected={...(rects[0]||{x:0,y:0,w:src.width,h:src.height})}
  draw();mark(selected,document.createElement('i'));next()
 }
 $('manual').onclick=manual
@@ -145,7 +149,7 @@ src.onpointerup=e=>{
  }else if(task==='pick'){
   const {x,y,w,h}=selected
   if(p.x<x||p.y<y||p.x>x+w||p.y>y+h)return status('Tap inside the selected area.')
-  if(poses.length>1&&rects.some(q=>q!==selected&&p.x>=q.x&&p.x<=q.x+q.w&&p.y>=q.y&&p.y<=q.y+q.h))return status('Avoid overlapping figures or crop first.')
+  if(poses.length>1&&rects.some(q=>(q.x!==selected.x||q.y!==selected.y)&&p.x>=q.x&&p.x<=q.x+q.w&&p.y>=q.y&&p.y<=q.y+q.h))return status('Avoid overlapping figures or crop first.')
   const rgba=ctx.getImageData(p.x,p.y,1,1).data
   if(rgba[3]<220)return status('Tap an opaque spot.')
   evidence[keys[step]]='#'+[...rgba.slice(0,3)].map(v=>v.toString(16).padStart(2,'0')).join('')
@@ -153,7 +157,9 @@ src.onpointerup=e=>{
  }
 }
 function finish(){
- task='';screen('results')
+ task=''
+ if(!books.has(selected))books.set(selected,{evidence,mc:{items:[],at:-1},rb:{items:[],at:-1}})
+ book=books.get(selected);screen('platform')
  const {x,y,w,h}=selected,c=$('small')
  c.width=180;c.height=Math.min(520,Math.round(180*h/w))
  c.getContext('2d').drawImage(src,x,y,w,h,0,0,c.width,c.height)
@@ -166,127 +172,189 @@ function finish(){
  })
  const {sleeves,legs}=evidence
  $('estimate').textContent=[sleeves?(sleeves==='bare'?'Likely short sleeves':'Likely long sleeves'):'Sleeves uncertain',legs?(legs==='bare'?'Likely shorts':'Likely pants'):'Legs uncertain','Missing colors use defaults'].join(' · ')
- show()
+}
+
+const av=$('avatar'),px=$('px'),g=av.getContext('2d')
+const canvas=(width=360,height=width)=>Object.assign(document.createElement('canvas'),{width,height})
+const png=c=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('PNG')),'image/png'))
+const current=()=>book[mode].items[book[mode].at]
+const clampAngle=-.31
+function stop(){
+ revision++;busy=false;rotation=null;cancelAnimationFrame(turnFrame)
+ av.getAnimations().forEach(a=>a.cancel());av.style.clipPath=''
+ g.clearRect(0,0,360,360);px.getContext('2d').clearRect(0,0,360,360)
 }
 function recipe(i){
- const d=evidence,long=d.sleeves?d.sleeves==='covered':i===2,shorts=d.legs?d.legs==='bare':i===1
+ const d=book.evidence,kind=i%3,variant=Math.floor(i/3)
+ const long=d.sleeves?d.sleeves==='covered':kind===2,shorts=d.legs?d.legs==='bare':kind===1
  const colors={...defaults}
  keys.forEach((k,j)=>{
   const v=d[k]
-  if(!v)return
-  colors[k]=i===1&&j<2?[...palettes[j]].sort((a,b)=>far(a,v)-far(b,v))[0]:v
+  if(v)colors[k]=kind===1&&j<2?[...palettes[j]].sort((a,b)=>far(a,v)-far(b,v))[0]:v
  })
- const top=(long?['longtee','sweater','hoodie']:['tee','tee','polo'])[i]
- const bottom=shorts?'shorts':['jeans','track','cargo'][i]
- const native={top:{kind:top,pat:i===1?'stripes':'plain',C:{body:colors.shirt,rib:colors.shirt,sleeve:colors.shirt,p2:'#fff9ea'}},
- bottom:{kind:bottom,stripe:i!==0,C:{pants:colors.pants,side:i===1?'#fff9ea':colors.shirt}},
- head:{skin:colors.skin,hairC:colors.hair,iris:colors.eyes,hair:['short','violet04','curls'][i],glasses:d.frames&&i===2?'square':'none'}}
- const classic={long,shorts,Shirt:['Crew','Stripes','Varsity'][i],Pants:['Denim','Track','Cargo'][i]}
+ const top=(long?['longtee','sweater','hoodie','varsity','turtle','bomber']:['tee','tee','polo','hawaii','polo','tee'])[i%6]
+ const bottom=shorts?'shorts':['jeans','track','cargo','joggers','slacks','jeans'][i%6]
+ const hair=['short','violet04','curls','fade','violet01','waves','crop','braids','spikes','bun','long'][i%11]
+ const eyes=['tall','classic','round','big','almond','calm'][Math.floor(i/2)%6]
+ const accent=['#fff9ea',colors.pants,'#262626',colors.hair][variant%4]
+ const pat=['plain','stripes','plain','pin','check','band','dots','wide','plaid','zigzag'][i%10]
+ const native={top:{kind:top,pat,seed:i+1,psize:1+variant%2,C:{body:colors.shirt,rib:variant%2?accent:colors.shirt,sleeve:colors.shirt,p2:accent,p3:colors.pants}},
+ bottom:{kind:bottom,stripe:kind!==0,len:shorts?5+variant%2:0,C:{pants:colors.pants,side:kind===1?accent:colors.shirt}},
+ head:{skin:colors.skin,hairC:colors.hair,iris:colors.eyes,hair,eyes,hseed:i+3,glasses:d.frames&&kind===2?'square':'none'}}
+ const classic={long,shorts,variant,Shirt:['Crew','Stripes','Varsity'][kind],Pants:['Denim','Track','Cargo'][kind]}
  const title=mode==='mc'?TOPS[top].name+' · '+BOTTOMS[bottom].name+(native.head.glasses!=='none'?' · Glasses':''):classic.Shirt+' · '+classic.Pants+(shorts?' shorts':' pants')
- return {colors,native,classic,title}
+ return {i,colors,native,classic,title,angle:clampAngle,slim:current()?.slim||false,cache:{}}
 }
-function pixels(r,size){
- return makeSkin(r.native,{size,slim:$('arms').selectedIndex===1}).rgba()
-}
-function save(r,j){
- let canvas,name
+// Retain compressed, immutable PNGs for each preview and both of its exports.
+// Only the active look needs a decoded texture during rotation.
+async function generate(r,slim,n){
+ const key=mode==='mc'?(slim?'slim':'classic'):'r6'
+ if(r.cache[key])return r.cache[key]
+ const preview=canvas()
+ let files,flat=false
  if(mode==='mc'){
-  const size=j?128:64
-  canvas=document.createElement('canvas');canvas.width=canvas.height=size
-  canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(pixels(r,size)),size,size),0,0)
-  name=$('arms').value+'-'+size
- }else{name=j?'pants':'shirt';canvas=r.pair[name]}
- const a=document.createElement('a');a.download='Grug-'+(r.i+1)+'-'+name+'.png';a.href=canvas.toDataURL('image/png');a.click()
-}
-function drawLook(r){
- if(mode==='mc')render(r.canvas,r.mesh,{yaw:r.angle,pitch:.14,at:[0,-8,0],zoom:.36,dist:90,size:innerWidth<800?250:320})
- else{
- const g=r.canvas.getContext('2d');g.clearRect(0,0,360,360);g.drawImage(renderer,0,0)
- }
-}
-// The R6 cards share one WebGL surface. Copy a frame into each canvas so a
-// mobile device does not need a separate 3D context for every option.
-function rotate(r){
- let start,queued=false
- const rev=revision
- const turn=()=>{
-  if(queued||rev!==revision)return
-  queued=true
-  requestAnimationFrame(async()=>{
-   queued=false
-   if(rev!==revision)return
-   if(mode==='mc'||await rb.show(renderer,r.colors,r.pair,r.angle)){
-    if(rev===revision)drawLook(r)
-   }
-  })
- }
- const c=r.canvas
- c.tabIndex=0;c.setAttribute('role','button')
- c.setAttribute('aria-label','Rotate look '+(r.i+1))
- c.onpointerdown=e=>{start={x:e.clientX,angle:r.angle,moved:false};c.setPointerCapture(e.pointerId)}
- c.onpointermove=e=>{
-  if(!start||e.pointerType==='touch')return
-  const dx=e.clientX-start.x
-  if(Math.abs(dx)>4)start.moved=true
-  if(start.moved){r.angle=start.angle+dx*.017;turn()}
- }
- c.onpointercancel=()=>start=null
- c.onpointerup=e=>{
-  if(start&&!start.moved&&Math.abs(e.clientX-start.x)<7){r.angle+=Math.PI/2;turn()}
-  start=null
- }
- c.onkeydown=e=>{if(['Enter',' ','ArrowRight','ArrowLeft'].includes(e.key)){
-  e.preventDefault();r.angle+=(e.key==='ArrowLeft'?-1:1)*Math.PI/2;turn()
- }}
-}
-function card(i){
- const el=document.createElement('article'),r={...recipe(i),i,angle:[-.31,.20,-.23][i]}
- el.innerHTML='<div class="stage"><canvas width="360" height="360"></canvas></div><h3>'+['Everyday','Sport','Street'][i]+'</h3><p></p><div class="buttons"></div>'
- r.canvas=el.querySelector('canvas')
- el.querySelector('p').textContent=r.title
- const labels=mode==='mc'?['64 × 64 PNG','128 × 128 PNG']:['Shirt PNG','Pants PNG']
- r.btns=labels.map((label,j)=>{
- const b=document.createElement('button');b.textContent=label;b.disabled=true;b.onclick=()=>save(r,j)
- el.lastElementChild.append(b);return b
- })
- $('cards').append(el);return r
-}
-const tick=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
-async function show(){
- const n=++revision,mc=mode==='mc'
- for(const k of ['mc','rb'])$(k).setAttribute('aria-pressed',k===mode)
- $('armLabel').hidden=!mc
- $('note').textContent=mc?'64 × 64 for Java or Bedrock. HD for compatible Bedrock imports. Match your arm width.':'585 × 559 Classic PNGs. Upload separately in Roblox Creator Hub. Fees and moderation may apply. Head and skin are preview only.'
- $('cards').replaceChildren();$('cards').scrollLeft=0
- rows=[0,1,2].map(card)
- let missing=false
- try{
- for(const r of rows){
-  if(n!==revision)return
-  status('Creating look '+(r.i+1)+' of 3…');await tick()
-  if(n!==revision)return
-  if(mc){
-   r.mesh=body(pixels(r,64),1,$('arms').selectedIndex===1);drawLook(r)
-  }else{
-   rb=await import('./outfit.js?v=2')
-   if(n!==revision)return
-   r.pair=await rb.make(r.colors,r.classic)
-   if(n!==revision)return
-   const ok=await rb.show(renderer,r.colors,r.pair,r.angle)
-   if(n!==revision)return
-   if(ok)drawLook(r)
-   else{
-    missing=true
-    const g=r.canvas.getContext('2d')
-    g.drawImage(r.pair.shirt,0,0,585,559,0,5,180,172);g.drawImage(r.pair.pants,0,0,585,559,180,175,180,172)
-   }
+  const skin=size=>{
+   const c=canvas(size),data=new Uint8ClampedArray(makeSkin(r.native,{size,slim}).rgba())
+   c.getContext('2d').putImageData(new ImageData(data,size,size),0,0)
+   if(size===64)render(preview,body(data,1,slim),{yaw:clampAngle,pitch:.14,at:[0,-8,0],zoom:.36,dist:90,size:360})
+   return c
   }
-  r.btns.forEach(b=>b.disabled=false)
+  files=[skin(64),skin(128)]
+ }else{
+  rb=await import('./outfit.js?v=3')
+  if(n!==revision)return
+  const pair=await rb.make(r.colors,r.classic)
+  if(n!==revision)return
+  files=[pair.shirt,pair.pants]
+  flat=!await rb.show(renderer,r.colors,pair,clampAngle)
+  const x=preview.getContext('2d')
+  if(!flat)x.drawImage(renderer,0,0)
+  else{
+   x.drawImage(pair.shirt,0,0,585,559,0,4,180,172)
+   x.drawImage(pair.pants,0,0,585,559,180,177,180,172)
+  }
  }
- if(!missing)rows.forEach(rotate)
- status(missing?'3D unavailable. Templates shown. Tap the mode to retry.':innerWidth<800?'Swipe for more looks. Tap to turn. Colors depend on lighting.':'Drag to turn. Colors reflect the lighting in your image. Styles are suggestions.')
- }catch{if(n===revision)status('Generation failed. Tap the output mode to retry.')}
+ const [image,first,second]=await Promise.all([preview,...files].map(png))
+ return r.cache[key]={image,files:[first,second],flat}
 }
-for(const k of ['mc','rb'])$(k).onclick=()=>{mode=k;show()}
-$('arms').onchange=show
+function copy(image){
+ g.clearRect(0,0,360,360);g.drawImage(image,0,0,360,360)
+}
+function source(){
+ const c=$('small'),k=Math.min(300/c.width,300/c.height)
+ g.clearRect(0,0,360,360)
+ g.drawImage(c,(360-c.width*k)/2,(360-c.height*k)/2,c.width*k,c.height*k)
+}
+function controls(){
+ const {at,items}=book[mode],r=items[at]
+ $('studio').setAttribute('aria-busy',String(busy))
+ $('prev').disabled=busy||at<1
+ $('next').disabled=busy||at>=items.length-1
+ $('again').disabled=busy
+ $('first').disabled=$('second').disabled=$('arms').disabled=busy||!r
+ $('avatar').setAttribute('aria-disabled',String(busy||!r||r.output.flat))
+ $('counter').textContent=r?'Look '+(at+1)+' of '+items.length:'First look'
+ $('style').textContent=r?.title||''
+ $('arms').selectedIndex=r?.slim?1:0
+ $('swatches').replaceChildren()
+ if(!r)return
+ for(const k of keys){
+  const sw=document.createElement('span')
+  sw.style.background=r.colors[k];sw.title=k+' '+r.colors[k];sw.setAttribute('role','img');sw.setAttribute('aria-label',sw.title)
+  $('swatches').append(sw)
+ }
+}
+async function present(at,slim){
+ if(busy)return
+ const h=book[mode],fresh=at===h.items.length
+ if(at<0||at>h.items.length)return
+ const n=++revision,active=()=>n===revision
+ const r=fresh?recipe(at):h.items[at]
+ const width=slim??r.slim
+ busy=true;rotation=null;cancelAnimationFrame(turnFrame)
+ controls();status(fresh?'Creating your look…':'Restoring look…')
+ try{
+  if(fresh&&!h.items.length)source()
+  const data=await generate(r,width,n)
+  if(!active())return
+  const image=await createImageBitmap(data.image)
+  try{
+   if(!active())return
+   if(fresh)await magic(av,image,px,active)
+   else copy(image)
+  }finally{image.close()}
+  if(!active())return
+  r.output=data;r.slim=width;r.angle=clampAngle
+  if(fresh)h.items.push(r)
+  h.at=at
+  status(data.flat?'3D unavailable. Showing the downloadable templates.':'')
+ }catch{
+  if(active())status('Could not open this look. Try again or change platform.')
+ }finally{
+  if(active()){busy=false;controls()}
+ }
+}
+function enter(k){
+ stop();mode=k
+ const mc=k==='mc',h=book[k]
+ $('title').textContent=mc?'Minecraft skin':'Roblox outfit'
+ $('armLabel').hidden=!mc
+ $('studio').classList.toggle('r6',!mc)
+ $('first').textContent=mc?'64 × 64 PNG':'Shirt PNG'
+ $('second').textContent=mc?'128 × 128 PNG':'Pants PNG'
+ $('note').textContent=mc?'64 × 64 for Java or Bedrock. HD for compatible Bedrock imports. Match the arm width when importing.':'585 × 559 Classic PNGs. Upload separately in Roblox Creator Hub. Fees and moderation may apply. Head and skin are preview only.'
+ screen('results');present(Math.max(0,h.at))
+}
+for(const k of ['mc','rb'])$(k).onclick=()=>enter(k)
+$('return').onclick=()=>{stop();screen('platform')}
+$('prev').onclick=()=>present(book[mode].at-1)
+$('next').onclick=()=>present(book[mode].at+1)
+$('again').onclick=()=>present(book[mode].items.length)
+$('arms').onchange=()=>present(book.mc.at,$('arms').selectedIndex===1)
+for(const [j,id] of ['first','second'].entries())$(id).onclick=()=>{
+ const r=current(),a=document.createElement('a')
+ const name=mode==='mc'?(r.slim?'Slim':'Classic')+'-'+(j?128:64):j?'pants':'shirt'
+ a.download='Grug-'+(r.i+1)+'-'+name+'.png'
+ a.href=URL.createObjectURL(r.output.files[j]);a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+function rotate(angle){
+ if(busy||!current()||current().output.flat)return
+ const r=current(),n=revision
+ r.angle=angle
+ cancelAnimationFrame(turnFrame)
+ turnFrame=requestAnimationFrame(async()=>{
+  const valid=()=>revision===n&&r.angle===angle
+  if(!valid())return
+  if(!rotation||rotation.item!==r){
+   const images=await Promise.all(r.output.files.map(b=>createImageBitmap(b)))
+   if(!valid()){images.forEach(i=>i.close());return}
+   if(mode==='mc'){
+    const c=canvas(64),x=c.getContext('2d')
+    x.drawImage(images[0],0,0)
+    rotation={item:r,mesh:body(x.getImageData(0,0,64,64).data,1,r.slim)}
+   }else{
+    const ok=await rb.show(renderer,r.colors,{shirt:images[0],pants:images[1]},angle)
+    if(valid()&&ok)rotation={item:r}
+   }
+   images.forEach(i=>i.close())
+  }
+  if(!valid()||!rotation)return
+  if(mode==='mc')render(av,rotation.mesh,{yaw:angle,pitch:.14,at:[0,-8,0],zoom:.36,dist:90,size:360})
+  else{rb.turn(angle);copy(renderer)}
+ })
+}
+let drag
+av.onpointerdown=e=>{
+ if(busy||!current())return
+ drag={x:e.clientX,a:current().angle};av.setPointerCapture(e.pointerId)
+}
+av.onpointermove=e=>{if(drag)rotate(drag.a+(e.clientX-drag.x)*.017)}
+av.onpointerup=e=>{if(drag&&Math.abs(e.clientX-drag.x)<4)rotate(drag.a+Math.PI/2);drag=null}
+av.onpointercancel=()=>drag=null
+av.onkeydown=e=>{
+ if(!busy&&current()&&['Enter',' ','ArrowLeft','ArrowRight'].includes(e.key)){
+  e.preventDefault();rotate(current().angle+(e.key==='ArrowLeft'?-1:1)*Math.PI/2)
+ }
+}
 reset()
