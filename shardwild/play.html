@@ -5094,14 +5094,14 @@ const BARRIER = 244, GLOW_B = 245, STAIR = 144, HALF = 145, FLOW = 151;
   add(114, 'sw_bronze', {tex: 448, tint3:'#b46b39', snd:'stone', hard:1});
   add(115, 'sw_pale', {tex: 448, tint3:'#f6e2bb', snd:'stone', hard:1});
   add(178, 'sw_flag', {tex: 448, tint3:'#23b2a7', snd:'stone', hard:1});
-  add(179, 'sw_ore1', {tex: 448, tint3:'#c48d65', snd:'stone', hard:1});
+  add(179, 'sw_boulder', {tex: 448, tint3:'#8d7967', snd:'stone', hard:1});
   add(180, 'sw_ore2', {tex: 448, tint3:'#e4bb45', snd:'stone', hard:1});
   add(181, 'sw_snow', {tex: 448, tint3:'#f1f5f2', snd:'stone', hard:1});
   add(182, 'sw_crystal', {tex: 448, tint3:'#79d6e9', snd:'stone', hard:1,light:7});
   add(193, 'sw_enemy', {tex: 448, tint3:'#ca596b', snd:'stone', hard:1});
   add(195, 'sw_green', {tex: 448, tint3:'#3c994c', snd:'stone', hard:1});
   add(198, 'sw_violet', {tex: 448, tint3:'#8555c5', snd:'stone', hard:1});
-  add(199, 'sw_warm', {tex: 448, tint3:'#d88360', snd:'stone', hard:1});
+  add(199, 'sw_shale', {tex: 448, tint3:'#706c68', snd:'stone', hard:1});
   add(160, 'sw_ice', {tex: 448, tint3:'#99cadd', snd:'stone', hard:1});
   add(161, 'sw_glowgold', {tex: 448, tint3:'#efcb62', snd:'stone', hard:1,light:7});
   add(162, 'sw_mint', {tex: 448, tint3:'#8bd4a8', snd:'stone', hard:1});
@@ -5333,7 +5333,7 @@ void main(){ o = texture(uPic, vU) * 0.2270 + at(1.3846) * 0.3162 + at(3.2308) *
 const PLAY = (() => {
 const SAVE='grug.shardwild.solo.2', realms=['Verdant Reach','Cinder Mesa','Orchid Vale'], names=['Bellgate','Rustwatch','Glimmerhold'], slots=['blade','armor','shield','tool']
 const base={power:13,magic:2,health:105,regen:1,armor:3,block:8,crit:9,bonus:55,haste:0,speed:0,jumps:2,find:0}
-let s={world:0,ore:3,clears:0,gear:{},plot:null,plan:[],pending:null,bank:0},ok=true
+let s={veins:{},world:0,ore:3,clears:0,gear:{},plot:null,plan:[],pending:null,bank:0},ok=true
 try{Object.assign(s,JSON.parse(lsGet(SAVE)||'{}'))}catch{}
 let mounted=false,world=s.world,stat,hp,time=0,cool=0,flash=0,info='',until=0,panel=false,guards=[],props=[],keeps=[],focus,plot,safe,ore,held=false,air=0,prev=false,travel=false
 const el=id=>document.getElementById(id),save=()=>ok=lsSet(SAVE,JSON.stringify(s)),dist=o=>Math.hypot(o.x-P.x,o.z-P.z,o.y-P.y),near=(a)=>a.reduce((p,o)=>!p||dist(o)<dist(p)?o:p,null)
@@ -5407,10 +5407,14 @@ function scan(){
  focus=near(keeps.map(k=>k.at));focus=keeps.find(k=>k.at===focus)
  plot=near(plots);safe=s.plot&&s.plot.world===world&&Math.max(Math.abs(P.x-s.plot.x-.5),Math.abs(P.z-s.plot.z-.5))<4.6
  ore=null
- for(let x=Math.floor(P.x)-3;x<=P.x+3;x++)for(let z=Math.floor(P.z)-3;z<=P.z+3;z++)for(let y=Math.floor(P.y)-1;y<=P.y+2;y++){
- if(![179,180,182].includes(getB(x,y,z))||dist({x:x+.5,y,z:z+.5})>3.1)continue
- if(s.plot?.world===world&&Math.abs(x-s.plot.x)<=4&&Math.abs(z-s.plot.z)<=4)continue
- if(getB(x,y-1,z)===183)ore={x,y,z}
+ for(let i=(Math.floor(P.x)-4)>>4;i<=((Math.floor(P.x)+4)>>4);i++)for(let j=(Math.floor(P.z)-4)>>4;j<=((Math.floor(P.z)+4)>>4);j++){
+ const c=getC(i,j);if(!c||c.state<3)continue
+ for(const v of c.veins||[]){
+ const stage=s.veins[v.key]||0;if(stage>=2)continue
+ const y=v.y+1-stage,d=dist({x:v.x+.5,y,z:v.z+.5})
+ if(d>3.1||getB(v.x,y,v.z)!==(stage?v.crystal:v.shell))continue
+ if(!ore||stage>ore.stage||stage===ore.stage&&d<ore.d)ore={...v,stage,d}
+ }
  }
 }
 function respawn(){mounted=false;tally();el("ride").textContent="Ride";hp=stat.health;flash=35;LOBBY.fell();toast('Back at the trailhead')}
@@ -5433,11 +5437,15 @@ function action(k){
  if(focus.chest&&dist(focus.at)<3){focus.chest=false;focus.revive=time+600;loot(focus.id);return}
  if(dist(plot)<6||safe)return claim()
  if(dist(potion)<2){hp=stat.health;potion.y=-200;toast('Spring tonic · healed');return}
- if(!ore&&!target)return toast('Approach ore, a flag or a chest')
+ if(!ore&&!target)return toast('Approach a rock, flag or chest')
  }
  if(cool)return
  if(ore&&(!target||k=='e')){
- let {x,y,z}=ore;setBlock(x,y,z,0);setBlock(x,y-1,z,0);s.ore+=1+Math.ceil((s.gear.tool?.rank||0)/3);cool=7;LOBBY.attack(true);save();toast('Mined shards · '+s.ore);return
+ const {x,y,z,key,stage,crystal}=ore,amount=stage?1+Math.ceil((s.gear.tool?.rank||0)/3):0
+ s.veins[key]=stage+1;s.ore+=amount
+ if(!save()){s.ore-=amount;s.veins[key]=stage;return}
+ if(!stage){setBlock(x,y+1,z,0);setBlock(x,y,z,crystal)}else setBlock(x,y,z,0)
+ cool=stage?7:12;LOBBY.attack(true);toast(stage?'Mined shards · '+s.ore:'Vein revealed · Mine again');until=time+(stage?30:12);return
  }
  cool=Math.max(4,Math.round(10/(1+stat.haste/100)));LOBBY.attack(false)
  if(!target)return
@@ -5472,7 +5480,7 @@ function hud(){
  let k=focus,g=near(guards.filter(g=>g.hp>0))
  let txt=k.chest?'Open chest · E':k.revive?(k.revive<=time?'Leave to reset':'Restoring · '+Math.ceil((k.revive-time)/20)+'s'):k.phase?'Defeat the Keeper':'Guards left · '+guards.filter(g=>g.keep===k&&g.hp>0).length
  el('swTask').innerHTML='<b>'+names[k.id]+' '+arrow(k.at)+'</b><br>'+txt+'<br>'+(safe?'Camp · '+s.bank+' ready': 'Camp '+arrow(plot))
- el('notice').textContent=!ok?'Save unavailable':time<until?info:safe?'Resting · E collect · B build · Q undo':dist(plot)<6?'E · Move camp here':g&&dist(g)<6?(g.boss?'Keeper':'Bogling')+'  '+Math.ceil(g.hp)+' HP · Strike':ore?'E · Mine crystal':dist(potion)<2?'E · Drink tonic':k.chest&&dist(k.at)<3?'E · Open chest':''
+ el('notice').textContent=!ok?'Save unavailable':time<until?info:safe?'Resting · E collect · B build · Q undo':dist(plot)<6?'E · Move camp here':g&&dist(g)<6?(g.boss?'Keeper':'Bogling')+'  '+Math.ceil(g.hp)+' HP · Strike':ore?(ore.stage?'E / Use · Mine vein':'E / Use · Break rock'):dist(potion)<2?'E · Drink tonic':k.chest&&dist(k.at)<3?'E · Open chest':''
  document.body.classList.toggle('camping',!!safe)
 }
 function tick(){
@@ -5510,7 +5518,7 @@ function draw(partial,x,y,z){
  for(let p of plots)put('potion',{x:p.x-4,y:21,z:p.z+4},1.25,time*.02)
  if(s.plot?.world===world)put('armchair',{x:s.plot.x-1.5,y:16,z:s.plot.z-1.5},1.7,Math.PI)
 }
-return {restore(c,q){if(s.plot?.world===world)for(let [a,y,b,id] of s.plan)q(s.plot.x+a,16+y,s.plot.z+b,id)},start,tick,draw,hud(){},key(){},click(){if(!panel)action('f')},jump(down){if(P.onGround)air=0;if(down&&!prev&&!P.onGround&&air<stat?.jumps-1){P.my=LOBBY.RBX.jump;air++}prev=down},get mounted(){return mounted},get pause(){return panel},world}
+return {veinStage(key){return s.veins[key]||0},restore(c,q){if(s.plot?.world===world)for(let [a,y,b,id] of s.plan)q(s.plot.x+a,16+y,s.plot.z+b,id)},start,tick,draw,hud(){},key(){},click(){if(!panel)action('f')},jump(down){if(P.onGround)air=0;if(down&&!prev&&!P.onGround&&air<stat?.jumps-1){P.my=LOBBY.RBX.jump;air++}prev=down},get mounted(){return mounted},get pause(){return panel},world}
 })();
 /* =====================================================================
    LOBBY: the place and everyone in it, inside the engine's own functions (its globals: W, P, gl, MB, setBlock...). In here, in order:
@@ -5754,13 +5762,13 @@ function stream(c){
  if(z>=-45&&z<13&&Math.abs(x+.65*Math.sin(z*.26))<1.65)top=237
  for(let j=9;j<y;j++)q(x,j,z,j===y-1?top:j>=y-4?soil:184)
  if(Math.abs(x)>6&&!L.some(([i,k])=>Math.abs(i-x)<22&&Math.abs(k-z)<19)&&!plots.some(([i,k])=>Math.hypot(i-x,k-z)<8)){
- let t=hash(x,z,475);if(t<.012){q(x,y,z,183);q(x,y+1,z,t<.005?180:182)}
- else if(t<.021)q(x,y,z,r===1?201:136)
+ let t=hash(x,z,475);if(t>=.012&&t<.021)q(x,y,z,r===1?201:136)
  }
  }
  function tree(x,z,h,r,leaf,light){
  if(x<X-15||x>X+30||z<Z-15||z>Z+30)return
- let y=rollHeight(x,z,L),top=y+h
+ const trunkScale=hash(x,z,713)<.16?3:2
+ let y=rollHeight(x,z,L),top=y+h*trunkScale
  function crown(cx,cy,cz,size){
  for(let j=-2;j<=2;j++){let d=size-(j==2?2:Math.abs(j)==2?1:0)
  for(let i=-d;i<=d;i++){let t=Math.min(d,Math.floor(d*1.45-Math.abs(i)));box(cx+i,cy+j,cz-t,cx+i,cy+j,cz+t,j===2?light:leaf)}}
@@ -5788,7 +5796,37 @@ function stream(c){
  tree(-13,-13,16,2,PLAY.world?[233,175,241][PLAY.world]:233,[136,201,239][PLAY.world])
  tree(16,-21,21,2,[201,175,241][PLAY.world],[240,201,239][PLAY.world])
  tree(-20,-30,23,2,239,202)
- for(let [a,b]of [[-3,-5],[4,-9],[-5,-18],[6,5],[-6,4]]){q(a,16,b,183);q(a,17,b,182);q(a+1,16,b,183);q(a+1,17,b,180)}
+ // The shell hides the crystal completely. Only a mined shell exposes a colored cell.
+ c.veins=[]
+ const outcrops=[]
+ function rock(a,b,y,crystal){
+ const roll=hash(a,b,731),shell=roll<.45?179:184,dir=roll<.5?-1:1
+ outcrops.push({x:a,y,z:b,crystal,shell,key:PLAY.world+','+a+','+b})
+ for(let [i,j] of [[dir,0],[0,1],[-dir,-1],[0,-1],[dir,1]]){
+ const u=a+i,v=b+j
+ if(u<X||u>=X+16||v<Z||v>=Z+16||Math.abs(u)<2||rollHeight(u,v,L)!==y)continue
+ const id=c.b[(y<<8)|((v-Z)<<4)|(u-X)]
+ if(!id)q(u,y,v,(i===dir&&j===0)?shell:199)
+ }
+ }
+ for(let a=X-1;a<=X+16;a++)for(let b=Z-1;b<=Z+16;b++){
+ const t=hash(a,b,475)
+ if(t>=.012||Math.abs(a)<=6||L.some(([i,k])=>Math.abs(i-a)<22&&Math.abs(k-b)<19)||plots.some(([i,k])=>Math.hypot(i-a,k-b)<8))continue
+ rock(a,b,rollHeight(a,b,L),t<.005?180:182)
+ }
+ for(let [a,b] of [[-3,-5],[4,-9],[-5,-18],[6,5],[-6,4]]){
+ rock(a,b,16,182);rock(a+1,b,16,180)
+ }
+ for(const v of outcrops){
+ const {x,y,z,key,shell,crystal}=v
+ if(x<X||z<Z||x>=X+16||z>=Z+16)continue
+ const at=(y<<8)|((z-Z)<<4)|(x-X)
+ if(c.b[at]===236||c.b[at+256]===236)continue
+ const stage=PLAY.veinStage(key)
+ q(x,y,z,stage===0?199:stage===1?crystal:0)
+ q(x,y+1,z,stage===0?shell:0)
+ c.veins.push(v)
+ }
  for(let [x,z]of plots){
  box(x-4,15,z-4,x+4,15,z+4,232);box(x-3,15,z-3,x+3,15,z+3,237)
  box(x-4,16,z+4,x-4,20,z+4,236);box(x-4,19,z+4,x-1,20,z+4,178);q(x-4,21,z+4,161)
