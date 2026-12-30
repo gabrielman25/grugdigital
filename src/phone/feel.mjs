@@ -18,7 +18,7 @@ const open = async (p, framed, o = {}) => {
 const one = s => v => v.length === 1 && v[0] === s, none = v => !v.length;
 await Promise.all([
   (async () => {   // a maker, in the frame
-    const g = await open('/roblox-custom-chain-maker/', true); await g.took('the box, and nothing while loading', one('84'));
+    const g = await open('/roblox-custom-chain-maker/', true); await g.took('Full screen, and nothing while loading', one('60'));
     await g.F.tap('.mk-act.hot'); await g.took('Shuffle', v => v.length === 1 && v[0].startsWith('40-34'));
     await g.F.tap('.mk-tabs button:nth-child(2)'); await g.took('a tab', one('48'));
     await g.F.tap('.mk-tabs button:nth-child(1)'); await g.waitForTimeout(300); await g.took('a tab again', one('48'));
@@ -28,20 +28,20 @@ await Promise.all([
     await g.drag(200, 780, 200, 560); await g.took('scrolling the panel', none);
   })(),
   (async () => {   // the swipe store, as the first page
-    const g = await open('/roblox-classic-clothing/', false); await g.took('the box', one('84'));
+    const g = await open('/roblox-classic-clothing/', false); await g.took('Full screen', one('60'));
     await g.tap('.gc-deck-like'); await g.took('Like', one('54-56-86')); await g.waitForTimeout(1800);
     await g.tap('.gc-deck-skip'); await g.took('Skip', one('84')); await g.waitForTimeout(1800);
     await g.drag(190, 420, 330, 425); await g.took('swiped to like', v => v[0] === '70' && v[1] === '54-56-86' && v.length === 2); await g.waitForTimeout(1800);
     await g.drag(190, 420, 235, 422, 20); await g.took('a small pull, let go', none);
   })(),
   (async () => {   // the home page and the switch
-    const g = await open('/', false); await g.took('the box', one('84'));
+    const g = await open('/', false); await g.took('Full screen', one('60'));
     await g.drag(200, 600, 200, 300); await g.took('scrolling', none);
     await g.drag(280, 560, 240, 560); await g.took('a small pull towards the next tab, let go', none);
     await g.tap('#pa-tabs [data-t=menu]'); await g.took('the Menu tab', one('48')); await g.waitForTimeout(500);
     await g.tap('.pa-buzz [data-n="0"]'); await g.took('Off', none); await g.tap('#pa-tabs [data-t=menu]'); await g.took('switched off', none);
     await g.tap('#pa-tabs [data-t=menu]'); await g.waitForTimeout(700); await g.tap('.pa-buzz [data-n="1"]'); await g.took('Light plays itself', one('48')); await g.tap('.pa-buzz [data-n="3"]'); if (process.env.SHOT) await g.screenshot({ path: process.env.SHOT }); await g.took('Strong plays itself', one('84'));
   })(),
-  (async () => { const g = await open('/packs/', false, { reducedMotion: 'reduce' }); await g.tap('#pa-tabs [data-t=menu]'); await g.took('asked for less motion, still felt', v => v.join() === '84,48'); })()
+  (async () => { const g = await open('/packs/', false, { reducedMotion: 'reduce' }); await g.tap('#pa-tabs [data-t=menu]'); await g.took('asked for less motion, still felt', v => v.join() === '60,48'); })()
 ]);
 await b.close(); server.close(); console.log(wrong ? `\n${wrong} wrong` : '\nAll as meant.'); process.exit(wrong ? 1 : 0);

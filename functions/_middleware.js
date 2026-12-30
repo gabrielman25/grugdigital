@@ -200,7 +200,7 @@ const PHONE = `<script data-grug-phone>(function(w,d){try{
     add('meta', { name: 'apple-mobile-web-app-title', content: 'Grug Store' });
     add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
   }
-  d.write('<link rel="stylesheet" href="/static/grug/phone-app.css?v=9ecdb19a93"><script src="/static/grug/phone-app.js?v=2f83a043e2"><\\/script>');
+  d.write('<link rel="stylesheet" href="/static/grug/phone-app.css?v=9ecdb19a93"><script src="/static/grug/phone-app.js?v=61fa0ee382"><\\/script>');
 } catch (e) {}})(window, document)</script>`;
 let phoneHash = null;
 function phonePolicy(csp, hash) {
@@ -212,7 +212,7 @@ function phonePolicy(csp, hash) {
   return p.join('; ');
 }
 // Each tool in the store is an app of its own, on phones and computers: static/grug/app-install.js goes first in the <head> of the tool and of its store page
-const APP = (path) => { const page = APPS.find(a => a.page === path), t = page || APPS.find(a => path.startsWith(a.path)); return t ? `<script src="/static/grug/app-install.js?v=4baa2599f4" data-app='${JSON.stringify(t).replace(/'/g, '&#39;')}'${page ? ' data-page="1"' : ''}></script>` : ''; };
+const APP = (path) => { const page = APPS.find(a => a.page === path), t = page || APPS.find(a => path.startsWith(a.path)); return t ? `<script src="/static/grug/app-install.js?v=c954c7a65d" data-app='${JSON.stringify(t).replace(/'/g, '&#39;')}'${page ? ' data-page="1"' : ''}></script>` : ''; };
 async function withPhone(res, path) {
   const type = res.headers.get('content-type') || '';
   if (res.status !== 200 || !/text\/html/i.test(type) || path.startsWith('/restaurants/')) return res;

@@ -12,23 +12,26 @@ looking good and working properly and using the same great format".
 
 ## What a visitor on a phone sees
 
-- One white box in the middle, everything behind it blurred: "Tap for full screen", and "Not now" under it (the owner's call, December 30, 2026: full screen is offered, never
-  required). One tap, and the site stays in full screen from page to page. "Not now" is remembered: no box on any page after it.
-- An app bar on top: Back and the page's short name. The tabs at the bottom: Home, Swipe, Ask Megan, Packs, Menu. The install bar under them, with an **Exit** button; out of
-  full screen it says **Full screen**.
+- **No full screen box** (the owner's call, December 30, 2026: "remove the requirements of full screen, but have that full screen button be visible and easy to access").
+  Full screen is a button on the dark bar at the bottom, beside Install. Pressed once, it lasts from page to page, and the button says **Exit**.
+- An app bar on top: Back and the page's short name. The tabs at the bottom: Home, Swipe, Ask Megan, Packs, Menu. Under them the dark bar: **previous page** and **next page** (through what was opened here, never
+  out of the site; grey when there is nowhere to go), **Full screen** or **Exit**, and **Install** until it is installed. In full screen the bar is taller (`--pa-zone`), because Android
+  writes its message over the bottom edge for a few seconds and must never cover a button. The installed app keeps the bar for the two arrows.
 - **A finger moves from tab to tab**, on the background and everything that has no sideways use of its own. A deck, a slider, a 3D stage, a sideways row, a field, a dialog and
   the 28px at each edge (the phone's own Back) are left alone. `data-no-swipe` keeps an element out of it.
 - **Ask Megan** is a chat box: people say what they want to make and get the maker or the 3D model. All of it runs in the browser: nothing is sent, nothing is kept.
+  She also takes people anywhere ("take me to the packs": `PLACES` in `phone-ask.js`; a new part of the app gets a line there) and says what goes well with what was found or
+  just made (`next()` in `store.mjs`, from the store's own tags, so a new tool joins by itself; one pack from the shop a chat at most). On a maker her face is on the bottom bar.
 - **The Store** (`/store/`, a big search box on Home and the first tile in the Menu): every tool, with a picture and a few words. See "The store" below.
 - A maker page has no tabs. It is one screen: the stage on top, the panel under it, nothing scrolls but the panel.
-- iPhone can't put a web page in full screen, so it never sees the box. The installed app never sees the box or the install bar.
+- iPhone can't put a web page in full screen, so it has no such button, and neither has the installed app.
 
 ## The files that own it
 
 | File | What it does |
 | --- | --- |
 | `functions/_middleware.js`, `PHONE` | puts a few lines first in every page's `<body>`; only a phone (touch, short side under 600) loads the two files below |
-| `static/grug/phone-app.js` | the box, full screen, the frame that pages open in, the app bar, the tabs, swiping, the install bar, the haptics, the phone home page. Read the comment at its top |
+| `static/grug/phone-app.js` | full screen, previous and next, the frame that pages open in, the app bar, the tabs, swiping, the install bar, the haptics, the phone home page. Read the comment at its top |
 | `static/grug/phone-ask.js` | Megan's chat box, loaded when it is first opened |
 | `store/`, `static/grug/store.mjs`, `store-pages.mjs`, `app-install.js` | the store, the tools' pages, their installing and the demo |
 | `static/grug/phone-app.css` | all of the phone look |
@@ -67,7 +70,7 @@ A tool in the menu is in the store at once, with the menu's name and picture. Th
 
 **The demo** (the owner's call: "if they're in the demo mode, they're not able to download anything", on computers too): in a browser a tool works in full, but a download, a print or a save opens
 one dialog that installs the app. `static/grug/app-install.js` does it in one place, at the browser's own ways out, so **a tool needs no code for it and must not add any**. The finished file is kept
-in the browser and handed over once the app is there. The full version is: the tool's own app, or Grug Store, installed; or an active commercial license. When in doubt it lets people through.
+in the browser and handed over once the app is there. The full version is: the tool's own app, or Grug Store, installed; or an active commercial license. When in doubt it lets people through, and **the demo only holds where installing is on offer**: if Chrome has not offered the install in this visit, the download goes through (`GrugApp.waits()`), so nobody is locked out.
 Never in the demo limit: **the Roblox to Minecraft converter** (`/skins/`, `/roblox-to-minecraft/`; the owner's call, for good) and tools without a page in the store.
 
 **Installing.** Each tool has its own manifest. On phones the outer window changes its manifest to the tool on show, so the bar at the bottom offers that tool. Once Grug Store itself is installed Chrome
@@ -111,14 +114,14 @@ Every press gives a very short vibration on Android. It is done for you: `phone-
 
 ## Full screen and the frame: what breaks it
 
-A browser leaves full screen at every page load. So from the first tap the outer window stays, and pages open in a frame (`#pa-frame`) inside it.
+A browser leaves full screen at every page load. So the outer window stays, and pages open in a frame (`#pa-frame`) inside it.
 
 - **Links:** plain `<a href>` and `location.href` just work. From a script you may use `GrugPhone.go('/address/')`. Never write `target="_top"`, `window.top.location`, or a
   "leave the frame" script. Other sites open in a new tab by themselves.
 - **"Am I in a frame?"** `window.top !== window` is normal here. Don't hide things or refuse to run because of it.
 - **Downloads** from a blob or with `download` work in the frame.
-- **File pickers** may end full screen for a moment. The box waits for them: use a real `<input type="file">`.
-- **Typing:** the box never covers a field being typed in. Test with the keyboard open: the field must stay in view.
+- **File pickers** may end full screen: use a real `<input type="file">`.
+- **Typing:** test with the keyboard open: the field must stay in view.
 - **Dialogs:** use `<dialog>` or `.mk-sheet`. Never `alert`, `confirm` or `prompt`: they can end full screen.
 - **Your own full screen button:** put your element in full screen, and leave with `document.exitFullscreen()` only if your element is the one in it.
 - **3D and sound** stop when the page is left. Save the visitor's work as it changes, not on leaving. Never reload a page to fix its layout.
@@ -129,10 +132,9 @@ A browser leaves full screen at every page load. So from the first tap the outer
 
 ## Never
 
-- Change `PHONE`, the frame or the box for the sake of one page. Fix the page.
-- Take "Not now" out of the box, or bring the box back after it.
-- Hide content from Google under the box: the page's real text stays in its HTML.
-- Put the box or the install bar on computers or tablets, or anything that loads there because of phones.
+- Change `PHONE`, the frame or the bar for the sake of one page. Fix the page.
+- Bring the full screen box back, or lay anything else over a page that asks for full screen or for installing.
+- Put the install bar on computers or tablets, or anything that loads there because of phones.
 - Call `navigator.vibrate` in a page.
 - Add a second bottom bar, a floating button over a maker's buttons, or a pop-up on arrival.
 

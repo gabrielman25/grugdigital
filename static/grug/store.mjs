@@ -47,7 +47,12 @@ const T = {
   '/papercraft/': ['papercraft', 'crafts', 'A paper figure of your skin', 'Turn a Minecraft skin into a paper figure you print, cut out and fold.', 'print, paper, skin', 'papercraft paper craft print cut fold toy figure cubeecraft minecraft skin template pdf', { group2: 'minecraft' }],
   '/roblox-skyboxes/': ['skyboxes', 'roblox', 'A sky for your game', 'Pick a sky for your Roblox game, change it and save it.', 'sky, night, space', 'skybox sky clouds sunset stars space galaxy night day aurora moon sun background environment lighting', {}],
   '/level-editor/': ['level', 'worlds', 'Build a level, walk in it', 'Draw walls on a grid, drop in doors, enemies and loot, and walk through it in 3D while you build.', 'levels, dungeons, maps', 'level map editor dungeon maze fps game doom wolfenstein walls rooms design enemies build', { pos: '60% 50%' }],
-  '/roblox-faces/': ['faces', 'roblox', 'A face for your character', 'Make a face for your Roblox character and save it as a decal.', 'faces, decals', 'face decal eyes mouth smile expression freckles beard makeup head emotion', { pos: '20% 50%' }],
+  '/roblox-classic-clothing/?kind=faces&view=browse': ['faces', 'roblox', 'A face for your character', 'Make a face for your Roblox character and save it as a decal.', 'faces, decals', 'face decal eyes mouth smile expression freckles beard makeup head emotion', { pos: '20% 50%' }],
+  '/roblox-custom-belt-maker/': ['belts', 'roblox', 'Belts with your own buckle', 'Design a belt with fabric patterns and a shaped buckle, see it on a character and save the 3D model.', 'belts, buckles', 'belt buckle strap waist studded western logo fabric accessory ugc fashion', { name: 'Belt Maker', shots: 0 }],
+  '/photo-to-minecraft/': ['image-to-avatar', 'minecraft', 'A picture as an outfit', 'Turn a photo or a picture into a Minecraft skin or a Roblox outfit, in its colors.', 'photo, picture, outfit', 'image photo picture convert converter selfie screenshot drawing colors match skin shirt pants', { group2: 'roblox', shots: 0 }],
+  '/grug-flatpack/': ['flatpack', 'models', 'Furniture for The Sims 4', 'Look through rooms and furniture, recolor them and save them for The Sims 4.', 'furniture, rooms, Sims 4', 'sims 4 furniture decor cc custom content package room sofa shelf clutter house interior', { name: 'Flatpack', shots: 0 }],
+  '/sims-4-grug-decor-studio/': ['sims-decor', 'models', 'Your 3D model in The Sims 4', 'Turn your own 3D model into a decoration for The Sims 4.', 'Sims 4, decor', 'sims 4 decor decoration convert package cc custom content model import statue', { name: 'Sims 4 décor', shots: 0 }],
+  '/agents/asset-studio/': ['agents', 'models', 'For AI coding agents', 'Give your coding agent the Asset studio, so it can find and make models for you.', 'AI agents, MCP', 'agent ai mcp rest api claude cursor code developer connect', { shots: 0 }],
   '/living-wallpaper/': ['wallpaper', 'worlds', 'A landscape that lives', 'Grow mountains, lakes and blossom trees under a moving sky, and feed the creatures that live there.', 'landscape, creatures', 'wallpaper background living screensaver nature relax calm mountains lake trees creatures feed animals cozy', { pos: '35% 50%' }],
   '/roblox-pet-maker/': ['pet-maker', 'roblox', 'Mix your own pet', 'Mix ears, eyes and patterns on a 3D pet, then save the model and its texture.', 'pets, 3D, simulator', 'pet simulator animal dog cat dragon bunny cube creature cute follow egg hatch mascot adopt', {}],
   '/ugc/#hair': ['hair', 'roblox', 'Cut hair in a barbershop', 'Make hair for your character in a barbershop, and save it as a 3D model.', 'hair, barber', 'hair hairstyle haircut braids ponytail afro curly long short bangs fringe wig barber salon ugc', { name: 'Hair Maker' }],
@@ -140,4 +145,24 @@ export function find(q, list) {
   out.sort((a, b) => b.s - a.s);
   const top = out[0]?.s || 0, own = out.some(o => o.own);   // "pickaxe for minecraft": not everything for Minecraft
   return out.filter(o => o.s > 1.1 && o.s > top * .45 && (o.own || !own));
+}
+
+/* What goes with it: the tools to make something with next, best first. src: { group, id, words } is what somebody just found or made (words: split() of what
+   it is). It goes by the list above and nothing else, so a new tool joins by itself: the same platform counts most, then shared tags and search words, then
+   WITH, what people usually want beside it. Finished tools come before Experimental ones, legacy never */
+const WITH = { minecraft: 'sword armor pet shield totem horse', roblox: 'avatar hair face shirt pet sky', people: 'shirt hair room level avatar', models: 'room person level landscape monster', worlds: 'prop monster person level', crafts: 'skin sword map' };
+const LOOSE = new Set(['people', 'models', 'worlds']);   // 3D for any engine
+export function next(src, list, n = 3) {
+  const words = new Set(src.words || []), g = src.group, pool = list.filter(t => t.id !== src.id && t.group !== 'legacy' && t.line);
+  const names = t => new Set(t.w[0][0].filter(w => !/^(minecraft|roblox)$/.test(w))).size;
+  const own = t => t.w[0][0].concat(t.w[1][0]), kin = t => t.group === g || t.group2 === g ? 3 : LOOSE.has(g) && LOOSE.has(t.group) ? 2.4 : 0, wished = new Map();
+  split(WITH[g] || WITH.models).forEach((w, k) => {   // each wish has one tool: the one that is most about it ("armor" is armor, not horse armor)
+    const best = pool.filter(t => kin(t) && !wished.has(t) && own(t).includes(w)).sort((a, b) => b.w[0][0].includes(w) - a.w[0][0].includes(w) || names(a) - names(b))[0];
+    if (best) wished.set(best, 2.6 - k * .2);
+  });
+  return pool.map(t => {
+    const all = new Set([...own(t), ...t.w[2][0]]); let both = 0;
+    for (const w of words) if (all.has(w) && !/^(minecraft|roblox|3d|free|model|download|skin|avatar|armor)$/.test(w)) both++;
+    return { t, s: kin(t) + Math.min(1.5, both * .4) + (wished.get(t) || 0) - (t.experimental ? 1.3 : 0) };
+  }).filter(o => o.s >= 2.4).sort((a, b) => b.s - a.s).slice(0, n).map(o => o.t);
 }

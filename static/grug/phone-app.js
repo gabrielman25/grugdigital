@@ -50,6 +50,7 @@
     heart: 'M11.623 2A3.377 3.377 0 0 1 15 5.377v.258c0 .88-.32 1.73-.9 2.392L8 15 1.9 8.027A3.63 3.63 0 0 1 1 5.635v-.258a3.377 3.377 0 0 1 6.014-2.11L8 4.5l.986-1.232A3.38 3.38 0 0 1 11.623 2',
     box: 'M11 5v9.817c-.258.118-.54.183-.828.183H3a2 2 0 0 1-2-2V5.828c0-.289.065-.57.183-.828zM14.72 1.985c.177.298.28.644.28 1.015v7.172a2 2 0 0 1-.586 1.414L12 14V4.707zM13 1c.37 0 .716.103 1.014.278L11.293 4H2l2.414-2.414A2 2 0 0 1 5.828 1z',
     grid_fine: 'M13 1a2 2 0 0 1 2 2v10a2 2 0 0 1-1.796 1.99L13 15H3l-.204-.01a2 2 0 0 1-1.785-1.786L1 13V3a2 2 0 0 1 2-2zM3 11v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2zM3 9h2V7H3zm4 0h2V7H7zm4 0h2V7h-2zM3 5h2V3H3zm4 0h2V3H7zm4 0h2V3h-2z',
+    arrow_right: 'M7.293 1.293a1 1 0 0 1 1.414 0l6 6a1 1 0 0 1 0 1.414l-6 6a1 1 0 0 1-1.414-1.414L11.586 9H2a1 1 0 0 1 0-2h9.586L7.293 2.707a1 1 0 0 1 0-1.414',
     arrow_left: 'M7.293 1.293a1 1 0 1 1 1.414 1.414L4.414 7H14a1 1 0 0 1 0 2H4.414l4.293 4.293a1 1 0 0 1-1.414 1.414l-6-6a1 1 0 0 1 0-1.414z',
     cross: 'M12.293 2.293a1 1 0 0 1 1.414 1.414L9.414 8l4.293 4.293a1 1 0 1 1-1.414 1.414L8 9.414l-4.293 4.293a1 1 0 1 1-1.414-1.414L6.586 8 2.293 3.707a1 1 0 1 1 1.414-1.414L8 6.586z',
     share: 'M14 11a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-2a1 1 0 1 1 2 0v1h10v-1a1 1 0 0 1 1-1 M7.37 1.225a1 1 0 0 1 1.337.068l4 4a1 1 0 0 1-1.414 1.414L9 4.414V10a1 1 0 0 1-2 0V4.414L4.707 6.707a1 1 0 0 1-1.414-1.414l4-4z',
@@ -218,9 +219,10 @@
         prev: idx > 0 || !!(f && f.canGoBack) || whole && (n ? n.canGoBack : D.referrer.indexOf(location.origin + '/') === 0 && history.length > 1),
         next: idx < top || !!(f && f.canGoForward) || whole && !!(n && n.canGoForward) };
     }
-    function arrows() {
+    function arrows() {   // and Megan's face, on the pages without tabs (the makers)
       if (!strip) return; var s = {}, r = strip.shadowRoot; try { s = steps(); } catch (e) {}
       r.querySelector('.prev').disabled = !(s.shut || s.prev); r.querySelector('.next').disabled = !s.next;
+      try { r.querySelector('.meg').hidden = !!cur().document.getElementById('pa-tabs') || asking; } catch (e) {}
     }
     function turn(d) {
       if (busy) return; var s = steps();
@@ -253,7 +255,8 @@
       f.src = url; H.appendChild(box); setTimeout(me.ready, 1600);
       return me;
     }
-    function settle(me) { if (strip) strip.close(); try { bottom(me.win().location.pathname); } catch (e) {} sync(me.win()); appNow(); }
+    var after = null;   // what to do once the page that is on its way stands
+    function settle(me) { if (after) { setTimeout(after, 420); after = null; } if (strip) strip.close(); try { bottom(me.win().location.pathname); } catch (e) {} sync(me.win()); appNow(); }
     function begin() { if (!on) { on = true; setTimeout(leave, 0); } }
     function tidy(me) {   // only the page on show is left
       me.box.style.zIndex = '';
@@ -289,10 +292,10 @@
     function chatbox() {
       if (chat) return chat;
       chat = { host: D.createElement('div'), waiting: [] }; chat.host.id = 'pa-ask'; chat.host.hidden = true; H.appendChild(chat.host);
-      var s = D.createElement('script'); s.src = '/static/grug/phone-ask.js?v=dfa949491f';
+      var s = D.createElement('script'); s.src = '/static/grug/phone-ask.js?v=5ea58338d4';
       s.onload = function () {
-        chat.box = W.GrugPhoneAsk({ host: chat.host, icon: icon, esc: esc, font: FONT, feel: feel, later: setTimeout, calm: calm, raf: raf, go: function (u) { go(u); }, load: function (u) { return cur().fetch(u).then(function (r) { return r.json(); }); },
-          menu: function (f) { var w = cur(); if (w.GRUG_MENU) f(w.GRUG_MENU.sections); else page().menu.need(function () { f(w.GRUG_MENU.sections); }); },
+        chat.box = W.GrugPhoneAsk({ host: chat.host, icon: icon, esc: esc, font: FONT, feel: feel, later: setTimeout, calm: calm, raf: raf, go: function (u) { if (u === '#menu') tab('menu'); else go(u); }, load: function (u) { return cur().fetch(u).then(function (r) { return r.json(); }); },
+          menu: function (f) { var w = cur(); if (w.GRUG_MENU) f(w.GRUG_MENU.sections); else if (page().need) page().need(function () { f(w.GRUG_MENU.sections); }); else f([]); },
           typing: function (v) { H.classList.toggle('pa-typing', v); }, hide: function () { hush2('back'); } });
         chat.waiting.forEach(function (f) { f(); }); chat.waiting = [];
       };
@@ -312,6 +315,7 @@
       if (busy) return; chatbox();
       if (text) { var say = function () { chat.box.send(text); }; if (chat.box) say(); else chat.waiting.push(say); }
       if (asking) return;
+      var did = store('pa.made'); if (did && !text) { store('pa.made', null); var tell = function () { chat.box.made(did); }; if (chat.box) tell(); else chat.waiting.push(tell); }   // something was made: she says what goes with it
       var from = ORDER.indexOf(key()) > 2 ? -1 : 1, h = chat.host; h.hidden = false; opened();
       if (h.animate && !calm.matches) h.animate([{ transform: 'translate3d(' + from * 30 + '%,0,0)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: EASE });
     }
@@ -326,7 +330,7 @@
     function tab(k) {
       if (busy) return; var f = key(), p = page();
       if (k === 'ask') return asking ? hush2('back') : (p.menu && p.menu.up() && p.menu.close(), ask());
-      if (k === 'menu') { if (asking) hush2('push'); if (p.menu) p.menu.up() ? p.menu.close() : p.menu.open(); return; }
+      if (k === 'menu') { if (!p.menu) { after = function () { page().menu && page().menu.open(); }; return go('/', { how: 'back' }); } if (asking) hush2('push'); p.menu.up() ? p.menu.close() : p.menu.open(); return; }   // a maker has no menu of its own: Home has
       var how = ORDER.indexOf(k) < ORDER.indexOf(f) ? 'back' : 'push';
       if (p.path === URLS[k]) { if (asking) return hush2(how); if (f === 'menu') return p.menu.close(); return cur().scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); }
       if (f === 'menu') p.menu.close();
@@ -442,7 +446,7 @@
       if (!strip) return; var r = strip.shadowRoot, b = r.querySelector('.fs'), v = full();
       b.hidden = !can || installed; arrows(); b.innerHTML = icon(v ? 'arrow_right_from_bracket' : 'expand') + (v ? 'Exit' : 'Full screen'); b.setAttribute('aria-label', v ? 'Exit full screen' : 'Full screen');
       r.querySelector('.get').hidden = installed || (now ? has(now.id) : kept()); r.querySelector('.get').setAttribute('aria-label', 'Install ' + (now ? now.name : 'Grug Store'));
-      r.querySelector('.bar b').textContent = now ? now.name : 'Grug Store'; var im = r.querySelector('.bar img'), src = now ? now.icon : '/static/grug/app/grug-192.png'; if (im.getAttribute('src') !== src) im.src = src;
+      r.querySelector('.bar b').textContent = now ? now.name : 'Grug Store'; var im = r.querySelector('.bar>img'), src = now ? now.icon : '/static/grug/app/grug-192.png'; if (im.getAttribute('src') !== src) im.src = src;
     }
     // from the browser's own menu: that needs the browser back
     function byHand() { if (!strip || strip.hidden) return false; strip.shadowRoot.querySelector('.how').hidden = false; if (full() && !installed) try { (D.exitFullscreen || D.webkitExitFullscreen).call(D); } catch (e) {} return 'hand'; }
@@ -452,13 +456,13 @@
       r.innerHTML = '<style>:host{all:initial;position:fixed;z-index:2147483100;left:0;right:0;bottom:0;color:#1F1A17;' + "font:800 .95rem/1.2 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;letter-spacing:-.025em;-webkit-user-select:none;user-select:none}:host([hidden]){display:none}" +
         '*{box-sizing:border-box}button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}' +
         '.bar{display:flex;align-items:center;gap:.5rem;width:100%;height:calc(var(--pa-in) + env(safe-area-inset-bottom,0px));padding:0 .5rem calc(var(--pa-zone,0px) + env(safe-area-inset-bottom,0px)) .25rem;background:#1F1A17;color:#fff}' +
-        '.bar img{width:1.75rem;height:1.75rem;border-radius:.45rem}.bar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}button[hidden]{display:none}.bar button{display:flex;align-items:center;gap:.45rem;min-height:2.25rem;padding:0 1rem;border-radius:2rem;white-space:nowrap;transition:transform .15s}.bar button:active{transform:scale(.95)}.fs{background:#3A332E}.fs svg{width:.95rem;height:.95rem}.get{background:#9BE338;color:#1F1A17}' +
-        '.bar .step{justify-content:center;width:2.75rem;height:2.75rem;padding:0}.step+.step{margin-left:-.35rem}.step svg{width:1.25rem;height:1.25rem}.bar .step:disabled{opacity:.32;transform:none;cursor:default}.gap{flex:1}@media (max-width:429px){.bar b{display:none}}@media (max-width:379px){.bar img{display:none}}' +
+        '.bar img{width:1.75rem;height:1.75rem;border-radius:.45rem}.bar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}button[hidden]{display:none!important}.bar button{display:flex;align-items:center;gap:.45rem;min-height:2.25rem;padding:0 1rem;border-radius:2rem;white-space:nowrap;transition:transform .15s}.bar button:active{transform:scale(.95)}.fs{background:#3A332E}.fs svg{width:.95rem;height:.95rem}.get{background:#9BE338;color:#1F1A17}' +
+        '.bar .step{justify-content:center;width:2.75rem;height:2.75rem;padding:0}.step+.step{margin-left:-.35rem}.step svg{width:1.25rem;height:1.25rem}.bar .step:disabled{opacity:.32;transform:none;cursor:default}.gap{flex:1}.bar .meg{padding:0}.bar .meg img{width:2.25rem;height:2.25rem;border-radius:50%;object-fit:cover;object-position:50% 0;background:#D8C6A2}@media (max-width:429px){.bar b,.bar>img{display:none}}@media (max-width:379px){.bar .fs,.bar .get{padding:0 .75rem}}' +
         'button:focus-visible{outline:3px solid #9BE338;outline-offset:-3px}' +
         '.how{position:absolute;left:0;right:0;bottom:100%;padding:1.35rem 1.25rem;border-radius:1.5rem 1.5rem 0 0;background:#fff;box-shadow:0 -14px 40px rgba(31,26,23,.2)}.how[hidden]{display:none}' +
         'p{display:flex;align-items:center;gap:.9rem;margin:0;font-size:1.1rem}p+p{margin-top:.85rem}p span{flex:none;display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:.9rem;background:#EFEFEF;font-size:1.5rem;font-weight:900}p svg{width:1.35rem;height:1.35rem}</style>' +
         '<div class="how" role="status" hidden><p><span>' + (ios ? icon('share') : '\u22ee') + '</span>' + (ios ? 'Tap Share' : 'Open your browser\u2019s menu') + '</p><p><span>' + icon('add') + '</span>' + (ios ? 'Add to Home Screen' : 'Add to Home screen') + '</p></div>' +
-        '<div class="bar"><button type="button" class="step prev" aria-label="Previous page" disabled>' + icon('arrow_left') + '</button><button type="button" class="step next" aria-label="Next page" disabled>' + icon('arrow_right') + '</button><span class="gap"></span><button type="button" class="fs"></button><img src="/static/grug/app/grug-192.png" alt="" width="28" height="28"><b>Grug Store</b><button type="button" class="get" aria-label="Install Grug Store">Install</button></div>';
+        '<div class="bar"><button type="button" class="step prev" aria-label="Previous page" disabled>' + icon('arrow_left') + '</button><button type="button" class="step next" aria-label="Next page" disabled>' + icon('arrow_right') + '</button><button type="button" class="meg" aria-label="Ask Megan" hidden><img src="/asset-studio/pics/megan/hello.webp" alt="" width="36" height="36"></button><span class="gap"></span><button type="button" class="fs"></button><img src="/static/grug/app/grug-192.png" alt="" width="28" height="28"><b>Grug Store</b><button type="button" class="get" aria-label="Install Grug Store">Install</button></div>';
       var how = r.querySelector('.how');
       r.querySelector('.fs').addEventListener('click', function () { if (full()) exit(); else enter(); });
       r.querySelector('.get').addEventListener('click', function () {
@@ -466,6 +470,7 @@
         how.hidden = true; install();
       });
       r.querySelector('.prev').addEventListener('click', function () { turn(-1); }); r.querySelector('.next').addEventListener('click', function () { turn(1); });
+      r.querySelector('.meg').addEventListener('click', function () { ask(); });
       strip.close = function () { how.hidden = true; };
       strip.busy = function () { return !how.hidden; };
       H.appendChild(strip);
@@ -535,10 +540,12 @@
     if (at === slide.at) return;
     var first = slide.at === null; slide.at = at; app.feel(!first && (+t.value === lo || +t.value === hi) ? 'tick' : 'notch');
   }, true);
-  // a download that is ready says so
+  // a download that is ready says so, and Megan knows what was made when she is opened next (phone-ask.js, made)
   (function () {
+    function made() { try { sessionStorage.setItem('pa.made', location.pathname); } catch (e) {} }
+    W.addEventListener('click', function (e) { if (e.isTrusted && e.composedPath().some(function (n) { return n.tagName === 'A' && n.hasAttribute('download'); })) made(); }, true);
     var c = HTMLAnchorElement.prototype.click;
-    HTMLAnchorElement.prototype.click = function () { if (this.hasAttribute('download') && !(W.GrugApp && !W.GrugApp.full())) W.setTimeout(function () { app.feel('double'); }, 180); return c.apply(this, arguments); };
+    HTMLAnchorElement.prototype.click = function () { if (this.hasAttribute('download')) { made(); if (!(W.GrugApp && W.GrugApp.waits())) W.setTimeout(function () { app.feel('double'); }, 180); } return c.apply(this, arguments); };
   })();
 
   /* ---------- the look ---------- */
@@ -585,6 +592,7 @@
   /* the tabs, and the menu as a sheet over the page */
   var ui = null;
   function build() {
+    if (!tabs) W.__paPage = { root: '', path: path, need: function (f) { need(f, true); } };   // a maker: no tabs, no menu, but Megan still asks for the list
     if (!tabs || !D.body || ui) return;
     var host = D.createElement('div'); host.id = 'pa-tabs'; D.body.appendChild(host);
     ui = host.attachShadow({ mode: 'open' }); ui.innerHTML = tabBar(root);
@@ -619,9 +627,9 @@
     if (root === 'packs' && !W.GRUG_MENU) W.setTimeout(function () { need(function () {}); }, 1500);
   }
   // a page without the storefront's menu gets it when it is first asked for
-  function need(f) {
+  function need(f, bare) {   // bare: the list only, nothing of its looks
     if (W.GRUG_MENU) return f();
-    ['/static/grug/grug.css', '/static/grug/menu.css'].forEach(function (h) { if (!D.querySelector('link[href^="' + h + '"]')) { var l = D.createElement('link'); l.rel = 'stylesheet'; l.href = h; D.head.appendChild(l); } });
+    if (!bare) ['/static/grug/grug.css', '/static/grug/menu.css'].forEach(function (h) { if (!D.querySelector('link[href^="' + h + '"]')) { var l = D.createElement('link'); l.rel = 'stylesheet'; l.href = h; D.head.appendChild(l); } });
     var add = function (s, g) { var e = D.createElement('script'); e.src = s; e.onload = g; D.head.appendChild(e); };
     var menu = function () { add('/static/grug/menu.js?app', f); };
     if (W.GRUG) menu(); else add('/static/grug/grug.js', menu);

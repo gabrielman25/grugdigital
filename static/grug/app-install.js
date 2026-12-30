@@ -5,9 +5,12 @@
    THE DEMO. In a browser a tool works in full, only its files wait: a download, a print or a save opens one dialog that installs the app. The check stands where
    files really leave (a link with download, a blob, print, the save picker), so no tool needs code for it. The file that was made is kept in this browser and handed
    over as soon as the app is there.
+   NOBODY IS LOCKED OUT (the owner's call, December 30, 2026): the files only wait where installing is really on offer. A browser that can install but hasn't offered it
+   (waits(): Chrome sends beforeinstallprompt when it is ready to) lets the download through. Once it has offered it in this visit the demo holds, a dismissed
+   dialog included. A browser that can't install at all is sent to Chrome, an iPhone to Share, Add to Home Screen.
    THE FULL VERSION is any of these, and one is enough, so nobody who installed is shut out: the tool's own installed app; the installed Grug Store; a browser that
    has seen either of them run or install; Chrome saying it is installed; a commercial license that is active here.
-   Pages use: GrugApp.tool, .full(), .install() and the 'grugapp' event on window. */
+   Pages use: GrugApp.tool, .full(), .waits(), .install() and the 'grugapp' event on window. */
 (function () {
   var W = window, D = document, me = D.currentScript, T; if (W.GrugApp || !me) return;
   try { T = JSON.parse(me.dataset.app); } catch (e) { return; }
@@ -27,7 +30,7 @@
   /* the manifest of this tool, and Chrome's own install dialog. In the frame on phones both belong to the window that stays (phone-app.js) */
   var link = D.createElement('link'); link.rel = 'manifest'; link.href = T.manifest; D.head.appendChild(link);
   var offer = null, was = full();
-  function changed() { var now = full(); if (now && !was) release(); was = now; W.dispatchEvent(new CustomEvent('grugapp')); }
+  function changed() { var now = full(); seen(); if (now && !was) release(); was = now; W.dispatchEvent(new CustomEvent('grugapp')); }
   if (!framed) {
     W.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); offer = e; if (!alone) mark(T.id, false); changed(); });
     W.addEventListener('appinstalled', function () { offer = null; mark(T.id, true); changed(); });
@@ -39,7 +42,11 @@
     var s = shell(); if (s && s.install) return s.install();
     if (!offer) return false; var o = offer; offer = null; o.prompt(); return true;
   }
-  var api = W.GrugApp = { tool: T, page: page, full: full, install: install, changed: changed, mark: mark, ios: ios, android: android, can: can, alone: alone, ready: function () { var s = shell(); return !!(s && s.offered ? s.offered() : offer); } };
+  function ready() { var s = shell(); return !!(s && s.offered ? s.offered() : offer); }
+  var SEEN = 'grug.offered.' + T.id;
+  function seen() { try { if (ready()) sessionStorage.setItem(SEEN, '1'); return sessionStorage.getItem(SEEN) === '1'; } catch (e) { return ready(); } }
+  function waits() { return !full() && (ios || !can || seen()); }
+  var api = W.GrugApp = { tool: T, page: page, full: full, waits: waits, install: install, changed: changed, mark: mark, ios: ios, android: android, can: can, alone: alone, ready: ready };
   if (page) return;
 
   /* ---------- the demo: the files wait ---------- */
@@ -68,14 +75,14 @@
   // a maker's own "here is your file" sheet has nothing to say yet: it stays away for a moment after a download that waits
   var quiet = 0, modal = HTMLDialogElement.prototype.showModal;
   HTMLDialogElement.prototype.showModal = function () { if (this !== dlg && Date.now() < quiet) return; return modal.call(this); };
-  HTMLAnchorElement.prototype.click = function () { if (!full() && leaves(this)) return stop(this); return click.apply(this, arguments); };
-  HTMLAnchorElement.prototype.dispatchEvent = function (e) { if (e.type === 'click' && !full() && leaves(this)) { stop(this); return true; } return send.apply(this, arguments); };
-  W.addEventListener('click', function (e) { if (!e.isTrusted || full()) return; var a = e.composedPath().find(function (n) { return n.tagName === 'A' && n.href; }); if (a && leaves(a)) { e.preventDefault(); e.stopImmediatePropagation(); stop(a); } }, true);
-  W.print = function () { if (!full()) return ask(); return print.call(W); };
-  W.open = function (u) { if (!full() && /^(blob:|data:)/.test(String(u))) { hold(String(u), ''); ask(); return null; } return open.apply(W, arguments); };
-  W.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key || '').toLowerCase() === 'p' && !full()) { e.preventDefault(); ask(); } }, true);
-  ['showSaveFilePicker', 'showDirectoryPicker'].forEach(function (n) { var f = W[n]; if (f) W[n] = function () { if (!full()) { ask(); return Promise.reject(new DOMException('The app saves files', 'AbortError')); } return f.apply(W, arguments); }; });
-  if (navigator.share) { var share = navigator.share; try { navigator.share = function (d) { if (d && d.files && !full()) { ask(); return Promise.reject(new DOMException('The app saves files', 'AbortError')); } return share.call(navigator, d); }; } catch (e) {} }
+  HTMLAnchorElement.prototype.click = function () { if (waits() && leaves(this)) return stop(this); return click.apply(this, arguments); };
+  HTMLAnchorElement.prototype.dispatchEvent = function (e) { if (e.type === 'click' && waits() && leaves(this)) { stop(this); return true; } return send.apply(this, arguments); };
+  W.addEventListener('click', function (e) { if (!e.isTrusted || !waits()) return; var a = e.composedPath().find(function (n) { return n.tagName === 'A' && n.href; }); if (a && leaves(a)) { e.preventDefault(); e.stopImmediatePropagation(); stop(a); } }, true);
+  W.print = function () { if (waits()) return ask(); return print.call(W); };
+  W.open = function (u) { if (waits() && /^(blob:|data:)/.test(String(u))) { hold(String(u), ''); ask(); return null; } return open.apply(W, arguments); };
+  W.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key || '').toLowerCase() === 'p' && waits()) { e.preventDefault(); ask(); } }, true);
+  ['showSaveFilePicker', 'showDirectoryPicker'].forEach(function (n) { var f = W[n]; if (f) W[n] = function () { if (waits()) { ask(); return Promise.reject(new DOMException('The app saves files', 'AbortError')); } return f.apply(W, arguments); }; });
+  if (navigator.share) { var share = navigator.share; try { navigator.share = function (d) { if (d && d.files && waits()) { ask(); return Promise.reject(new DOMException('The app saves files', 'AbortError')); } return share.call(navigator, d); }; } catch (e) {} }
 
   /* the dialog: the same one the Avatar Maker has */
   function ask() {

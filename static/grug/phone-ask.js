@@ -1,9 +1,12 @@
 /* Ask Megan, the chat box on the phone's bottom bar (docs/MOBILE.md). phone-app.js loads this when it is first wanted and keeps it in the window that stays.
    People say what they want to make and get the maker or the 3D model for it. Everything happens in this browser: no service, no account, and nothing that is
    typed is kept or sent. It looks in three places: the store's list (/static/grug/store.mjs), Megan's own ear for clothes and skins
-   (/asset-studio/megan-catalog.mjs) and her 3D models (/static/grug/store/models.json, written by src/phone/models.py). */
+   (/asset-studio/megan-catalog.mjs) and her 3D models (/static/grug/store/models.json, written by src/phone/models.py).
+   She also knows her way around (PLACES: "take me to the packs", "where is the menu"), and says what goes with something: after an answer, and when somebody opens
+   her after making something in a tool (made(): phone-app.js notes the last download of this visit). What goes with what comes from next() in the store's list, so
+   a new tool joins by itself. One pack from the shop at most, and once a chat (static/grug/offers.json, never with a price: those move) */
 window.GrugPhoneAsk = function (o) {
-  var host = o.host, r = host.attachShadow({ mode: 'open' }), S = null, M = null, tools = [], models = [], byId = {}, last = '', n = 0;
+  var host = o.host, r = host.attachShadow({ mode: 'open' }), S = null, M = null, tools = [], models = [], byId = {}, last = '', n = 0, packs = null, sold = false, PAGE = {};
   var FACE = '/asset-studio/pics/megan/', COLORS = { black: 'ink', white: 'white', gray: 'stone', grey: 'stone', red: 'red', orange: 'orange', yellow: 'lemon', gold: 'lemon', brown: 'brown', green: 'forest', teal: 'teal', blue: 'sky', purple: 'lilac', pink: 'pink', cream: 'cream' };
   var IDEAS = [['A treasure chest', 'find'], ['Clothes for Roblox', 'wearables'], ['A Minecraft sword', 'swords'], ['A person for my game', 'people'], ['My skin on paper', 'papercraft'], ['A galaxy horse', 'horses']];
   var DICE = ['a haunted room', 'a treasure chest', 'a purple dragon pet', 'a medieval sword', 'an orange hoodie', 'a gold chain', 'an aquarium', 'a spooky painting', 'a racing car', 'a pink sky', 'a potion bottle', 'a snowy mountain', 'glasses for my avatar',
@@ -22,6 +25,7 @@ window.GrugPhoneAsk = function (o) {
     '.card i,.li i{flex:none;font-style:normal;padding:.7rem 1.1rem;border-radius:2rem;background:#9BE338;font-weight:850;font-size:.92rem;line-height:1;letter-spacing:-.02em}' +
     '.li{display:flex;align-items:center;gap:.7rem;width:100%;padding:.45rem .6rem .45rem .45rem;border-radius:1.2rem;background:#fff}.li img{flex:none;width:3rem;height:3rem;border-radius:.8rem;object-fit:cover;background:#E9E9E5}.li b{flex:1;min-width:0;font-weight:800;line-height:1.1;letter-spacing:-.03em}.li i{background:#E9E9E5}' +
     '.row{display:flex;gap:.55rem;width:calc(100% + 3.75rem);margin-left:-2.75rem;padding:0 1rem 0 2.75rem;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 2.75rem;scrollbar-width:none;overscroll-behavior-x:contain}.mo{flex:0 0 8.2rem;scroll-snap-align:start;display:block;overflow:hidden;border-radius:1.2rem;background:#fff;font-weight:750;font-size:.88rem;line-height:1.1;letter-spacing:-.03em;transition:transform .15s}.mo i{display:block;width:8.2rem;height:6.56rem;background-size:65.6rem 39.36rem;background-color:#E9E9E5}.mo span{display:block;padding:.6rem .7rem .7rem}' +
+    '.with{padding:.1rem 0 0 .2rem;color:#5F5B55;font-weight:750;font-size:.9rem;letter-spacing:-.02em}.mo img{display:block;width:8.2rem;height:6.56rem;object-fit:cover;background:#E9E9E5}.mo small{display:block;margin-top:.2rem;color:#5F5B55;font-weight:600;font-size:.8rem;line-height:1.15;letter-spacing:-.015em}' +
     '.live{flex:none;display:flex;gap:.45rem;padding:0 1rem .55rem;overflow-x:auto;scrollbar-width:none}.live a{flex:none;display:flex;align-items:center;gap:.45rem;padding:.3rem .9rem .3rem .3rem;border-radius:2rem;background:#fff;font-weight:750;font-size:.9rem;letter-spacing:-.025em}.live img{width:2.1rem;height:2.1rem;border-radius:50%;object-fit:cover}' +
     'form{flex:none;display:flex;align-items:flex-end;gap:.45rem;margin:0 .75rem .7rem;padding:.35rem;border-radius:1.9rem;background:#fff;box-shadow:0 6px 22px rgba(31,26,23,.09)}textarea{all:unset;flex:1;min-width:0;height:1.35rem;max-height:4.05rem;padding:.72rem .1rem;overflow-y:auto;scrollbar-width:none;font:650 1.05rem/1.35rem ' + o.font + ';letter-spacing:-.02em;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}textarea::placeholder{color:#5F5B55;opacity:1}' +
     'textarea:focus-visible{outline:none}form:focus-within{box-shadow:0 0 0 .18rem #1F1A17}form button{flex:none;display:grid;place-items:center;width:2.8rem;height:2.8rem;border-radius:50%;background:#E9E9E5;transition:transform .15s,background-color .2s}form svg{width:1.15rem;height:1.15rem}form .go{background:#9BE338}form .go[disabled]{background:#E9E9E5;color:#5F5B55}' +
@@ -32,8 +36,8 @@ window.GrugPhoneAsk = function (o) {
   var $ = function (q) { return r.querySelector(q); }, log = $('.log'), live = $('.live'), form = $('form'), ta = $('textarea'), send = $('.go'), fresh = $('.new');
 
   /* what there is to find */
-  var ready = Promise.all([import('/static/grug/store.mjs'), import('/asset-studio/megan-catalog.mjs').catch(function () { return null; }), o.load('/static/grug/store/models.json').catch(function () { return []; }), new Promise(o.menu)]).then(function (a) {
-    S = a[0]; M = a[1]; tools = S.tools(a[3]); tools.forEach(function (t) { byId[t.id] = t; });
+  var ready = Promise.all([import('/static/grug/store.mjs'), import('/asset-studio/megan-catalog.mjs').catch(function () { return null; }), o.load('/static/grug/store/models.json').catch(function () { return []; }), new Promise(o.menu), import('/static/grug/store/apps.mjs')]).then(function (a) {
+    S = a[0]; M = a[1]; tools = S.tools(a[3]); tools.forEach(function (t) { byId[t.id] = t; }); (a[4].default || []).forEach(function (p) { PAGE[p.id] = '/store/' + p.id + '/'; });
     models = a[2].map(function (m, i) { return { i: i, name: m[0], group: '', w: [[S.split(m[0]), 10], [S.split(m[1]), 4], [S.split(m[2]), 5]] }; });
   });
   function pic(t) { return '<img src="' + o.esc(t.pic) + '" alt="" decoding="async"' + (t.pos ? ' style="object-position:' + t.pos + '"' : '') + '>'; }
@@ -43,8 +47,57 @@ window.GrugPhoneAsk = function (o) {
   }
 
   /* an answer: a line, and where to go */
-  var card = function (href, img, name, line, word) { return '<a class="card" href="' + o.esc(href) + '">' + img + '<span><span><b>' + o.esc(name) + '</b><small>' + o.esc(line) + '</small></span><i>' + (word || 'Open') + '</i></span></a>'; };
-  var tool = function (t) { return card(t.href, pic(t), t.name, t.line); }, line = function (t) { return '<a class="li" href="' + o.esc(t.href) + '">' + pic(t) + '<b>' + o.esc(t.name) + '</b><i>Open</i></a>'; };
+  var card = function (href, img, name, line, word) { return '<a class="card" href="' + o.esc(href) + '"' + (/^http/.test(href) ? ' target="_blank" rel="noopener"' : '') + '>' + img + '<span><span><b>' + o.esc(name) + '</b><small>' + o.esc(line) + '</small></span><i>' + (word || 'Open') + '</i></span></a>'; };
+  var to = function (t) { return PAGE[t.id] || t.href; }, word = function (t) { return PAGE[t.id] ? 'Get' : 'Open'; };   // a tool with a page in the store opens that
+  var tool = function (t) { return card(to(t), pic(t), t.name, t.line, word(t)); }, line = function (t) { return '<a class="li" href="' + o.esc(to(t)) + '">' + pic(t) + '<b>' + o.esc(t.name) + '</b><i>' + word(t) + '</i></a>'; };
+  var small = function (href, img, name, line) { return '<a class="mo" href="' + o.esc(href) + '"' + (/^http/.test(href) ? ' target="_blank" rel="noopener"' : '') + '>' + img + '<span>' + o.esc(name) + '<small>' + o.esc(line) + '</small></span></a>'; };
+
+  /* the parts of the app: what people call it (all of it, not a word in a sentence), where it is, its name, a few words, its picture */
+  var P = '/static/grug/menu-previews/', PLACES = [
+    [/home|start|main|first|beginning/, '/', 'Home', 'New and popular tools', P + 'tools.webp'],
+    [/swip(e|ing)( through)?( clothes| wearables)?/, '/roblox-classic-clothing/', 'Swipe', 'Clothes for Roblox, one by one', '/static/grug/app/swipe.webp'],
+    [/(asset |model |3d )*packs?|(things|stuff) to buy|buy (something|packs?|assets?)/, '/packs/', 'Packs', 'Ready-made characters, pets and props', P + 'packs.webp'],
+    [/(app |grug |tool )?store|(all )?(the |your )?(tools|apps|makers)|everything|toolbox/, '/store/', 'Store', 'Every tool, with a search', P + 'tools.webp'],
+    [/menu|settings?|options|vibrations?|haptics?|buzz(ing)?/, '#menu', 'Menu', 'Everything in one list, and the vibration', '/static/grug/app/grug-192.png'],
+    [/(grug )?gold|member(ship)?|subscription|pearls?/, '/gold/', 'Grug Gold', 'The membership', P + 'gold.webp'],
+    [/(my )?(wallet|account|profile|licen[sc]e key)/, '/wallet/', 'Wallet', 'Your name, Pearls and Gold', P + 'wallet.webp'],
+    [/help|support|contact( you| us)?|refunds?|(report )?a? ?(bug|problem)|customer service|questions?/, '/support.html', 'Help', 'Questions, contact and refunds', P + 'questions.webp'],
+    [/pack shack|(minecraft )?(resource|texture) packs?/, '/pack-shack/', 'Pack Shack', 'Your own Minecraft resource pack', '/static/pack-shack/pics/tools.webp'],
+    [/(all pages|site ?map|(site )?directory)/, '/directory/', 'All pages', 'Every page on the site', P + 'game-room.webp'],
+    [/(grug )?research|trends?/, '/research/', 'Grug Research', 'What people search for', P + 'research-trends.webp'],
+    [/discord( server)?|community/, 'https://discord.gg/3ENePvNGJy', 'Discord', 'Talk with other makers', P + 'discord.webp']
+  ];
+  var GROUP = { roblox: /roblox|rbx/, minecraft: /minecraft|mc/, experimental: /experimental|experiments?|beta|new/, people: /characters?|people/, worlds: /worlds?( and scenes?)?|scenes?/, models: /3d|3d models?|models?/, crafts: /print( and measure)?|crafts?|printables?/, legacy: /legacy|old/ };
+  function whole(x, w) { return new RegExp('^(?:' + x.source + ')$').test(w); }
+  function place(w) {
+    var bare = w.replace(/^(the|my|your|a) /, ''), short = bare.replace(/ (page|tab|section|screen|category|area|part|row)$/, ''), h = PLACES.find(function (x) { return whole(x[0], bare) || whole(x[0], short); });
+    if (h) return card(h[1], '<img src="' + h[4] + '" alt="" decoding="async">', h[2], h[3], 'Go');
+    var g = Object.keys(GROUP).find(function (k) { return whole(GROUP[k], short.replace(/ (tools?|makers?|apps?|stuff|things)$/, '')); }), t = g && tools.filter(function (x) { return g === 'experimental' ? x.experimental : !x.experimental && (x.group === g || x.group2 === g); });
+    return t && t.length ? card('/store/#all=' + g, pic(t[0]), S.GROUPS[g][0], t.length + (t.length > 1 ? ' tools' : ' tool') + ' in the store', 'Go') : '';
+  }
+
+  /* what goes with it */
+  function goes(src, shown, most, sell) {
+    var l = S.next(src, tools.filter(function (t) { return shown.indexOf('href="' + o.esc(to(t)) + '"') < 0; }), most), p = sell && !sold && packs && pack(src);
+    if (p) { l = l.slice(0, most - 1); sold = true; }
+    return l.map(function (t) { return small(to(t), pic(t), t.name, t.line); }).join('') + (p ? small('https://polysw.itch.io/' + p.slug, '<img src="' + o.esc(p.pic) + '" alt="" decoding="async">', p.name, 'Pack on itch.io') : '');
+  }
+  function pack(src) {   // the one that shares most words with it
+    var who = /^(wearables|hair|accessories|chains|lanyards)$/.test(src.id) ? 'wear' : { roblox: 'roblox', minecraft: 'minecraft', crafts: 'print' }[src.group] || 'engine', best = null, top = -1;
+    packs.forEach(function (p) { if (p['for'].indexOf(who) < 0 || !p.pic || /^(license|apps)$/.test(p.cat)) return; var w = S.split(p.name + ' ' + p.what), c = (src.words || []).filter(function (x) { return w.indexOf(x) >= 0; }).length - p['for'].indexOf(who) * .1; if (c > top) { top = c; best = p; } });
+    return best;
+  }
+  function about(t, q) { return { id: t.id, group: t.group, words: S.split((q || '') + ' ' + t.name + ' ' + t.tags.join(' ')) }; }
+  // the tool behind an address: the longest one it begins with
+  function owner(path) { return tools.filter(function (t) { var h = t.href.split(/[?#]/)[0]; return h !== '/' && path.indexOf(h) === 0; }).sort(function (a, b) { return b.href.split(/[?#]/)[0].length - a.href.split(/[?#]/)[0].length; })[0]; }
+  function made(path) {
+    var shop = fetch('/static/grug/offers.json').then(function (x) { return x.json(); }).then(function (d) { packs = d.items; }, function () {});
+    Promise.all([ready, shop]).then(function () {
+      var t = owner(path), mc = /^\/(pack-shack|mcskins|minecraft|roblox-to-minecraft)/.test(path), src = t ? about(t) : mc ? { group: 'minecraft', words: [] } : null, h = src && goes(src, '', 3, true); if (!h) return;
+      if ($('.hi')) log.textContent = ''; fresh.hidden = false;
+      add('<div class="it"><img src="' + FACE + 'cheerful.webp" alt="Megan" width="35" height="35"><div><div class="say">Nice one! These go well with it.</div><div class="row">' + h + '</div></div></div>');
+    }, function () {});
+  }
   function model(m, color) {
     var s = Math.floor(m.i / 48), k = m.i % 48; return '<a class="mo" href="/asset-studio/#search-' + encodeURIComponent((color ? color + '-' : '') + m.name.replace(/\s+/g, '-')) + '"><i style="background-image:url(/static/grug/store/models-' + s + '.webp);background-position:' + -(k % 8) * 8.2 + 'rem ' + -Math.floor(k / 8) * 6.56 + 'rem"></i><span>' + o.esc(m.name.charAt(0).toUpperCase() + m.name.slice(1)) + '</span></a>';
   }
@@ -62,6 +115,10 @@ window.GrugPhoneAsk = function (o) {
     if (/^(thanks?|thank you|ty|thx|cool|nice|great|awesome|perfect)( megan| so much)?$/.test(low)) return ['Have fun making it!', ''];
     if (/\b(are you (an? )?(ai|bot|robot|real|human)|who are you|what are you)\b/.test(low)) return ['I\u2019m Megan, a helper made of code, not a person. I find the right maker or model for you.', ''];
     if (/^(help|what can (you|i) (do|make)|what is this|ideas?)\b/.test(low)) return ['Lots of things. Here are a few.', S.FEATURED.slice(0, 4).map(function (i) { return byId[i] ? line(byId[i]) : ''; }).join('')];
+    // a place in the app, by its name or in a sentence that asks for the way
+    var way = /^(?:(?:please|megan|ok|hey|can you|could you|i want to|i wanna|let'?s|how do i|how can i) )*(?:(?:go|get|take me|bring me|send me|get me)(?: back)? to|go|open(?: up)?|show(?: me)?|see|where(?: is|s|'s| are| can i (?:find|see|get)| do i (?:find|see|get)))(?: me)? (.+?)(?: please)?$/.exec(low), at = place((way ? way[1] : low).replace(/^(?:i )?(?:need|want|would like|give me)(?: some)? /, ''));
+    if (at) return ['This way.', at];
+    if (way) low = way[1].replace(/^(the|my|your) /, '');
     // "make it blue", "in red": the thing from before, in that colour
     var bare = low.replace(/\b(make|it|them|in|a|the|one|please|now|but|instead|and|what about|how about|colou?r)\b/g, ' ').trim(); if (last && color && bare === color) low = last.replace(new RegExp('\\b(' + Object.keys(COLORS).join('|') + ')\\b', 'g'), ' ').replace(/\s+/g, ' ').trim() + ' ' + color;
     last = low;
@@ -72,10 +129,10 @@ window.GrugPhoneAsk = function (o) {
     var best = t[0] ? t[0].s : 0, top = m[0] ? m[0].s : 0, mine = !/\bminecraft\b/.test(low) && top >= 6 && top >= best * .8;
     m = m.filter(function (x) { return x.s > top * .55; }).slice(0, 10).map(function (x) { return x.t; });
     var rows = m.length && (top >= 6 || (best < 3.5 && top >= 1.5)) && !/\bminecraft\b/.test(low) ? '<div class="row">' + m.map(function (x) { return model(x, color); }).join('') + '</div>' : '';
-    if (c) return ['Here you go. Pick one, then make it yours.', c + t.filter(function (x) { return !/^(wearables|skins)$/.test(x.t.id) && x.s > 7 && x.s > best * .75; }).slice(0, 1).map(function (x) { return line(x.t); }).join('')];
-    if (mine && rows && (top > best * 1.15 || !t.length)) return ['Pick one and change it any way you like.', rows + t.filter(function (x) { return x.s > 4; }).slice(0, 2).map(function (x) { return line(x.t); }).join('')];
-    if (t.length) return [t[0].s > 5 ? 'Make it here.' : 'This one comes closest.', tool(t[0].t) + t.slice(1).filter(function (x) { return x.s > best * .6; }).slice(0, 2).map(function (x) { return line(x.t); }).join('') + rows];
-    if (rows) return ['These come closest.', rows];
+    if (c) return ['Here you go. Pick one, then make it yours.', c + t.filter(function (x) { return !/^(wearables|skins)$/.test(x.t.id) && x.s > 7 && x.s > best * .75; }).slice(0, 1).map(function (x) { return line(x.t); }).join(''), about(byId[/minecraft-skins/.test(c) ? 'skins' : 'wearables'], low)];
+    if (mine && rows && (top > best * 1.15 || !t.length)) return ['Pick one and change it any way you like.', rows + t.filter(function (x) { return x.s > 4; }).slice(0, 1).map(function (x) { return line(x.t); }).join(''), { group: 'models', id: 'find', words: S.split(low) }];
+    if (t.length) return [t[0].s > 5 ? 'Make it here.' : 'This one comes closest.', tool(t[0].t) + t.slice(1).filter(function (x) { return x.s > best * .6; }).slice(0, 1).map(function (x) { return line(x.t); }).join('') + rows, about(t[0].t, low)];
+    if (rows) return ['These come closest.', rows, { group: 'models', id: 'find', words: S.split(low) }];
     last = ''; return ['I don\u2019t have that yet. Try one of these.', ['find', 'people', 'skins'].map(function (i) { return byId[i] ? line(byId[i]) : ''; }).join('')];
   }
 
@@ -88,23 +145,23 @@ window.GrugPhoneAsk = function (o) {
     var it = add('<div class="it"><img src="' + FACE + 'thinking.webp" alt="Megan" width="35" height="35"><div><div class="say dots" aria-label="Thinking"><i></i><i></i><i></i></div></div></div>');
     Promise.all([ready, new Promise(function (f) { o.later(f, o.calm.matches ? 0 : 520); })]).then(function () {
       if (id !== n && !it.isConnected) return; var a = answer(q), face = it.querySelector('img'), d = it.querySelector('div');
-      face.src = FACE + 'cheerful.webp'; d.innerHTML = '<div class="say">' + o.esc(a[0]) + '</div>' + a[1]; o.feel('tick');
+      face.src = FACE + 'cheerful.webp'; d.innerHTML = '<div class="say">' + o.esc(a[0]) + '</div>' + a[1]; var w = a[2] && goes(a[2], a[1], 3); if (w) d.insertAdjacentHTML('beforeend', '<div class="with">Goes well with it</div><div class="row">' + w + '</div>'); o.feel('tick');
       if (d.animate && !o.calm.matches) [].forEach.call(d.children, function (x, i) { x.animate([{ transform: 'translateY(.8rem)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: i * 55, easing: 'cubic-bezier(.22,.8,.26,1)', fill: 'backwards' }); });
       var y = it.previousElementSibling; log.scrollTo({ top: Math.min(log.scrollHeight, (y || it).offsetTop - log.offsetTop - 8), behavior: o.calm.matches ? 'auto' : 'smooth' });
     }, function () { it.querySelector('div').innerHTML = '<div class="say">I can\u2019t look right now. Try again in a moment.</div>'; });
   }
   function typed() {   // the field grows with the words, and what fits already shows over it
     ta.style.height = ''; ta.style.height = Math.min(ta.scrollHeight - 1.44 * parseFloat(getComputedStyle(document.documentElement).fontSize), 65) + 'px'; var q = ta.value.trim(); send.disabled = !q;
-    var l = S && q.length > 1 ? S.find(q, tools).slice(0, 3) : []; live.hidden = !l.length; live.innerHTML = l.map(function (x) { return '<a href="' + o.esc(x.t.href) + '">' + pic(x.t) + o.esc(x.t.name) + '</a>'; }).join('');
+    var l = S && q.length > 1 ? S.find(q, tools).slice(0, 3) : []; live.hidden = !l.length; live.innerHTML = l.map(function (x) { return '<a href="' + o.esc(to(x.t)) + '">' + pic(x.t) + o.esc(x.t.name) + '</a>'; }).join('');
   }
   ta.addEventListener('input', typed);
   ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); say(ta.value); } });
   form.addEventListener('submit', function (e) { e.preventDefault(); say(ta.value); });
   $('.dice').addEventListener('click', function () { say(DICE[Math.floor(Math.random() * DICE.length)]); }); $('.dice').dataset.haptic = 'roll'; send.dataset.haptic = 'firm';
-  fresh.addEventListener('click', function () { n++; hello(); });
+  fresh.addEventListener('click', function () { n++; sold = false; hello(); });
   r.addEventListener('click', function (e) {
     var b = e.target.closest('[data-say]'), a = e.target.closest('a[href]'); if (b) return say(b.dataset.say);
-    if (a && !e.ctrlKey && !e.metaKey) { e.preventDefault(); e.stopPropagation(); ta.blur(); o.go(a.getAttribute('href')); }
+    if (a && a.target !== '_blank' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); e.stopPropagation(); ta.blur(); o.go(a.getAttribute('href')); }
   });
   host.addEventListener('keydown', function (e) { if (e.key === 'Escape') o.hide(); });
 
@@ -116,5 +173,5 @@ window.GrugPhoneAsk = function (o) {
   ta.addEventListener('blur', function () { if (vk) vk.overlaysContent = false; o.typing(false); });
   [form, live].forEach(function (f) { f.addEventListener('mousedown', function (e) { if (!e.target.closest('textarea')) e.preventDefault(); }); });
   hello();
-  return { send: say };
+  return { send: say, made: made };
 };

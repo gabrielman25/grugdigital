@@ -4,11 +4,11 @@
 The **old** site is on the `legacy` branch, unchanged, with its own long CLAUDE.md: read that one only when working on
 the legacy branch. See `README.md` for how the two fit together.
 
-**Must read before you change any page: [docs/MOBILE.md](docs/MOBILE.md).** On a phone this site is an app: full screen, an app bar, tabs, an install bar.
+**Must read before you change any page: [docs/MOBILE.md](docs/MOBILE.md).** On a phone this site is an app: an app bar, tabs, and a bar with previous, next, Full screen and Install. Full screen is offered, never asked for: no box over a page (the owner's call, December 30, 2026).
 Shared files do that (`static/grug/phone-app.*`, put in by `functions/_middleware.js`), so:
 
 1. Phones get the app, computers get the website. Never change one for the other.
-2. No page makes its own bottom bar, Back button, full screen box, install button or toast.
+2. No page makes its own bottom bar, Back button, full screen button, install button or toast.
 3. A maker is one screen with no page scroll. Every choice has a picture. Brand kit colours and icons only.
 4. Never break out of the frame (`target="_top"`, `window.top.location`), never use `alert` or `confirm`.
 5. A new tool also gets its place in the phone store: a line in `static/grug/store.mjs` and `store-pages.mjs`, then `python3 src/phone/tools.py` (docs/MOBILE.md, "The store").
