@@ -17,8 +17,9 @@
    "get": "GLB, Roblox shirt and pants PNGs",
    "free": "2 free",
    "use": "Personal and commercial projects",
-   "pic": "https://img.itch.zone/aW1nLzM1MDc3NzQ3LmdpZg==/315x250%23c/%2FuAohX.gif",
-   "id": 5481459
+   "pic": "/static/grug/packs/grug-characters-general-1.webp",
+   "id": 5481459,
+   "itch": "https://img.itch.zone/aW1nLzM1MDc3NzQ3LmdpZg==/315x250%23c/%2FuAohX.gif"
   },
   {
    "slug": "50-roblox-style-pet-models",
@@ -31,8 +32,9 @@
    ],
    "price": 5,
    "get": "GLB, PNG textures",
-   "pic": "https://img.itch.zone/aW1nLzM1MDk2OTY5LnBuZw==/315x250%23c/u561Z%2F.png",
-   "id": 5792284
+   "pic": "/static/grug/packs/50-roblox-style-pet-models.webp",
+   "id": 5792284,
+   "itch": "https://img.itch.zone/aW1nLzM1MDk2OTY5LnBuZw==/315x250%23c/u561Z%2F.png"
   },
   {
    "slug": "pack-shack-license",
@@ -63,8 +65,9 @@
    "get": "Luau, SVG, GIF",
    "free": "5 free",
    "use": "Your own games, free or paid",
-   "pic": "https://img.itch.zone/aW1nLzMyNDUxMzcyLmdpZg==/315x250%23c/JbTXm4.gif",
-   "id": 5390379
+   "pic": "/static/grug/packs/grug-icon-studio.webp",
+   "id": 5390379,
+   "itch": "https://img.itch.zone/aW1nLzMyNDUxMzcyLmdpZg==/315x250%23c/JbTXm4.gif"
   },
   {
    "slug": "tycoon-obby-kit",
@@ -76,8 +79,9 @@
    ],
    "price": 3.99,
    "sale": 0.55,
-   "pic": "https://img.itch.zone/aW1nLzMyMjg3NjE1LnBuZw==/315x250%23c/EusP%2F8.png",
-   "id": 5233515
+   "pic": "/static/grug/packs/tycoon-obby-kit.webp",
+   "id": 5233515,
+   "itch": "https://img.itch.zone/aW1nLzMyMjg3NjE1LnBuZw==/315x250%23c/EusP%2F8.png"
   },
   {
    "slug": "loot-and-hatch",
@@ -89,8 +93,9 @@
    ],
    "price": 4.99,
    "sale": 0.69,
-   "pic": "https://img.itch.zone/aW1nLzMyMjg3NTk5LnBuZw==/315x250%23c/z5yHMr.png",
-   "id": 5233511
+   "pic": "/static/grug/packs/loot-and-hatch.webp",
+   "id": 5233511,
+   "itch": "https://img.itch.zone/aW1nLzMyMjg3NTk5LnBuZw==/315x250%23c/z5yHMr.png"
   },
   {
    "slug": "grug-accessories-haunted-hollow",
@@ -106,8 +111,9 @@
    "get": "GLB, sized for classic R6",
    "free": "3 free",
    "use": "Personal and commercial projects",
-   "pic": "https://img.itch.zone/aW1nLzMzNjA2MzE1LmdpZg==/315x250%23c/iHCRxR.gif",
-   "id": 5566394
+   "pic": "/static/grug/packs/grug-accessories-haunted-hollow.webp",
+   "id": 5566394,
+   "itch": "https://img.itch.zone/aW1nLzMzNjA2MzE1LmdpZg==/315x250%23c/iHCRxR.gif"
   },
   {
    "slug": "roblox-hair-maker",
@@ -135,8 +141,9 @@
    "sale": 0.83,
    "get": "OBJ for 8×8 heads",
    "free": "14 free",
-   "pic": "https://img.itch.zone/aW1nLzMyNDEwNjczLnBuZw==/315x250%23c/%2BzXG2g.png",
-   "id": 5384475
+   "pic": "/static/grug/packs/bows-buns-blooms.webp",
+   "id": 5384475,
+   "itch": "https://img.itch.zone/aW1nLzMyNDEwNjczLnBuZw==/315x250%23c/%2BzXG2g.png"
   },
   {
    "slug": "hats-headgear",
@@ -151,8 +158,9 @@
    "sale": 1.11,
    "get": "OBJ for 8×8 heads",
    "free": "20 free",
-   "pic": "https://img.itch.zone/aW1nLzMyMjg3NjM4LnBuZw==/315x250%23c/m6vedb.png",
-   "id": 5233502
+   "pic": "/static/grug/packs/hats-headgear.webp",
+   "id": 5233502,
+   "itch": "https://img.itch.zone/aW1nLzMyMjg3NjM4LnBuZw==/315x250%23c/m6vedb.png"
   },
   {
    "slug": "blockwear-blocky-hats",
@@ -166,8 +174,9 @@
    "sale": 0.69,
    "get": "Roblox clothing templates",
    "free": "4 hats, 2 outfits free",
-   "pic": "https://img.itch.zone/aW1nLzMzMjAxNjgzLmdpZg==/315x250%23c/7Q%2Fnls.gif",
-   "id": 5504257
+   "pic": "/static/grug/packs/blockwear-blocky-hats.webp",
+   "id": 5504257,
+   "itch": "https://img.itch.zone/aW1nLzMzMjAxNjgzLmdpZg==/315x250%23c/7Q%2Fnls.gif"
   },
   {
    "slug": "wings-capes-pet-gear",
@@ -179,8 +188,9 @@
    ],
    "price": 4.99,
    "sale": 0.69,
-   "pic": "https://img.itch.zone/aW1nLzMyMjg3NjY2LnBuZw==/315x250%23c/b0PqVE.png",
-   "id": 5233506
+   "pic": "/static/grug/packs/wings-capes-pet-gear.webp",
+   "id": 5233506,
+   "itch": "https://img.itch.zone/aW1nLzMyMjg3NjY2LnBuZw==/315x250%23c/b0PqVE.png"
   },
   {
    "slug": "blockwear-cute-blocky-hats",
@@ -194,8 +204,9 @@
    "sale": 0.41,
    "get": "For R6 and 8×8 heads, Blockbench files",
    "free": "2 free",
-   "pic": "https://img.itch.zone/aW1nLzMzMjAzNzczLmdpZg==/315x250%23c/aLlrqz.gif",
-   "id": 5504463
+   "pic": "/static/grug/packs/blockwear-cute-blocky-hats.webp",
+   "id": 5504463,
+   "itch": "https://img.itch.zone/aW1nLzMzMjAzNzczLmdpZg==/315x250%23c/aLlrqz.gif"
   },
   {
    "slug": "kawaii-critter-hats",
@@ -209,8 +220,9 @@
    "sale": 0.55,
    "get": "OBJ for 8×8 heads",
    "free": "2 free",
-   "pic": "https://img.itch.zone/aW1nLzMyNDA4NTA1LnBuZw==/315x250%23c/fgUEov.png",
-   "id": 5384553
+   "pic": "/static/grug/packs/kawaii-critter-hats.webp",
+   "id": 5384553,
+   "itch": "https://img.itch.zone/aW1nLzMyNDA4NTA1LnBuZw==/315x250%23c/fgUEov.png"
   },
   {
    "slug": "winter-wonderland-hats",
@@ -224,8 +236,9 @@
    "sale": 0.55,
    "get": "OBJ for 8×8 heads",
    "free": "2 free",
-   "pic": "https://img.itch.zone/aW1nLzMyNDA4Mjc1LnBuZw==/315x250%23c/PWO%2Fxm.png",
-   "id": 5384515
+   "pic": "/static/grug/packs/winter-wonderland-hats.webp",
+   "id": 5384515,
+   "itch": "https://img.itch.zone/aW1nLzMyNDA4Mjc1LnBuZw==/315x250%23c/PWO%2Fxm.png"
   },
   {
    "slug": "y2k-pastel-goth-headwear",
@@ -239,8 +252,9 @@
    "sale": 0.55,
    "get": "OBJ for 8×8 heads",
    "free": "2 free",
-   "pic": "https://img.itch.zone/aW1nLzMyNDA4ODkxLnBuZw==/315x250%23c/I4Ix0%2F.png",
-   "id": 5384596
+   "pic": "/static/grug/packs/y2k-pastel-goth-headwear.webp",
+   "id": 5384596,
+   "itch": "https://img.itch.zone/aW1nLzMyNDA4ODkxLnBuZw==/315x250%23c/I4Ix0%2F.png"
   },
   {
    "slug": "cozy-christmas-accessories",
@@ -254,8 +268,9 @@
    "sale": 0.55,
    "get": "GLB, FBX, OBJ",
    "free": "3 free",
-   "pic": "https://img.itch.zone/aW1nLzMyNjAzODYyLnBuZw==/315x250%23c/7MWURM.png",
-   "id": 5412501
+   "pic": "/static/grug/packs/cozy-christmas-accessories.webp",
+   "id": 5412501,
+   "itch": "https://img.itch.zone/aW1nLzMyNjAzODYyLnBuZw==/315x250%23c/7MWURM.png"
   },
   {
    "slug": "shred-season-goggles",
@@ -269,8 +284,9 @@
    "sale": 0.55,
    "get": "GLB, FBX, OBJ",
    "free": "3 free",
-   "pic": "https://img.itch.zone/aW1nLzMyNjE1OTcyLnBuZw==/315x250%23c/T%2BAF1G.png",
-   "id": 5414387
+   "pic": "/static/grug/packs/shred-season-goggles.webp",
+   "id": 5414387,
+   "itch": "https://img.itch.zone/aW1nLzMyNjE1OTcyLnBuZw==/315x250%23c/T%2BAF1G.png"
   },
   {
    "slug": "summer-festival-avatars",
@@ -282,8 +298,9 @@
    ],
    "price": 5.99,
    "sale": 0.83,
-   "pic": "https://img.itch.zone/aW1nLzMyNTYxMjcyLnBuZw==/315x250%23c/S1B12Q.png",
-   "id": 5406127
+   "pic": "/static/grug/packs/summer-festival-avatars.webp",
+   "id": 5406127,
+   "itch": "https://img.itch.zone/aW1nLzMyNTYxMjcyLnBuZw==/315x250%23c/S1B12Q.png"
   },
   {
    "slug": "brainrot-squad",
@@ -296,8 +313,9 @@
    "price": 9.99,
    "sale": 1.39,
    "free": "5 free",
-   "pic": "https://img.itch.zone/aW1nLzM0OTA1NTMyLnBuZw==/315x250%23c/LCBBu3.png",
-   "id": 5233374
+   "pic": "/static/grug/packs/brainrot-squad.webp",
+   "id": 5233374,
+   "itch": "https://img.itch.zone/aW1nLzM0OTA1NTMyLnBuZw==/315x250%23c/LCBBu3.png"
   },
   {
    "slug": "brainrot-mutations",
@@ -310,8 +328,9 @@
    "price": 6.99,
    "sale": 0.97,
    "free": "25 free",
-   "pic": "https://img.itch.zone/aW1nLzMyMjg3NjkyLnBuZw==/315x250%23c/1Ch0RC.png",
-   "id": 5233408
+   "pic": "/static/grug/packs/brainrot-mutations.webp",
+   "id": 5233408,
+   "itch": "https://img.itch.zone/aW1nLzMyMjg3NjkyLnBuZw==/315x250%23c/1Ch0RC.png"
   },
   {
    "slug": "psx-fantasy-assets-loot-pack",
@@ -323,8 +342,9 @@
    ],
    "price": 5.99,
    "get": "GLB, PS1 style",
-   "pic": "https://img.itch.zone/aW1nLzM0NTczNTE4LmdpZg==/315x250%23c/s%2Baemx.gif",
-   "id": 5715779
+   "pic": "/static/grug/packs/psx-fantasy-assets-loot-pack.webp",
+   "id": 5715779,
+   "itch": "https://img.itch.zone/aW1nLzM0NTczNTE4LmdpZg==/315x250%23c/s%2Baemx.gif"
   },
   {
    "slug": "psx-dungeon-assets-crystal-cave-pack",
@@ -336,8 +356,9 @@
    ],
    "price": 5.99,
    "get": "GLB, PS1 style",
-   "pic": "https://img.itch.zone/aW1nLzM0NTc1NDg2LmdpZg==/315x250%23c/v%2BjpR%2F.gif",
-   "id": 5716381
+   "pic": "/static/grug/packs/psx-dungeon-assets-crystal-cave-pack.webp",
+   "id": 5716381,
+   "itch": "https://img.itch.zone/aW1nLzM0NTc1NDg2LmdpZg==/315x250%23c/v%2BjpR%2F.gif"
   },
   {
    "slug": "village-nature-props",
@@ -349,8 +370,9 @@
    ],
    "price": 6.99,
    "sale": 0.97,
-   "pic": "https://img.itch.zone/aW1nLzMyMjg3NzAzLnBuZw==/315x250%23c/h3XMnt.png",
-   "id": 5233517
+   "pic": "/static/grug/packs/village-nature-props.webp",
+   "id": 5233517,
+   "itch": "https://img.itch.zone/aW1nLzMyMjg3NzAzLnBuZw==/315x250%23c/h3XMnt.png"
   },
   {
    "slug": "pixel-armory",
@@ -364,8 +386,9 @@
    "price": 4.99,
    "sale": 0.69,
    "note": "3D models, not a Minecraft pack",
-   "pic": "https://img.itch.zone/aW1nLzMyNTA2MzM3LnBuZw==/315x250%23c/xiM0IW.png",
-   "id": 5397868
+   "pic": "/static/grug/packs/pixel-armory.webp",
+   "id": 5397868,
+   "itch": "https://img.itch.zone/aW1nLzMyNTA2MzM3LnBuZw==/315x250%23c/xiM0IW.png"
   },
   {
    "slug": "jetta-last-wash",
@@ -376,8 +399,9 @@
     "engine"
    ],
    "price": 2.99,
-   "pic": "https://img.itch.zone/aW1nLzM1MDAzMTU1LnBuZw==/315x250%23c/O21sPP.png",
-   "id": 5778115
+   "pic": "/static/grug/packs/jetta-last-wash.webp",
+   "id": 5778115,
+   "itch": "https://img.itch.zone/aW1nLzM1MDAzMTU1LnBuZw==/315x250%23c/O21sPP.png"
   },
   {
    "slug": "jetta-20-electronics-repair-models",
@@ -388,8 +412,9 @@
     "engine"
    ],
    "price": 1.99,
-   "pic": "https://img.itch.zone/aW1nLzM1MDA4MDM1LnBuZw==/315x250%23c/f2aCaP.png",
-   "id": 5778865
+   "pic": "/static/grug/packs/jetta-20-electronics-repair-models.webp",
+   "id": 5778865,
+   "itch": "https://img.itch.zone/aW1nLzM1MDA4MDM1LnBuZw==/315x250%23c/f2aCaP.png"
   },
   {
    "slug": "jetta-rust-canyon",
@@ -400,8 +425,9 @@
     "engine"
    ],
    "price": 1.99,
-   "pic": "https://img.itch.zone/aW1nLzM1MDAwNDQ5LnBuZw==/315x250%23c/n0lvD5.png",
-   "id": 5777722
+   "pic": "/static/grug/packs/jetta-rust-canyon.webp",
+   "id": 5777722,
+   "itch": "https://img.itch.zone/aW1nLzM1MDAwNDQ5LnBuZw==/315x250%23c/n0lvD5.png"
   },
   {
    "slug": "18-pottery-studio-models",
@@ -412,8 +438,9 @@
     "engine"
    ],
    "price": 1,
-   "pic": "https://img.itch.zone/aW1nLzM1MDA1NzUyLnBuZw==/315x250%23c/WLrXpL.png",
-   "id": 5778483
+   "pic": "/static/grug/packs/18-pottery-studio-models.webp",
+   "id": 5778483,
+   "itch": "https://img.itch.zone/aW1nLzM1MDA1NzUyLnBuZw==/315x250%23c/WLrXpL.png"
   },
   {
    "slug": "jetta-sapphire-vault",
@@ -425,8 +452,9 @@
    ],
    "price": 1,
    "get": "GLB",
-   "pic": "https://img.itch.zone/aW1nLzM0OTk3ODk5LnBuZw==/315x250%23c/CzJbMs.png",
-   "id": 5777318
+   "pic": "/static/grug/packs/jetta-sapphire-vault.webp",
+   "id": 5777318,
+   "itch": "https://img.itch.zone/aW1nLzM0OTk3ODk5LnBuZw==/315x250%23c/CzJbMs.png"
   },
   {
    "slug": "pet-pals",
@@ -438,8 +466,9 @@
    ],
    "price": 9.99,
    "sale": 1.39,
-   "pic": "https://img.itch.zone/aW1nLzMyMjg3NTExLnBuZw==/315x250%23c/FvPvDH.png",
-   "id": 5233430
+   "pic": "/static/grug/packs/pet-pals.webp",
+   "id": 5233430,
+   "itch": "https://img.itch.zone/aW1nLzMyMjg3NTExLnBuZw==/315x250%23c/FvPvDH.png"
   },
   {
    "slug": "mythic-pets",
@@ -451,8 +480,9 @@
    ],
    "price": 6.99,
    "sale": 0.97,
-   "pic": "https://img.itch.zone/aW1nLzMyMjg3NjUxLnBuZw==/315x250%23c/VtRPb8.png",
-   "id": 5233454
+   "pic": "/static/grug/packs/mythic-pets.webp",
+   "id": 5233454,
+   "itch": "https://img.itch.zone/aW1nLzMyMjg3NjUxLnBuZw==/315x250%23c/VtRPb8.png"
   },
   {
    "slug": "pond-pals",
@@ -464,8 +494,9 @@
    ],
    "price": 5.99,
    "sale": 0.83,
-   "pic": "https://img.itch.zone/aW1nLzMyMjg3NTg0LnBuZw==/315x250%23c/EcgVNk.png",
-   "id": 5233470
+   "pic": "/static/grug/packs/pond-pals.webp",
+   "id": 5233470,
+   "itch": "https://img.itch.zone/aW1nLzMyMjg3NTg0LnBuZw==/315x250%23c/EcgVNk.png"
   },
   {
    "slug": "blocky-pets",
@@ -480,8 +511,9 @@
    "sale": 0.69,
    "get": "Walk and idle moves",
    "note": "3D models, not a Minecraft pack",
-   "pic": "https://img.itch.zone/aW1nLzMzMjEyMjg2LmdpZg==/315x250%23c/Mc2LQb.gif",
-   "id": 5506009
+   "pic": "/static/grug/packs/blocky-pets.webp",
+   "id": 5506009,
+   "itch": "https://img.itch.zone/aW1nLzMzMjEyMjg2LmdpZg==/315x250%23c/Mc2LQb.gif"
   },
   {
    "slug": "blocky-cats",
@@ -496,8 +528,9 @@
    "sale": 0.55,
    "get": "Walk and idle moves",
    "note": "3D models, not a Minecraft pack",
-   "pic": "https://img.itch.zone/aW1nLzMzMjEzMzc0LmdpZg==/315x250%23c/ZMju1F.gif",
-   "id": 5506181
+   "pic": "/static/grug/packs/blocky-cats.webp",
+   "id": 5506181,
+   "itch": "https://img.itch.zone/aW1nLzMzMjEzMzc0LmdpZg==/315x250%23c/ZMju1F.gif"
   },
   {
    "slug": "horror-materials",
@@ -511,8 +544,9 @@
    "sale": 1.81,
    "get": "PBR up to 4K, PS1 and N64 versions",
    "use": "CC0",
-   "pic": "https://img.itch.zone/aW1nLzMzNDkzMjgwLnBuZw==/315x250%23c/CkZDWe.png",
-   "id": 5548554
+   "pic": "/static/grug/packs/horror-materials.webp",
+   "id": 5548554,
+   "itch": "https://img.itch.zone/aW1nLzMzNDkzMjgwLnBuZw==/315x250%23c/CkZDWe.png"
   },
   {
    "slug": "super-boomer-pack",
@@ -525,8 +559,9 @@
    "price": null,
    "sale": 0.69,
    "get": "With height maps",
-   "pic": "https://img.itch.zone/aW1nLzMzNDkzNjcwLmdpZg==/315x250%23c/odUN%2FW.gif",
-   "id": 5548525
+   "pic": "/static/grug/packs/super-boomer-pack.webp",
+   "id": 5548525,
+   "itch": "https://img.itch.zone/aW1nLzMzNDkzNjcwLmdpZg==/315x250%23c/odUN%2FW.gif"
   },
   {
    "slug": "storybook-fantasy-psx-textures",
@@ -538,8 +573,9 @@
    ],
    "price": 4.99,
    "get": "With normal maps",
-   "pic": "https://img.itch.zone/aW1nLzM0Mjg4ODA0LmdpZg==/315x250%23c/XqW%2Bqu.gif",
-   "id": 5673621
+   "pic": "/static/grug/packs/storybook-fantasy-psx-textures.webp",
+   "id": 5673621,
+   "itch": "https://img.itch.zone/aW1nLzM0Mjg4ODA0LmdpZg==/315x250%23c/XqW%2Bqu.gif"
   },
   {
    "slug": "boomer-shooter-blasters",
@@ -552,8 +588,9 @@
    "price": null,
    "sale": 1.11,
    "get": "FPS sprites",
-   "pic": "https://img.itch.zone/aW1nLzMzNTYzMzcwLmdpZg==/315x250%23c/pxdWTG.gif",
-   "id": 5559846
+   "pic": "/static/grug/packs/boomer-shooter-blasters.webp",
+   "id": 5559846,
+   "itch": "https://img.itch.zone/aW1nLzMzNTYzMzcwLmdpZg==/315x250%23c/pxdWTG.gif"
   },
   {
    "slug": "glyphworks-8x8",
@@ -565,8 +602,9 @@
    ],
    "price": null,
    "sale": 0.55,
-   "pic": "https://img.itch.zone/aW1nLzMzMDUxMjUwLmdpZg==/315x250%23c/Qqo7LZ.gif",
-   "id": 5481601
+   "pic": "/static/grug/packs/glyphworks-8x8.webp",
+   "id": 5481601,
+   "itch": "https://img.itch.zone/aW1nLzMzMDUxMjUwLmdpZg==/315x250%23c/Qqo7LZ.gif"
   },
   {
    "slug": "castle8x8",
@@ -578,8 +616,9 @@
    ],
    "price": null,
    "sale": 0.69,
-   "pic": "https://img.itch.zone/aW1nLzMzMDUwOTIxLmdpZg==/315x250%23c/uHY%2FmK.gif",
-   "id": 5481544
+   "pic": "/static/grug/packs/castle8x8.webp",
+   "id": 5481544,
+   "itch": "https://img.itch.zone/aW1nLzMzMDUwOTIxLmdpZg==/315x250%23c/uHY%2FmK.gif"
   },
   {
    "slug": "retro-handheld-3d-model",
@@ -592,8 +631,9 @@
    "price": 0,
    "get": "GLB",
    "use": "CC0",
-   "pic": "https://img.itch.zone/aW1nLzMzMzI2MjUyLnBuZw==/315x250%23c/dU8OHE.png",
-   "id": 5522828
+   "pic": "/static/grug/packs/retro-handheld-3d-model.webp",
+   "id": 5522828,
+   "itch": "https://img.itch.zone/aW1nLzMzMzI2MjUyLnBuZw==/315x250%23c/dU8OHE.png"
   },
   {
    "slug": "needlepoint-belt-pattern-maker",

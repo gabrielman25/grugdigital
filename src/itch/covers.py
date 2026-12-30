@@ -11,6 +11,8 @@ from PIL import Image
 
 OUT = pathlib.Path(__file__).resolve().parent.parent.parent / 'static' / 'ads' / 'lobby'
 OUT.mkdir(parents=True, exist_ok=True)
+CARDS = OUT.parent.parent / 'grug' / 'packs'   # the same covers for the pack cards everywhere (static/grug/offers.js); offers.json gets their address
+shown = {}
 
 
 def get(u):
@@ -27,9 +29,15 @@ for p in items:
     except Exception as e:
         print('left out', slug, e); continue
     w, h = im.size; k = max(512 / w, 406 / h); im = im.resize((round(w * k), round(h * k)), Image.LANCZOS); x, y = (im.width - 512) // 2, (im.height - 406) // 2
-    im.crop((x, y, x + 512, y + 406)).save(OUT / f'{slug}.webp', quality=80, method=6); keep.add(f'{slug}.webp')
+    im = im.crop((x, y, x + 512, y + 406)); im.save(OUT / f'{slug}.webp', quality=80, method=6); keep.add(f'{slug}.webp')
+    CARDS.mkdir(exist_ok=True); im.save(CARDS / f'{slug}.webp', quality=84, method=6); shown[slug] = p['cover']
     index.append({'slug': slug, 'title': p['title'], 'price': p['price'], 'url': p['url']}); time.sleep(.3)
 for f in OUT.iterdir():
     if f.name not in keep: f.unlink()
 (OUT / 'index.json').write_text(json.dumps(index, ensure_ascii=False, indent=0), encoding='utf-8')
 print(len(index), 'covers,', sum(f.stat().st_size for f in OUT.iterdir()) // 1024, 'KB')
+
+f = CARDS.parent / 'offers.json'; o = json.loads(f.read_text(encoding='utf-8'))
+for it in o['items']:
+    if it['slug'] in shown: it['itch'] = shown[it['slug']]; it['pic'] = f"/static/grug/packs/{it['slug']}.webp"
+f.write_text(json.dumps(o, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')   # then python3 src/packs/storefront.py

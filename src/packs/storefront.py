@@ -24,7 +24,7 @@ def card(it):
     buy = 'See it' if p is None else 'Get it free' if p == 0 else 'Buy ' + money(p)
     more = ' · '.join(x for x in (it.get('get'), it.get('note')) if x); free = f'<span class="of-free">{e(it["free"])}</span>' if it.get('free') else ''
     return (f'<a class="g-item of" data-g-accent="{TINT[it["cat"]]}" href="{e(OFFERS["store"] + it["slug"])}" target="_blank" rel="noopener">'
-            f'<div class="g-cover"><img class="s-art of-art" src="{e(it["pic"])}" alt="{e(it["name"])}: {e(it["what"])}" loading="lazy" decoding="async"></div>'
+            f'<div class="g-cover"><img class="s-art of-art" src="{e(it["pic"])}" data-name="{e(it["name"])}" alt="{e(it["name"])}: {e(it["what"])}" loading="lazy" decoding="async"></div>'
             f'<div class="of-words"><h3 class="of-name">{e(it["name"])}</h3><p class="of-what">{e(it["what"])}</p><p class="of-more">{e(more)}</p>'
             f'<p class="of-go"><span class="g-btn g-btn--ink g-btn--sm of-buy">{buy}</span>{free}</p></div></a>')
 

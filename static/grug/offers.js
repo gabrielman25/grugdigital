@@ -3,6 +3,9 @@
    clothes and accessories), engine (Unity, Godot and others), minecraft, print. "auto" is what this visitor picked on the home page or the Tools
    page (GrugOffers.making()), or data-or when nothing was picked. data-skip="slug slug" leaves some out. data-small makes the low cards, a picture beside the words.
    Rules (the owner's): only what is on the store, no price that wasn't read there, no urgency, no invented numbers. The button opens the itch.io page.
+   Pictures: every pack has a still copy of its cover on this site (static/grug/packs/<slug>.webp, `pic`; src/itch/covers.py makes them), so a card never waits
+   for itch.io. `itch` is the cover itch.io had when it was copied: when the owner changes a cover there, the live list says so and the new one is shown, with our
+   copy behind it. On a computer a moving cover takes the still one's place once it has loaded. A picture that fails anyway becomes the pack's name (broken()).
    window.GrugOffers: ready (a promise), all, pick(who, n, skip), price(item), card(item, small), fill(box), making(), choose(who), live(feed) */
 (function () {
   'use strict';
@@ -29,7 +32,7 @@
       if (!feed || !feed.items || Date.now() - Date.parse(feed.updated) > 2 * 864e5) return;
       feed.items.forEach(function (f) {
         var it = api.get(String(f.url || '').split('/').pop()), m = /^\$([\d.]+)$/.exec(f.price || ''); if (!it) return;
-        if (m) it.live = +m[1]; if (/^https:\/\/img\.itch\.zone\//.test(f.cover || '')) it.pic = f.cover;
+        if (m) it.live = +m[1]; if (/^https:\/\/img\.itch\.zone\//.test(f.cover || '') && f.cover !== it.itch) { it.alt = it.alt || it.pic; it.pic = it.itch = f.cover; }
       });
     },
     button: function (it) {
@@ -39,7 +42,7 @@
     card: function (it, small) {
       var bits = [it.get, it.use].filter(Boolean);
       return '<a class="g-item of' + (small ? ' of-small' : '') + '" data-g-accent="' + (TINT[it.cat] || 'blue') + '" href="' + esc(api.url(it)) + '" target="_blank" rel="noopener"' + (bits.length ? ' title="' + esc(bits.join('. ')) + '"' : '') + '>' +
-        '<div class="g-cover">' + (it.pic ? '<img class="s-art of-art" src="' + esc(it.pic) + '" alt="" loading="lazy" decoding="async">' : '<span class="g-cover-word">' + esc(it.name) + '</span>') + '</div>' +
+        '<div class="g-cover">' + (it.pic ? '<img class="s-art of-art" src="' + esc(it.pic) + '"' + (it.alt ? ' data-alt="' + esc(it.alt) + '"' : '') + (/\.gif$/.test(it.itch || '') && it.pic !== it.itch ? ' data-moves="' + esc(it.itch) + '"' : '') + ' data-name="' + esc(it.name) + '" alt="" loading="lazy" decoding="async">' : '<span class="g-cover-word">' + esc(it.name) + '</span>') + '</div>' +
         '<div class="of-words"><h3 class="of-name">' + esc(it.name) + '</h3><p class="of-what">' + esc(it.what) + '</p>' +
         (small ? '' : '<p class="of-more">' + esc([it.get, it.note].filter(Boolean).join(' · ')) + '</p>') +
         '<p class="of-go">' + api.button(it) + (it.free && !small ? '<span class="of-free">' + esc(it.free) + '</span>' : '') + '</p></div></a>';
@@ -53,6 +56,21 @@
     },
     paint: function () { [].forEach.call(document.querySelectorAll('[data-offers]'), api.fill); }
   };
+  /* a picture that doesn't come: our own copy, and if that is what failed, the pack's name on its colour. Every page with this file, also cards that were in the HTML */
+  function broken(i) {
+    if (i.dataset.alt) { i.src = i.dataset.alt; i.removeAttribute('data-alt'); return; }
+    var a = i.closest('a'), n = i.dataset.name || (a && a.querySelector('.of-name,b') || {}).textContent || (i.alt || '').split(':')[0], s = document.createElement('span'), c = getComputedStyle(i);
+    s.className = 'g-cover-word'; s.textContent = n;
+    if (!i.closest('.g-cover')) s.style.cssText = 'display:grid;place-items:center;box-sizing:border-box;padding:.5rem;text-align:center;font-weight:900;line-height:1.05;background:#9BE338;color:#1F1A17;width:' + c.width + ';aspect-ratio:315/250;border-radius:' + c.borderRadius;
+    i.replaceWith(s);
+  }
+  var OURS = '.of-art,a[href*="polysw.itch.io/"] img', moves = matchMedia('(hover:hover) and (pointer:fine) and (min-width:900px)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches && !(navigator.connection && navigator.connection.saveData);
+  document.addEventListener('error', function (e) { if (e.target.matches && e.target.matches('img') && e.target.matches(OURS)) broken(e.target); }, true);
+  document.addEventListener('load', function (e) {   // the still one is there: a computer fetches the moving one behind it
+    var i = e.target; if (!moves || !i.matches || !i.matches('img[data-moves]')) return;
+    var g = new Image(), u = i.dataset.moves; i.removeAttribute('data-moves'); g.onload = function () { i.src = u; }; g.src = u;
+  }, true);
+  [].forEach.call(document.querySelectorAll('img'), function (i) { if (i.complete && !i.naturalWidth && i.getAttribute('src') && i.loading !== 'lazy' && i.matches(OURS)) broken(i); });
   api.ready = fetch('/static/grug/offers.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { data = d; api.all = d.items; return d; });
   var go = function () { api.ready.then(api.paint).catch(function () { [].forEach.call(document.querySelectorAll('[data-offers-box]'), function (b) { b.hidden = true; }); }); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();

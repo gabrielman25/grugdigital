@@ -163,6 +163,8 @@ unasked.
 
 The site's goal, in the owner's words: visitors get a clear start, and end at something they can buy. Two shared files carry it.
 
+- **Pack pictures come from this site, never straight from itch.io** (December 30, 2026: covers didn't load on the owner's phone). Every pack has a still copy, `static/grug/packs/<slug>.webp`, which is its `pic` in
+  `offers.json`; `python3 src/itch/covers.py` makes them after a new pack or cover, then `python3 src/packs/storefront.py`. A picture that fails becomes the pack's name (`broken()` in `offers.js`). Check: `cd src/phone && node covers.mjs`.
 - **`static/grug/offers.json` is the only list of what is for sale.** Every product, its price, what is inside, what it is for and what is free, read from its
   itch.io listing. Never type a price or a pack's contents into a page. A new product is one entry here, only once its listing is public. `price` is null
   where the usual price could not be read: the card then has no price. `sale` prices stop showing by themselves at `saleEnds`.

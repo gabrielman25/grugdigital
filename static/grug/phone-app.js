@@ -292,7 +292,7 @@
     function chatbox() {
       if (chat) return chat;
       chat = { host: D.createElement('div'), waiting: [] }; chat.host.id = 'pa-ask'; chat.host.hidden = true; H.appendChild(chat.host);
-      var s = D.createElement('script'); s.src = '/static/grug/phone-ask.js?v=f4a7bbccae';
+      var s = D.createElement('script'); s.src = '/static/grug/phone-ask.js?v=c5c56c36d3';
       s.onload = function () {
         chat.box = W.GrugPhoneAsk({ host: chat.host, icon: icon, esc: esc, font: FONT, feel: feel, later: setTimeout, calm: calm, raf: raf, go: function (u) { if (u === '#menu') tab('menu'); else go(u); }, load: function (u) { return cur().fetch(u).then(function (r) { return r.json(); }); },
           menu: function (f) { var w = cur(); if (w.GRUG_MENU) f(w.GRUG_MENU.sections); else if (page().need) page().need(function () { f(w.GRUG_MENU.sections); }); else f([]); },
