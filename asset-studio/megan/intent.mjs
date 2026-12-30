@@ -2,7 +2,9 @@
 // A null decision belongs to the original conversation (including its scene,
 // people, cart and follow-up handlers). Do not send the prompt to a service.
 import R from './registry.mjs';
-import {voice,finderLine} from './voice.mjs';
+import {voice,finderLine,expression,dialogue} from './voice.mjs';
+export {voice,expression,dialogue,portraits} from './voice.mjs';
+import {choose,reading,family,substitute} from './relatives.mjs';
 import {normalize as clean, forms, lookup, definition} from './dictionary.mjs';
 import {pathFor, propertiesFor, modelCategories} from './taxonomy.mjs';
 
@@ -27,7 +29,7 @@ for (const [id, phrases] of Object.entries(R.tags)) {
 
 const loose = /^(?:a|an|the|in|on|my|for|of|some|with|and|to|that|from|as|please|me|you|i|need|want|like|can|could|would|give|id|do|this|3d|ps1|poly|low|style|looking|game|item|asset|assets|models|one|it|color|colour|made|using|use|shaped|something|is|are|there|where|how|thanks)$/;
 const social = /^(?:(?:hey |hi |hello )?megan )?(?:hi+|hey+|hello|yo|sup|hiya|good|thanks?|thank you|sorry|great(?: job)?$|nice|awesome|wow|yes|no|yeah|sure|nope|cool|love|help|ok(?:ay)?|perfect|how are|who|why|are you|what can|what do|is this|what is this|what are you|you|i love|surprise|random|anything|something|something else|another|again|start|new chat|forget|reset|clear|switch|add|remove|put|delete|save|download|show me (?:more|others|similar)|more|others|make (?:it|them|another)|change|try another|the (?:first|second|third|last)|first|second|third|last|all|both|same|different|what about|how about)\b/;
-const protectedFlow = /\b(?:license|licence|licensing|price|cost|how much|buy|commercial|cart|checkout|charged|payment|coupon|download|free|zip|cheaper|refund|first one|second one|third one|previous|randomize|randomise)\b/;
+const protectedFlow = /\b(?:suicidal|suicide|kill myself|killing myself|end my life|self harm|hurt myself|want to die|license|licence|licensing|price|cost|how much|buy|commercial|cart|checkout|charged|payment|coupon|download|free|zip|cheaper|refund|first one|second one|third one|previous|randomize|randomise)\b/;
 const negative = /\b(?:without|except|but not|not|no|never|exclude|excluding|avoid|dont (?:use|want|include|make)|do not (?:use|want|include|make))\b/;
 const findIntent = /\b(?:open|page|link|maker|makers|where|tool|site|app|converter|convert|take me|go to|bring me|navigate|editor|builder|studio|catalog|creator|website|how (?:can|do)|browse)\b/;
 const makeIntent = /\b(?:make|create|design|generate|give me|show me|build|craft|model|i want|i need|id like|find|render|draw|looking for)\b/;
@@ -123,7 +125,7 @@ function routes(text, nav, labels) {
 
 function guide(urls, say, tags=[], chips=[]) {
   const links = urls.filter(url=>pages.has(url));
-  return {kind:'page',links,say:say || ('Try '+pages.get(links[0])?.name+'.'),tags, chips};
+  return {kind:'page',links,say:voice.guide(pages.get(links[0])?.name,say),tags, chips};
 }
 function destination(t,labels,nav) {
   const hasTag = s=>labels.includes(s);
@@ -162,13 +164,21 @@ function traits(c) {
   return [...(c.key?[c.key]:[]),...c.ids.filter(x=>!x.startsWith('action:'))];
 }
 function clarify(mode) {
-  return {kind:'clarify', mode, say:'Do you mean a flying animal, a baseball bat or a pottery board?',
+  return {kind:'clarify', mode, say:voice.bat,
     chips:['Flying bat','Baseball bat','Pottery bats'],links:[],tags:[]};
 }
 function pass(text, log, knows) {
   const last = log?.at(-1)?.catalog?.meaning;
   const t = clean(text);
-  if (!t || t.length>400 || protectedFlow.test(t) || /^(?:what is (?:this|it)|what are you|whats up|who are you|where is my|how does this work)\b/.test(t)) return;
+  if (!t || t.length>400 || (protectedFlow.test(t) && !(last?.recipe && /^randomi[sz]e$/.test(t)))) return;
+  const greeting=dialogue(t,Math.floor(log.length/2));
+  if (greeting) return greeting;
+  if ( /^(?:what is (?:this|it)|what are you|whats up|who are you|where is my|how does this work)\b/.test(t)) return;
+  // Read conversational lead-ins before the legacy “show me a mix” path.
+  // A missing head deserves an honest reply even when it follows a question.
+  const follow=/^(?:(?:what|how) about|do you (?:have|know)|could i have|can i get|please show me) (.+)$/.exec(t);
+  if (follow && !/^(?:it|that|this|the (?:first|next|other)|more|another|them|anything|something)\b/.test(follow[1]))
+    return pass(follow[1],log,knows);
   const def = definitionAsk.exec(t);
   if (last?.clarify==='bass' && /^(?:the |a )?(?:fish|animal|instrument|guitar|music|tank|freshwater|bass guitar|freshwater bass)$/.test(t))
     return pass((last.define?'Define ':'')+(/instrument|guitar|music/.test(t)?'bass guitar':'freshwater bass'), [], knows);
@@ -221,14 +231,27 @@ function pass(text, log, knows) {
     return {kind:'word',key,word:firstName(key),ids:all.ids,omit,define:!!def};
   }
   // Keep original multi-object, storytelling and tool-specific flows intact.
-  const hit = term(yes);
+  let hit = term(yes);
+  // A nursery bush, a berry and a carton of fruit require different
+  // readings. Never remove a necessary word from an exact native label.
+  const plant=/\b(?:bush(?:es)?|plants?|shrubs?|garden|grow|growing)\b/.test(yes);
+  const packed=/\b(?:pack(?:age)?s?|packaged|cartons?|punnets?|boxes?|grocer(?:y|ies))\b/.test(yes);
+  const edible=/\b(?:edible|fruits?|berries|ripe)\b/.test(yes);
+  const context=packed?'packaged':plant?'plant':edible?'fruit':undefined;
+  if (context && (!hit.word || hit.rest.length || ['object:shrub','object:packaged-berries'].includes(hit.key))) {
+    const core=clean(yes.replace(/\b(?:bush(?:es)?|shrubs?|plants?|packs?|packaged?|cartons?|punnets?|boxes?|grocer(?:y|ies)|garden|grow|growing|edible|fruits?|ripe)\b/g,' '));
+    const inner=term(core);
+    if (inner.word && !inner.rest.length && R.concepts[inner.key]?.readings ||
+        !inner.word && inner.rest.length && (!hit.word || hit.key==='object:shrub'))
+      hit=inner;
+  }
   if (hit.key==='object:skin' && !def && !no) return;
   if (hit.key && R.concepts[hit.key].wear==='outfit' && !def && !/^(?:(?:make|a|an|roblox|me|i|want) )*(?:outfit|clothes|clothing set)$/.test(yes)) return;
   if (hit.key==='object:watch' && !wantsWatch && !def) return;
   const profiled=access(R.concepts,hit.key)?.looks;
   if (profiled && !def && hit.rest.length && !nav && !/\b(?:and|plus|room|scene|landscape|portrait|person|avatar|character|npc)\b/.test(yes)) {
     // Unknown qualifiers should not let the scene search take over.
-    return {kind:'clarify',subject:'modifier',say:'I recognize “'+safeWord(hit.word)+'”, but I cannot place “'+safeWord(hit.rest.join(' '))+'”. Which detail matters most?',chips:[makeChip(hit.word)],links:[],tags:[hit.key]};
+    return {kind:'clarify',subject:'modifier',say:voice.modifier(safeWord(hit.word),safeWord(hit.rest.join(' '))),chips:[makeChip(hit.word)],links:[],tags:[hit.key]};
   }
   if (!def && !no && !wantsWatch && hit.rest.length && !['object:satchel','object:anime'].includes(hit.key)) {
     if (hit.word || knows?.(hit.rest.join(' ')) || hit.rest.length>4) return;
@@ -240,15 +263,31 @@ function pass(text, log, knows) {
   const word = hit.word || (def ? clean(input) : hit.rest.join(' '));
   if (!word || word.length>100 || (!def && !hit.word && !no &&
       (!makeIntent.test(t) && t.split(' ').length>3 || knows?.(word) || nav))) return;
-  const candidate = {kind:'word',word,key:hit.key,asset:hit.asset,ids:hit.ids,omit,define:!!def,part,grammar:grammarHints};
-  if (!hit.word && head!==word && head.includes(' ') && head.split(' ').length<=5)
+  const candidate = {kind:'word',word,key:hit.key,asset:hit.asset,ids:hit.ids,omit,define:!!def,part,context,grammar:grammarHints};
+  if (!hit.word && !context && head!==word && head.includes(' ') && head.split(' ').length<=5)
     candidate.compound=head;
   if (no && (neg.rest.length || !omit.length)) candidate.unresolved = true;
   return candidate;
 }
 
+// Studio's legacy all-items response offers a random mix for a completely
+// unknown object. Block only that case. Leave scenes, people, selections,
+// transactional or safety requests and the deliberate surprise flow alone.
+export function missedObject(text,studio) {
+  const t=clean(text);
+  if (!t || t.length>400 || protectedFlow.test(t) || social.test(t) ||
+      /\b(?:choose|pick|surprise|suggest|roll|clear|restart|show me more|different|maybe|person|people|people maker|npc|avatar|wearing|scene|landscape|portrait|character|room|shop|switch|the lot|last one|option|together|nope|help|ok|anything|everything|any|something|whatever|both|one|skip|like this|ideas?|mixed|mix|variety)\b/.test(t)) return;
+  const query=studio.S.parse(t);
+  if (!query.none || query.lack?.length || !query.miss?.length) return;
+  const word=query.miss.join(' ').slice(0,65);
+  if (!word || !/[a-z]/i.test(word)) return;
+  return {kind:'word',word,ids:[],omit:[],grammar:[]};
+}
+
 export function classify(text,log=[],knows) {
-  return pass(String(text||'').slice(0,401),log,knows);
+  const choice=pass(String(text||'').slice(0,401),log,knows);
+  if (choice) choice.turn=Math.floor(log.length/2);
+  return choice;
 }
 const shorten = gloss=>gloss.length<=168 ? gloss : gloss.slice(0,165).replace(/\s+\S*$/,'')+'…';
 const safeWord = s=>String(s).slice(0,65);
@@ -257,6 +296,7 @@ const safeWord = s=>String(s).slice(0,65);
 export function appearance(entry,c) {
   if (!entry?.looks || c.define) return;
   for (const rule of entry.looks) {
+    if (rule.context && rule.context!==c.context) continue;
     const from = (rule.when||[]).filter(t=>c.ids.includes(t));
     const without = (rule.without||[]).filter(t=>c.omit.includes(t));
     const named = rule.names?.includes(c.word);
@@ -275,7 +315,9 @@ function fold(entry) {
       direct:entry.path?.[0], inherited:entry.path?.slice(1), facets:entry.facets,
       generator:entry.asset, nearby:!!entry.closest, depth:entry.distance||0,
       from:entry.from, without:entry.without, name:entry.named, profile:entry.profile,
-      reason:entry.look?.reason, problem:entry.problem, requested:entry.ids?.filter(id=>!id.startsWith('action:')),
+      reason:entry.selection?.reason||entry.look?.reason, via:entry.selection?.via,
+      chosenFor:entry.chosenFor, detail:entry.selection?entry.look?.reason:undefined,
+      problem:entry.problem, requested:entry.ids?.filter(id=>!id.startsWith('action:')),
       nameMatch:def?.names.includes(entry.word), rule:entry.key?'concept':entry.asset?'catalog':null
     };
   }
@@ -288,7 +330,7 @@ function fold(entry) {
   return meaning;
 }
 export function response(entry) {
-  return {say:entry.say, chips:entry.chips||[], picks:[],catalog:{version:2,meaning:fold(entry)}};
+  return {say:entry.say, mood:expression(entry), chips:entry.chips||[], picks:[],catalog:{version:2,meaning:fold(entry)}};
 }
 
 export async function resolve(plan) {
@@ -298,17 +340,32 @@ export async function resolve(plan) {
   let display = c.word, distance=0, otherSenses=0, category=R.classes[syn], role='n', actual;
   try {
     if (syn) { number = R.rootIds[syn]; c.reading=entry.reading; }
-    if (!entry && !c.asset || c.define) {
+    const senseHint=reading(entry,c.context);
+    if (senseHint) {
+      number=senseHint[3]; c.reading=senseHint.slice(0,3);
+      category=family(number,c.context==='plant'?'category:plant':entry.category);
+      otherSenses=c.reading[2]-1;
+      display=c.reading[0];
+      c.chosenFor=c.context==='plant'?'You asked for the plant.':entry.readings.fruit?
+        c.define?'I used the edible fruit meaning.':'I used the fruit meaning for this request.':undefined;
+    }
+    if (!entry && !c.asset || c.define && !senseHint) {
       const found = (c.compound && await lookup(c.compound)) || await lookup(c.word);
       const group = found?.parts.find(p=>p.pos===(c.part||'n')) || (!c.part && c.define ? found?.parts[0] : null);
       if (found) c.pos=found.parts.map(p=>[p.pos,p.senses.length]);
       if (group) {
         role=group.pos;
         display=found.word;
-        const sense=group.senses.find(s=>s.id===number)||group.senses[0];
+        const sense=choose(group.senses,c.context,number);
         number=sense.id;
-        c.reading=[found.word,group.senses.indexOf(sense)+1,group.senses.length];
+        c.reading=[found.word,sense.rank+1,group.senses.length];
         category=sense.category;
+        if (!entry && !c.asset && sense.known) {
+          c.key=sense.known.key;
+          entry=R.concepts[c.key];
+        }
+        if (sense.role && group.senses.length>1) c.chosenFor=c.context==='plant'?'You asked for the plant.':
+          sense.role==='fruit'?'I used the fruit meaning for this request.':undefined;
         otherSenses=group.senses.length-1;
         actual = found.word;
         if (sense.root && !entry && !c.asset) {
@@ -330,13 +387,25 @@ export async function resolve(plan) {
   } catch { c.offline=true; }
   if (number!=null && !c.define) c.grammar=[...(c.grammar||[]),[actual||display,role]].slice(0,5);
 
+  const subject=entry;
+  // Match the original sense first. The borrowed recipe must never replace
+  // the requested word's definition, tag path or sense number.
+  const selection=c.selection=substitute(c,entry,distance,category||entry?.category);
+  if (selection) {
+    entry=R.concepts[selection.target];
+    if (c.context==='packaged') {
+      const flavor=({plblueberry:'Blueberries',plraspberry:'Raspberries',plstrawberry:'Strawberries'})[subject?.asset]||'Strawberries';
+      c.serving=flavor;
+      c.chosenFor='You asked for packaged fruit. This model makes a pack of '+flavor.toLowerCase()+'.';
+    }
+  }
   c.distance=distance;
-  if (!distance) Object.assign(c,appearance(entry,c));
+  if (!distance || selection) Object.assign(c,appearance(entry,c));
   const model = c.look?.asset||entry?.asset||c.asset, row = access(R.models, model);
   c.asset = row ? model : null;
   c.label = entry?.label||row?.[0]||firstName(c.key);
-  const path = c.path = pathFor(entry?.category || category || modelCategories(model)[0]);
-  const facets = c.facets = propertiesFor(path,entry);
+  const path = c.path = pathFor(subject?.readings || selection ? category || subject?.category : subject?.category || category || modelCategories(model)[0]);
+  const facets = c.facets = propertiesFor(path,subject);
   c.tags = unique([...traits(c),...path,...facets]);
   c.group = row && R.groups[row[1]];
   c.links = entry?.pages||[];
@@ -347,8 +416,7 @@ export async function resolve(plan) {
   }
   if (c.define) {
     c.kind='meaning';
-    c.say=c.definition ? (row ? 'I can use the '+c.label+' from '+c.group+'.' : 'Here’s one '+posName(role)+' meaning.') :
-      c.offline?'The local dictionary didn’t load. You can ask again.':'I couldn’t find that meaning in WordNet 3.0.';
+    c.say=voice.definition(c,posName(role),row?.[0]);
     if (row) c.chips=[makeChip(entry?.names[0]||row[0])];
     return c;
   }
@@ -381,14 +449,14 @@ export async function resolve(plan) {
   }
   if (!entry && !row) {
     c.kind='missing';
-    c.say= c.offline ? 'I can’t check that word right now. Try again, or browse the models.' :
-      c.definition?voice.unavailable(safeWord(c.word)):voice.unknown(safeWord(c.word));
+    c.say= c.offline ? voice.offline :
+      c.definition?voice.unavailable(safeWord(c.word)):voice.unknown(safeWord(c.word),c.turn);
     c.links=['/asset-studio/'];
     return c;
   }
-  if (distance) {
+  if (distance && !selection) {
     c.kind='near';
-    c.say='No exact model here. WordNet connects it to '+firstName(c.key)+'.';
+    c.say=voice.relative(safeWord(c.word),firstName(c.key));
     if (row) {
       c.suggest=model;
       c.chips=[makeChip(firstName(c.key))];
@@ -396,15 +464,17 @@ export async function resolve(plan) {
     return c;
   }
   if (entry?.note && !row) {
-    c.kind='page'; c.say=entry.note;
+    c.kind='page'; c.say=voice.guide(pages.get(c.links[0])?.name,entry.note);
     return c;
   }
   if (entry?.wear && c.omit.length) {
-    c.kind='conflict'; c.links=[]; c.say='That catalog can’t guarantee exclusions. Try a specific color or shape.';
+    c.kind='conflict'; c.links=[]; c.say=voice.exclusion;
     return c;
   }
   if (entry?.wear) {c.kind='wear'; c.wear=entry.wear;return c;}
-  c.kind='model'; c.closest=!!entry?.closest;
+  c.kind='model';
+  c.closest=!!(selection || entry?.closest);
+  if (c.serving && ['plblueberry','plstrawberry','plraspberry','sproduceberries'].includes(subject?.asset) && !subject.closest) c.closest=false;
   c.related=entry?.related||[];
   return c;
 }
@@ -428,9 +498,9 @@ export function phoneRecipe(c,stock=false) {
     return {name:title,index,tile,asset:c.asset,note:finderLine(c,title),
       href:'/asset-studio/?mode=standard#item-'+c.asset+'-'+sample};
   }
-  if (c.look && !stock) return {name,index,chat:true,note:voice.finderCustom,href:'/asset-studio/?mode=standard#ask'};
+  if ((c.look || c.selection || concept?.locks) && !stock) return {name,index,chat:true,note:voice.finderCustom(c,name),href:'/asset-studio/?mode=standard#ask'};
   const expression=[color,c.ids?.includes('material:wood')?'wooden':'',
     concept?.locks?.kind, c.asset==='wpawnclutter'?'':name].filter(Boolean).join(' ');
   const hash=stock ? 'item-'+c.asset+'-'+seed : 'search-'+encodeURIComponent(expression.replace(/\s+/g,'-'));
-  return {name:c.label||name,index,color,href:'/asset-studio/?mode=standard#'+hash};
+  return {name:c.label||name,index,color,note:voice.finder(c,name),href:'/asset-studio/?mode=standard#'+hash};
 }

@@ -155,7 +155,11 @@ const requested = () => new URL(location.href).searchParams.get('mode') === 'rob
 export function install(app, eager) {
   if (!app?.root || !app.host || app.o.onPick || !app.o.hash) return;
   const incoming=new URL(location.href);
-  if(resume(incoming))history.replaceState(history.state,'',incoming);
+  // On phones Megan is a top-level app tab. Visiting her (including an
+  // existing conversation) must neither reopen onboarding nor reset the
+  // shopper's saved mode. Explicit Roblox links still take precedence.
+  const phoneChat=!!window.GrugPhone && /^#ask(?:-|$)/.test(incoming.hash);
+  if(!phoneChat && resume(incoming))history.replaceState(history.state,'',incoming);
   const bar = app.root.querySelector('.bar .wrap');
   if (!bar || bar.querySelector('.mx-switch')) return;
   const css = document.createElement('style');
@@ -297,5 +301,5 @@ export function install(app, eager) {
   });
   reflect(false);
   if (requested()) enable();
-  else if(incoming.searchParams.get('mode')==='standard')remember(MODE,'standard');
+  else if(!phoneChat && incoming.searchParams.get('mode')==='standard')remember(MODE,'standard');
 }

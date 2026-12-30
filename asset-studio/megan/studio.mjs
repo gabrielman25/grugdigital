@@ -1,8 +1,9 @@
 // A bridge to GrugStudio's *existing* reply, shelf and live recipe contracts.
 // No custom mesh renderer, cart, unlock flag, price, or download path.
 import R from './registry.mjs';
-import {modelLine,voice} from './voice.mjs';
-import {classify, resolve, response, describeTag, pages, posName, makeChip} from './intent.mjs';
+import {modelLine,voice,expression,nativeLine} from './voice.mjs';
+export {voice,expression} from './voice.mjs';
+import {classify, missedObject, resolve, response, describeTag, pages, posName, makeChip} from './intent.mjs';
 import {licenseURL} from './dictionary.mjs';
 
 const own = (obj,key) => obj && Object.hasOwn(obj,key) ? obj[key] : undefined;
@@ -35,7 +36,7 @@ export function plan(studio,text,history,legacy) {
   // Preserve the native wardrobe follow-up exactly.
   if (legacy && history?.at(-1)?.catalog?.request && !/\b(?:satchels?|outfit|anime|maker|convert|without|except|not)\b/i.test(text)) return null;
   const c=classify(text,history,word=>nativeWord(studio.S,word));
-  if (!c) return null;
+  if (!c) return legacy ? null : missedObject(text,studio) || null;
   if (legacy && c.kind==='word' && !c.define && !c.omit.length && !['object:satchel','object:outfit','object:anime'].includes(c.key)) return null;
   if (c.kind==='word' && !c.define && !c.omit.length && !c.again) {
     const key = c.asset || own(R.concepts,c.key)?.asset;
@@ -77,10 +78,13 @@ function binding(k,id) {
 
 function details(c,k) {
   const look=c.look;
-  const locks={...own(R.concepts,c.key)?.locks,...look?.locks}, applied=[],missing=[];
+  const locks={...own(R.concepts,c.selection?.target||c.key)?.locks,...look?.locks}, applied=[],missing=[];
+  if(c.serving) locks.flavour=c.serving;
   const provided=new Set();
   const colors=c.ids.filter(id=>id.startsWith('color:'));
   if (look && colors.length>1) return null;
+  if ((c.serving || k.id==='sproduceberries') && colors.length)
+    return {problem:voice.colorUnavailable(c.word,describeTag(colors[0]),k.name)};
   const fieldFor=field=>[k.ctl[field].label||field,String(locks[field])];
   for (const id of c.ids) {
     if (!/^(?:theme|style|color|material):/.test(id)) continue;
@@ -88,7 +92,11 @@ function details(c,k) {
       applied.push(id);
       continue;
     }
-    const change=binding(k,id);
+    // Fruit color is a separate control. Never substitute the color of the
+    // leaves when the berry setting does not offer the requested choice.
+    const value=short(id);
+    const change=look?.color==='fruitColor' && id.startsWith('color:') && supports(k,'fruitColor',value)
+      ? {fruitColor:value} : binding(k,id);
     // Color must bind to the intended part (petals, not leaves). A second
     // explicit choice may not undo an earlier one or a defining shape.
     if (look && id.startsWith('color:') && !change?.[look.color]) {
@@ -104,6 +112,7 @@ function details(c,k) {
       applied.push(id);
     } else if (!ignore.has(id)) missing.push(id);
   }
+  if (look?.color==='fruitColor' && locks.season!=='summer') return null;
   if (look && missing.some(id=>['style:dormant','style:erupting','style:glowing','material:lava'].includes(id))) return null;
   for (const id of c.omit) {
     if (id.startsWith('object:') || id.startsWith('model:') || c.without?.includes(id)) continue;
@@ -124,13 +133,14 @@ function details(c,k) {
     inferred:fields.filter(field=>!provided.has(field)).map(fieldFor)};
 }
 
-const fail = msg=>({say:msg,picks:[],chips:[]});
-const unavailable = ()=>fail('I can’t use this recipe right now. Try the original catalog or ask again.');
+const unavailable = ()=>({say:voice.retry,mood:expression({tone:'retry'}),picks:[],chips:[]});
 async function models(studio,c,request) {
   const S=studio.S,k=own(S.by,c.asset), row=own(R.models,c.asset);
   if (!k || !row || !k.ready || k.name!==row[0] || k.group!==R.groups[row[1]]) return unavailable();
   if (!row[4] || k.scene || !studio.can3d()) {
-    c.say='You can open the '+k.name+' on the Studio shelf.';
+    c.closest=!!(c.closest||c.selection);
+    c.say=voice.shelf(c,k.name);
+    c.kind='near';
     c.suggest=k.id;
     return response(c);
   }
@@ -143,7 +153,7 @@ async function models(studio,c,request) {
     return response(c);
   }
   const {locks}=spec;
-  const {key,word,asset,ids,omit,again,grammar}=request;
+  const {key,word,asset,ids,omit,again,grammar,context,compound}=request;
   const seedKey=[k.id,word,JSON.stringify(locks),again||0].join('/');
   const requestText = k.id==='wpawnclutter' ? locks.kind||k.name : k.id==='wpawnguitar' && locks.kind==='bass'?'bass guitar':k.name;
   const base=S.parse(requestText);
@@ -158,7 +168,7 @@ async function models(studio,c,request) {
   const shelf=bound ? [] : (await studio.library(k.id)).slice(0,4);
   const result=response(c);
   const m=result.catalog.meaning;
-  m.recipe={kind:'word',key,asset,word,ids,omit,again:again||0,grammar};
+  m.recipe={kind:'word',key,asset,word,ids,omit,again:again||0,grammar,context,compound};
   m.model=k.id;
   m.bound=bound;
   m.settings=Object.entries(locks).map(([name,value])=>[k.ctl[name].label||name,String(value)]);
@@ -183,7 +193,7 @@ export async function answer(studio,start,log,native) {
       if (!stock?.catalog) return unavailable();
       if (c.wear==='satchel') {
         Object.assign(stock.catalog.request,{q:'satchel',shape:'satchel',label:'satchel'});
-        stock.say='I’ll use the satchel shape from Roblox bags'+(color?' with '+short(color)+' in its palette.':'.');
+        stock.say=voice.satchel(color?short(color):'');
       }
       stock.catalog.meaning=response({...c,links:[]}).catalog.meaning;
       return stock;
@@ -232,6 +242,8 @@ function receipt(more,info) {
   const head=describeTag(m.id||'') || m.word;
   if (m.id || m.generator || m.direct) line('Direct',display([head,describeTag(m.direct||'')]));
   line('Broader',m.inherited?.map(describeTag).join(' → '));
+  line('Reading',m.chosenFor);
+  if (m.via) line('Related through',describeTag(m.via));
   line('Properties',list(m.facets));
   const row=own(R.models,info.model||info.suggest);
   const backed=!!info.model && m.kind==='model';
@@ -240,10 +252,11 @@ function receipt(more,info) {
     const choice=m.nearby?'Closest model':'Catalog match';
     line(choice,target);
     const context=display([list(m.from),m.without?.length?'without '+list(m.without):'',m.name?m.word:'']);
-    if (m.profile) line('Why this one',m.reason);
+    if (m.reason) line('Why this one',m.reason);
     else if (m.nearby) line('Why this one','The catalog pairs '+head+' with this substitute. There is no exact model here.');
     else if (m.rule==='catalog') line('Why this one','The model name matched your wording.');
     else if (m.rule==='concept') line('Why this one',m.nameMatch?'This name is listed for '+row[0]+'.':'The selected meaning maps to '+head+'.');
+    if(m.detail && m.detail!==m.reason) line('Shape',m.detail);
     if (context) line('Selected by',context);
     const fmt=(values,n)=>display((values||[]).map(([key,val])=>key+' '+val),n);
     line('Applied request',display([list(m.applied),fmt(m.explicit,6)]));
@@ -284,7 +297,7 @@ export function mount(host,record,studio) {
     p.append(el('strong','',cap(word.word)),el('small','',posName(word.pos)),document.createTextNode(word.gloss));
     panel.append(p);
   }
-  if (info.offline) panel.append(el('p','mg-gloss','The local dictionary didn’t load. I’ll use the catalog tags I have.'));
+  if (info.offline && info.model) panel.append(el('p','mg-gloss','The local dictionary didn’t load. This match uses the catalog tags.'));
   if (info.match || tags.length || info.grammar?.length || info.pos || word) {
     const more=el('details','mg-reason'), title=el('summary');
     const m=info.match;
@@ -339,4 +352,41 @@ export function mount(host,record,studio) {
       }
     };
   }
+}
+
+// The read-only Studio bundle passes through its own chat-specific replies
+// when the router returns null. Decorate only this pending assistant turn.
+// Use the saved record itself, so an opened chat retains the same words.
+// Never intercept a user message, security dialog, preview, or cart action.
+export function watchNative(studio,log) {
+  const pending=studio?.host?.querySelector('.chat .talk .turn.now .ln.at .dots');
+  const body=pending?.closest('.bd');
+  if (!body?.face || !Array.isArray(log) || body.querySelector('.ln.at p')) return;
+  const before=log.at(-1);
+  const stop=()=>{ observer.disconnect();clearTimeout(limit); };
+  const observer=new MutationObserver(()=>{
+    if (!body.isConnected) return stop();
+    const line=body.querySelector('.ln.at p');
+    const current=log.at(-1);
+    const error=line?.textContent==='Something broke. Try that once more?';
+    if (!error && (current===before || !current?.say)) return;
+    if (!error && line && line.textContent!==current.say) return stop();
+    const record=error?{say:line.textContent}:current;
+    const update=nativeLine(record,Math.floor(log.length/2));
+    stop();
+    if (!update) return;
+    Object.assign(record,update);
+    body.face.set(update.mood);
+    // The no-card path appends the paragraph in the same tick as the
+    // record. Render plain text in reduced motion, spans as in Studio otherwise.
+    if (line) {
+      if (line.classList.contains('say2') && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        line.replaceChildren(...update.say.split(/(?<= )/).map((word,i)=>{
+          const span=el('span','',word); span.style.animationDelay=(i*45)+'ms'; return span;
+        }));
+      else line.textContent=update.say;
+    }
+  });
+  const limit=setTimeout(stop,180000);
+  observer.observe(body,{childList:true,subtree:true});
 }

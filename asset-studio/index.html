@@ -12,6 +12,8 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="license" href="LICENSES.txt">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<!-- On phones opening whole pages, opt in before the shared phone stylesheet reaches the body. -->
+<style media="(pointer:coarse) and (max-width:599px), (pointer:coarse) and (max-height:599px)">@view-transition{navigation:auto}</style>
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#EFEFEF}@media (prefers-color-scheme:dark){html:not([data-theme=light]),html:not([data-theme=light]) body{background:#17171A}}html[data-theme=dark],html[data-theme=dark] body{background:#17171A}#studio{height:100%}</style>
 </head>
 <body>
@@ -30,6 +32,19 @@
   const megan = await catalogChat;
   const mount = eager?.mountRoblox || GrugStudio.mount.bind(GrugStudio);
   const studio = mount(document.getElementById('studio'), { base: document.baseURI, hash: true, license: '/static/pack-shack/', home: 'https://grugdigital.com/' });
+  // A small phone in full screen can give Studio just 444px between its
+  // app bars. Keep the scene carousel and community link above the input.
+  if (window.GrugPhone && studio.host) {
+    const compact = document.createElement('style');
+    compact.textContent = `@container (max-height:565px) {
+        .chat[data-view=start] .start{overflow-y:auto;scrollbar-width:none}
+        .chat[data-view=start] .greet{--w:48px;flex-direction:row;justify-content:center;gap:8px}
+        .chat[data-view=start] .hello{font-size:22px;margin:0}
+        .chat[data-view=start] .deck{min-height:104px;margin-block:4px}
+        .chat[data-view=start] .fr b{font-size:15px;left:12px;bottom:10px}
+      }`;
+    studio.host.append(compact);
+  }
   megan?.connect?.(studio);
   import('./voxel/entry.js').then(({ attach }) => attach(studio)).catch(console.error);
   controls.then(m => m?.install(studio, eager)).catch(console.error);

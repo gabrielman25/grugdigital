@@ -19,8 +19,8 @@ looking good and working properly and using the same great format".
   writes its message over the bottom edge for a few seconds and must never cover a button. The installed app keeps the bar for the two arrows.
 - **A finger moves from tab to tab**, on the background and everything that has no sideways use of its own. A deck, a slider, a 3D stage, a sideways row, a field, a dialog and
   the 28px at each edge (the phone's own Back) are left alone. `data-no-swipe` keeps an element out of it.
-- **Ask Megan** is a chat box: people say what they want to make and get the maker or the 3D model. All of it runs in the browser: nothing is sent, nothing is kept.
-  She also takes people anywhere ("take me to the packs": `PLACES` in `phone-ask.js`; a new part of the app gets a line there) and says what goes well with what was found or
+- **Ask Megan** opens Asset Studio’s own chat (`/asset-studio/?mode=standard#ask`) by tap or swipe. The same native generators, explanations, cart and license checks work here. Studio keeps its conversation history in this browser. Visiting this tab leaves a saved Roblox preference alone.
+- **Quick finder** is in Menu and on the bottom bar of a maker. It keeps no conversation history on disk. It takes people anywhere ("take me to the packs": `PLACES` in `phone-ask.js`; a new part of the app gets a line there) and says what goes well with what was found or
   just made (`next()` in `store.mjs`, from the store's own tags, so a new tool joins by itself; one pack from the shop a chat at most). On a maker her face is on the bottom bar.
 - **The Store** (`/store/`, a big search box on Home and the first tile in the Menu): every tool, with a picture and a few words. See "The store" below.
 - A maker page has no tabs. It is one screen: the stage on top, the panel under it, nothing scrolls but the panel.
@@ -32,7 +32,7 @@ looking good and working properly and using the same great format".
 | --- | --- |
 | `functions/_middleware.js`, `PHONE` | puts a few lines first in every page's `<body>`; only a phone (touch, short side under 600) loads the two files below |
 | `static/grug/phone-app.js` | full screen, previous and next, the frame that pages open in, the app bar, the tabs, swiping, the install bar, the haptics, the phone home page. Read the comment at its top |
-| `static/grug/phone-ask.js` | Megan's chat box, loaded when it is first opened |
+| `static/grug/phone-ask.js` | Megan’s lightweight Quick finder, loaded on demand, separate from the Studio chat |
 | `store/`, `static/grug/store.mjs`, `store-pages.mjs`, `app-install.js` | the store, the tools' pages, their installing and the demo |
 | `static/grug/phone-app.css` | all of the phone look |
 | `static/grug/app.webmanifest`, `static/grug/app/` | the installed app: its name, **Grug Store** (the owner's call; the website stays Grug Digital), and icons. Keep `id` as it is, so installed copies update. A changed icon gets a new file name |

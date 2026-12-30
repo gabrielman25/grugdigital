@@ -1,4 +1,4 @@
-/* Ask Megan, the chat box on the phone's bottom bar (docs/MOBILE.md). phone-app.js loads this when it is first wanted and keeps it in the window that stays.
+/* Quick finder, on the phone's Menu and makers (docs/MOBILE.md). phone-app.js loads this when it is first wanted and keeps it in the window that stays.
    People say what they want to make and get the maker or the 3D model for it. Everything happens in this browser: no service, no account, and nothing that is
    typed is kept or sent. It looks in three places: the store's list (/static/grug/store.mjs), Megan's own ear for clothes and skins
    (/asset-studio/megan-catalog.mjs) and her 3D models (/static/grug/store/models.json, written by src/phone/models.py).
@@ -30,9 +30,9 @@ window.GrugPhoneAsk = function (o) {
     'form{flex:none;display:flex;align-items:flex-end;gap:.45rem;margin:0 .75rem .7rem;padding:.35rem;border-radius:1.9rem;background:#fff;box-shadow:0 6px 22px rgba(31,26,23,.09)}textarea{all:unset;flex:1;min-width:0;height:1.35rem;max-height:4.05rem;padding:.72rem .1rem;overflow-y:auto;scrollbar-width:none;font:650 1.05rem/1.35rem ' + o.font + ';letter-spacing:-.02em;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}textarea::placeholder{color:#5F5B55;opacity:1}' +
     'textarea:focus-visible{outline:none}form:focus-within{box-shadow:0 0 0 .18rem #1F1A17}form button{flex:none;display:grid;place-items:center;width:2.8rem;height:2.8rem;border-radius:50%;background:#E9E9E5;transition:transform .15s,background-color .2s}form svg{width:1.15rem;height:1.15rem}form .go{background:#9BE338}form .go[disabled]{background:#E9E9E5;color:#5F5B55}' +
     '@media (max-height:460px){.ideas button:nth-child(n+5){display:none}}@media (max-height:300px){.hi>img{display:none}}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style>' +
-    '<div class="top">Ask Megan<button type="button" class="new" hidden>New chat</button></div><div class="log" role="log" aria-live="polite"></div><div class="live" hidden></div>' +
-    '<form><button type="button" class="dice" aria-label="Surprise me">' + o.icon('dice') + '</button><textarea rows="1" maxlength="300" enterkeyhint="send" autocomplete="off" placeholder="I want to make\u2026" aria-label="Tell Megan what you want to make"></textarea><button type="submit" class="go" aria-label="Send" disabled>' + o.icon('arrow_up') + '</button></form>';
-  host.setAttribute('role', 'dialog'); host.setAttribute('aria-label', 'Ask Megan');
+    '<div class="top">Quick finder<button type="button" class="new" hidden>New chat</button></div><div class="log" role="log" aria-live="polite"></div><div class="live" hidden></div>' +
+    '<form><button type="button" class="dice" aria-label="Surprise me">' + o.icon('dice') + '</button><textarea rows="1" maxlength="300" enterkeyhint="send" autocomplete="off" placeholder="Find a tool or a page\u2026" aria-label="Find a tool or a page"></textarea><button type="submit" class="go" aria-label="Send" disabled>' + o.icon('arrow_up') + '</button></form>';
+  host.setAttribute('role', 'dialog'); host.setAttribute('aria-label', 'Megan’s quick finder');
   var $ = function (q) { return r.querySelector(q); }, log = $('.log'), live = $('.live'), form = $('form'), ta = $('textarea'), send = $('.go'), fresh = $('.new');
 
   /* what there is to find */
@@ -42,7 +42,7 @@ window.GrugPhoneAsk = function (o) {
   });
   function pic(t) { return '<img src="' + o.esc(t.pic) + '" alt="" decoding="async"' + (t.pos ? ' style="object-position:' + t.pos + '"' : '') + '>'; }
   function hello() {
-    log.innerHTML = '<div class="hi"><img src="' + FACE + 'hello.webp" alt="Megan" width="136" height="136"><h2>What are you making?</h2><div class="ideas"></div></div>'; fresh.hidden = true; last = ''; lastMeaning = null;
+    log.innerHTML = '<div class="hi"><img src="' + FACE + 'hello.webp" alt="Megan" width="136" height="136"><h2>What do you need?</h2><div class="ideas"></div></div>'; fresh.hidden = true; last = ''; lastMeaning = null;
     ready.then(function () { var d = $('.ideas'); if (d) d.innerHTML = IDEAS.filter(function (i) { return byId[i[1]]; }).map(function (i) { return '<button type="button" data-say="' + i[0] + '">' + pic(byId[i[1]]) + i[0] + '</button>'; }).join(''); });
   }
 
@@ -96,7 +96,7 @@ window.GrugPhoneAsk = function (o) {
     Promise.all([ready, shop]).then(function () {
       var t = owner(path), mc = /^\/(pack-shack|mcskins|minecraft|roblox-to-minecraft)/.test(path), src = t ? about(t) : mc ? { group: 'minecraft', words: [] } : null, h = src && goes(src, '', 3, true); if (!h) return;
       if ($('.hi')) log.textContent = ''; fresh.hidden = false;
-      add('<div class="it"><img src="' + FACE + 'cheerful.webp" alt="Megan" width="35" height="35"><div><div class="say">Nice one! These go well with it.</div><div class="row">' + h + '</div></div></div>');
+      add('<div class="it"><img src="' + FACE + 'cheerful.webp" alt="Megan" width="35" height="35"><div><div class="say">A little company for your find! These might go nicely together.</div><div class="row">' + h + '</div></div></div>');
     }, function () {});
   }
   function model(m, color, hint) {
@@ -120,34 +120,35 @@ window.GrugPhoneAsk = function (o) {
   // Share the Studio's same-origin sense and category index. This overlay
   // stays a finder: a tap opens a real page, recipe or native Studio search.
   // No query is stored. Loading errors preserve the original shop finder.
-  var words, lastMeaning;
+  var words, lastMeaning, speech;
   async function meaning(q) {
     try {
       var w = await (words || (words = import('/asset-studio/megan/intent.mjs')));
+      speech = w;
       var prior = lastMeaning ? [{catalog:{meaning:lastMeaning}}] : [];
       var plan = w.classify(q,prior);
       if (!plan) return;
       // Keep native mode, color, pack and garment handling.
       if (M && M.recognize(q) && plan.kind === 'word' && !plan.define && !plan.omit.length && plan.key !== 'object:satchel') return;
-      var c = await w.resolve(plan), record = w.response(c).catalog.meaning;
+      var c = await w.resolve(plan), reply = w.response(c), record = reply.catalog.meaning;
       var result = '', src, title = c.say;
       if (c.kind === 'wear') {
         if (c.wear !== 'satchel') return;
-        title = 'Use the satchel shape in Roblox bags.';
+        title = 'A little home for your belongings! Look for the satchel shape in Roblox bags.';
         result = card('/roblox-classic-clothing/?kind=purses&q=satchel',pic(byId.wearables),'Satchel','Roblox bags','Open');
         src = about(byId.wearables,'bag satchel');
       } else if (c.kind === 'model') {
-        if (!c.key && !c.omit.length) return;
+        if (!c.key && !c.selection && !c.omit.length) return;
         var hint = w.phoneRecipe(c);
         if (!hint) return;
-        if (c.omit.length) return ['The quick finder can’t guarantee exclusions. Choose a specific finish in Asset Studio.',line(byId.find)];
-        title = hint.note || (c.closest ? 'The closest model here is a ' + hint.name + '.' :
-          c.key === 'object:watch' ? 'I can find a wristwatch prop. There’s no dedicated watch maker here.' : 'I matched that to ' + hint.name + '.');
+        if (c.omit.length) return ['I can’t promise to leave that out here. Shall we pick the finish in Asset Studio?',line(byId.find),null,null,w.portraits.conflict];
+        title = hint.note || w.voice.finder(c,hint.name);
+        record.recipe = plan;
         result = hint.chat ? '<a class="li" href="' + o.esc(hint.href) + '"><b>Ask in Asset Studio</b><i>Open</i></a>' :
           '<div class="row">' + model(models[hint.index],hint.color, hint) + '</div>';
-        src = {group:'models',id:'find',words:S.split(hint.name)};
+        if (!hint.chat) src = {group:'models',id:'find',words:S.split(hint.name)};
       } else {
-        if (c.kind === 'missing' && !plan.define) return;
+        if (c.kind === 'missing' && !plan.define && place(q.toLowerCase())) return;
         if (c.suggest) {
           var stock = w.phoneRecipe({asset:c.suggest},true);
           if (stock) result += '<div class="row">' + model(models[stock.index],null,stock) + '</div>';
@@ -165,19 +166,19 @@ window.GrugPhoneAsk = function (o) {
       }
       var labels = Array.from(new Set((c.tags || []).filter(function (k) { return k.indexOf('action:') !== 0; }).map(w.describeTag).filter(Boolean)));
       if (labels.length) result = '<div class="with">' + o.esc(labels.slice(0,6).join(' · ')) + '</div>' + result;
-      if (c.kind === 'clarify') result = c.chips.map(function (s) { return '<button type="button" class="li" data-say="' + o.esc(s) + '"><b>' + o.esc(s) + '</b><i>Choose</i></button>'; }).join('');
-      return [title,result,src,record];
-    } catch (_) { words=null; }
+      if (c.kind === 'clarify' || c.kind === 'social') result = c.chips.map(function (s) { return '<button type="button" class="li" data-say="' + o.esc(s) + '"><b>' + o.esc(s) + '</b><i>Choose</i></button>'; }).join('');
+      return [title,result,src,record,reply.mood];
+    } catch (_) { words=null; return [speech ? speech.voice.offline : 'Oh dear, my word map didn’t open. Could you try again?', '', null, null, speech ? speech.portraits.retry : 'crying']; }
   }
   function answer(q) {
     var low = q.toLowerCase().replace(/[^\p{L}\p{N}\s']/gu, ' ').replace(/\s+/g, ' ').trim(), color = (low.match(/\b(black|white|gray|grey|red|orange|yellow|gold|brown|green|teal|blue|purple|pink|cream)\b/) || [])[1];
-    if (/^(hi+|hey+|hello|yo|sup|good (morning|evening|afternoon))( megan)?$/.test(low)) return ['Hi! Tell me what you want to make.', ''];
-    if (/^(thanks?|thank you|ty|thx|cool|nice|great|awesome|perfect)( megan| so much)?$/.test(low)) return ['Have fun making it!', ''];
-    if (/\b(are you (an? )?(ai|bot|robot|real|human)|who are you|what are you)\b/.test(low)) return ['I\u2019m Megan, a helper made of code, not a person. I find the right maker or model for you.', ''];
-    if (/^(help|what can (you|i) (do|make)|what is this|ideas?)\b/.test(low)) return ['Lots of things. Here are a few.', S.FEATURED.slice(0, 4).map(function (i) { return byId[i] ? line(byId[i]) : ''; }).join('')];
+    if (/^(hi+|hey+|hello|yo|sup|good (morning|evening|afternoon))( megan)?$/.test(low)) return ['Hello, Earth maker! What shape are we hunting for?', ''];
+    if (/^(thanks?|thank you|ty|thx|cool|nice|great|awesome|perfect)( megan| so much)?$/.test(low)) return ['You’re very welcome. I’m delighted it helped!', '', null, null, speech.portraits.thanks];
+    if (/\b(are you (an? )?(ai|bot|robot|real|human)|who are you|what are you)\b/.test(low)) return ['I’m Megan, Grug’s little alien guide! My matching rules run in your browser. There’s no person or AI model typing here.', ''];
+    if (/^(help|what can (you|i) (do|make)|what is this|ideas?)\b/.test(low)) return ['I know a few little corners of this studio. Let’s peek inside!', S.FEATURED.slice(0, 4).map(function (i) { return byId[i] ? line(byId[i]) : ''; }).join('')];
     // a place in the app, by its name or in a sentence that asks for the way
     var way = /^(?:(?:please|megan|ok|hey|can you|could you|i want to|i wanna|let'?s|how do i|how can i) )*(?:(?:go|get|take me|bring me|send me|get me)(?: back)? to|go|open(?: up)?|show(?: me)?|see|where(?: is|s|'s| are| can i (?:find|see|get)| do i (?:find|see|get)))(?: me)? (.+?)(?: please)?$/.exec(low), at = place((way ? way[1] : low).replace(/^(?:i )?(?:need|want|would like|give me)(?: some)? /, ''));
-    if (at) return ['This way.', at];
+    if (at) return ['I’ve got my bearings! Here’s the way.', at];
     if (way) low = way[1].replace(/^(the|my|your) /, '');
     // "make it blue", "in red": the thing from before, in that colour
     var bare = low.replace(/\b(make|it|them|in|a|the|one|please|now|but|instead|and|what about|how about|colou?r)\b/g, ' ').trim(); if (last && color && bare === color) low = last.replace(new RegExp('\\b(' + Object.keys(COLORS).join('|') + ')\\b', 'g'), ' ').replace(/\s+/g, ' ').trim() + ' ' + color;
@@ -189,11 +190,11 @@ window.GrugPhoneAsk = function (o) {
     var best = t[0] ? t[0].s : 0, top = m[0] ? m[0].s : 0, mine = !/\bminecraft\b/.test(low) && top >= 6 && top >= best * .8;
     m = m.filter(function (x) { return x.s > top * .55; }).slice(0, 10).map(function (x) { return x.t; });
     var rows = m.length && (top >= 6 || (best < 3.5 && top >= 1.5)) && !/\bminecraft\b/.test(low) ? '<div class="row">' + m.map(function (x) { return model(x, color); }).join('') + '</div>' : '';
-    if (c) return ['Here you go. Pick one, then make it yours.', c + t.filter(function (x) { return !/^(wearables|skins)$/.test(x.t.id) && x.s > 7 && x.s > best * .75; }).slice(0, 1).map(function (x) { return line(x.t); }).join(''), about(byId[/minecraft-skins/.test(c) ? 'skins' : 'wearables'], low)];
-    if (mine && rows && (top > best * 1.15 || !t.length)) return ['Pick one and change it any way you like.', rows + t.filter(function (x) { return x.s > 4; }).slice(0, 1).map(function (x) { return line(x.t); }).join(''), { group: 'models', id: 'find', words: S.split(low) }];
-    if (t.length) return [t[0].s > 5 ? 'Make it here.' : 'This one comes closest.', tool(t[0].t) + t.slice(1).filter(function (x) { return x.s > best * .6; }).slice(0, 1).map(function (x) { return line(x.t); }).join('') + rows, about(t[0].t, low)];
-    if (rows) return ['These come closest.', rows, { group: 'models', id: 'find', words: S.split(low) }];
-    last = ''; return ['I don\u2019t have that yet. Try one of these.', ['find', 'people', 'skins'].map(function (i) { return byId[i] ? line(byId[i]) : ''; }).join('')];
+    if (c) return ['I found the wardrobe! Pick a favorite and take a closer look.', c + t.filter(function (x) { return !/^(wearables|skins)$/.test(x.t.id) && x.s > 7 && x.s > best * .75; }).slice(0, 1).map(function (x) { return line(x.t); }).join(''), about(byId[/minecraft-skins/.test(c) ? 'skins' : 'wearables'], low)];
+    if (mine && rows && (top > best * 1.15 || !t.length)) return ['Look what turned up on the model shelf! Pick one to see what you can change.', rows + t.filter(function (x) { return x.s > 4; }).slice(0, 1).map(function (x) { return line(x.t); }).join(''), { group: 'models', id: 'find', words: S.split(low) }];
+    if (t.length) return [t[0].s > 5 ? 'I found a tool for that! Shall we have a look?' : 'I’m a little unsure. Could this tool help?', tool(t[0].t) + t.slice(1).filter(function (x) { return x.s > best * .6; }).slice(0, 1).map(function (x) { return line(x.t); }).join('') + rows, about(t[0].t, low)];
+    if (rows) return ['These are my nearest shapes. Could we borrow one?', rows, { group: 'models', id: 'find', words: S.split(low) }];
+    last = ''; return [speech.voice.unknown(q.slice(0,65),n), ['find', 'people', 'skins'].map(function (i) { return byId[i] ? line(byId[i]) : ''; }).join(''), null, null, speech.portraits.missing];
   }
 
   r.addEventListener('error', function (e) { var i = e.target, c = i.tagName === 'IMG' && i.closest('.mo[target]'); if (!c) return; var s = document.createElement('i'); s.className = 'nm'; s.textContent = c.querySelector('span').firstChild.textContent; i.replaceWith(s); }, true);   // a pack whose picture doesn't come shows its name
@@ -211,10 +212,14 @@ window.GrugPhoneAsk = function (o) {
       if (id === n) { lastMeaning = a && a[3]; if (a) last = q.toLowerCase(); }
       if (!a) a = answer(q);
       var face = it.querySelector('img'), d = it.querySelector('div');
-      face.src = FACE + 'cheerful.webp'; d.innerHTML = '<div class="say">' + o.esc(a[0]) + '</div>' + a[1]; var w = a[2] && goes(a[2], a[1], 3); if (w) d.insertAdjacentHTML('beforeend', '<div class="with">Goes well with it</div><div class="row">' + w + '</div>'); o.feel('tick');
+      face.src = FACE + (a[4] || speech.portraits.model) + '.webp'; d.innerHTML = '<div class="say">' + o.esc(a[0]) + '</div>' + a[1]; var w = a[2] && goes(a[2], a[1], 3); if (w) d.insertAdjacentHTML('beforeend', '<div class="with">Goes well with it</div><div class="row">' + w + '</div>'); o.feel('tick');
       if (d.animate && !o.calm.matches) [].forEach.call(d.children, function (x, i) { x.animate([{ transform: 'translateY(.8rem)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: i * 55, easing: 'cubic-bezier(.22,.8,.26,1)', fill: 'backwards' }); });
       var y = it.previousElementSibling; log.scrollTo({ top: Math.min(log.scrollHeight, (y || it).offsetTop - log.offsetTop - 8), behavior: o.calm.matches ? 'auto' : 'smooth' });
-    }, function () { it.querySelector('div').innerHTML = '<div class="say">I can\u2019t look right now. Try again in a moment.</div>'; });
+    }).catch(function () {
+      if (!it.isConnected) return;
+      it.querySelector('img').src = FACE + (speech ? speech.portraits.retry : 'crying') + '.webp';
+      it.querySelector('div').innerHTML = '<div class="say">Oh dear, my shelf didn’t open. Could you try again in a moment?</div>';
+    });
   }
   function typed() {   // the field grows with the words, and what fits already shows over it
     ta.style.height = ''; ta.style.height = Math.min(ta.scrollHeight - 1.44 * parseFloat(getComputedStyle(document.documentElement).fontSize), 65) + 'px'; var q = ta.value.trim(); send.disabled = !q;

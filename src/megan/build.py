@@ -187,7 +187,8 @@ def registry(raw, src, senses):
     parents = {}
     for key, cat in categories.items():
         check(re.fullmatch(r"category:[a-z0-9-]+", key), f"Unknown category {key}")
-        check(set(cat) <= {"sense", "parent", "assets", "groups", "facets", "suggest", "pages"},
+        check(set(cat) <= {"sense", "parent", "assets", "groups", "facets", "suggest", "pages",
+                           "branches", "fallback", "reason", "packaged"},
               f"Unknown category field {key}")
         for name in cat.get("groups", []):
             check(name in groups, f"Unknown group {name}")
@@ -238,7 +239,7 @@ def registry(raw, src, senses):
     for key, entry in concepts.items():
         check(key.startswith("object:"), "Use an object ID for a lexical root")
         check(set(entry) <= {"names", "sense", "depth", "asset", "closest", "pages", "wear",
-                             "locks", "label", "related", "note", "hint", "facets", "category", "looks"}, f"Unknown field in {key}")
+                             "locks", "label", "related", "note", "hint", "facets", "category", "looks", "readings"}, f"Unknown field in {key}")
         check(entry.get("names"), f"Empty concept {key}")
         for name in entry["names"]:
             word = norm(name)
@@ -266,10 +267,12 @@ def registry(raw, src, senses):
         looks = entry.get("looks", [])
         for i, rule in enumerate(looks):
             code = rule["use"]
-            check(entry.get("asset") and code in profiles and set(rule) <= {"use", "when", "without", "names"},
+            check(entry.get("asset") and code in profiles and set(rule) <= {"use", "when", "without", "names", "context"},
                   f"Invalid profile rule for {key}")
             check(len(rule) > 1 or (i == len(looks)-1 and profiles[code]["asset"] == entry["asset"]),
                   f"Put the default last and use the default asset for {key}")
+            if "context" in rule:
+                check(rule["context"] in entry.get("readings", {}), f"Missing alternate meaning for {key}")
             for tag in rule.get("when", []) + rule.get("without", []):
                 check(tag in tags or tag in concepts, f"Unknown context {key}/{tag}")
             for term in rule.get("names", []):
@@ -290,6 +293,77 @@ def registry(raw, src, senses):
     return dict(schema=SCHEMA, buckets=BUCKETS, release=release, models=models, groups=groups,
                 pages=pages, concepts=concepts, tags=tags, controls=raw["controls"],
                 categories=categories, profiles=profiles), roots, parents
+
+
+def relatives(r, parents, nouns, numbers):
+    """Small reviewed subtrees alongside the unchanged, cached dictionary blocks.
+    Class numbers are local to the registry. A WordNet sense, never a suffix
+    or the mere occurrence of a color in a definition, grants a match.
+    """
+    def reading(raw):
+        term, rank = raw.rsplit(".", 1)
+        check(term in nouns and rank.isdigit() and 0 < int(rank) <= len(nouns[term]),
+              f"Invalid WordNet reading {raw}")
+        rank = int(rank)
+        syn = nouns[term][rank-1]
+        return syn, [term, rank, len(nouns[term]), numbers[syn]]
+
+    children = defaultdict(set)
+    for syn, refs in parents.items():
+        for parent in refs:
+            children[parent].add(syn)
+    nearest = {}
+    registered = set()
+    shapes = r["concepts"]
+    for key, category in r["categories"].items():
+        target = category.get("fallback")
+        if target:
+            obj = shapes.get(target, {})
+            asset = obj.get("asset")
+            check(asset in r["models"] and r["models"][asset][4] and not obj.get("closest")
+                  and category.get("reason", "").strip(), f"Unreviewed fallback on {key}")
+            serving = category.get("packaged")
+            if serving:
+                check(serving in shapes and shapes[serving].get("asset") in r["models"],
+                      f"Invalid packaged option for {key}")
+        roots = category.get("branches", [])
+        if not roots:
+            continue
+        check(target and isinstance(roots, list), f"Missing fallback for {key}")
+        for raw in roots:
+            syn, _ = reading(raw)
+            check(syn not in registered, f"Duplicate branch {raw}")
+            registered.add(syn)
+            layer, seen = {syn}, set()
+            for depth in range(7):
+                if not layer:
+                    break
+                for item in sorted(layer):
+                    index = numbers[item]
+                    prev = nearest.get(index)
+                    if prev is None or depth < prev[1]:
+                        nearest[index] = [key, depth]
+                    elif prev[1] == depth and prev[0] != key:
+                        nearest[index] = [None, depth]  # tied branches are inconclusive
+                seen.update(layer)
+                layer = {child for node in layer for child in children[node] if child not in seen}
+
+    r["branches"] = {i: [r["categoryKeys"].index(k), depth]
+                     for i, (k, depth) in sorted(nearest.items()) if k}
+    choices = {}
+    for key, obj in shapes.items():
+        if "readings" not in obj:
+            continue
+        check(obj["readings"] and not obj.get("sense") and
+              set(obj["readings"]) <= {"plant", "fruit"}, f"Invalid alternate readings for {key}")
+        for role, raw in obj["readings"].items():
+            syn, value = reading(raw)
+            check(syn not in choices, f"Duplicate alternate sense {raw}")
+            choices[syn] = key
+            obj["readings"][role] = value
+            if role == "fruit":
+                check(numbers[syn] in r["branches"], f"Unclassified fruit {key}")
+        obj["reading"] = next(iter(obj["readings"].values()))[:3]
 
 
 def bucket(text):
@@ -333,6 +407,7 @@ def build(archive):
     labels.update(row[0] for row in r["models"].values())
     r["pos"] = {word: "".join(code for code in PARTS if word in senses[code]) for word in sorted(labels)}
     r["categoryKeys"] = list(r["categories"])
+    relatives(r, parents, senses["n"], numbers)
     words = [dict() for _ in range(BUCKETS)]
     definitions = [[] for _ in range(BUCKETS)]
     span = (len(ids) + BUCKETS - 1) // BUCKETS
@@ -365,6 +440,7 @@ def build(archive):
                          classifiedNouns=classified, categorizedSenses=len(classes_by_id),
                          directLemmas=exact, extendedLemmas=related, seededCatalog=src[4])
     # Each independently distributable derivative carries the full notice.
+    r["coverage"]["specificSenses"] = len(r["branches"])
     raw_size = 0
     r["versions"] = {}
     for label, parts in (("n", words), ("g", definitions)):

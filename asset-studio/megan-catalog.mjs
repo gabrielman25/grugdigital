@@ -65,8 +65,10 @@ export function reply(text,log){
  const qualifier=[request.color,request.line==='kimiland'?'Kimiland':'',request.theme,request.route==='skins'?(request.size==='128'?'128 × 128':'64 × 64'):''].filter(Boolean).join(' ');
  const describe=[qualifier,request.label].filter(Boolean).join(' '),plural=['eyewear','earrings','sound','pants'].includes(request.kind);
  const article=plural?'':/^[aeiou]/i.test(describe)?'an ':'a ';
- const say=request.route==='skins'?(request.mode==='packs'?'A coordinated four-skin pack':'A Minecraft '+(request.style==='medieval'?'fantasy ':request.style==='military'?'military ':'')+'skin')+', '+request.size+' × '+request.size+(request.slim?' with Slim arms.':' with Classic arms.'):'Let me find '+article+describe+' in the Grug catalog.';
- return {say,picks:[],chips:['Make another'],mood:'cheerful',catalog:{version:1,request,seed:seed(),recipe:null}};
+ const skin=request.route==='skins';
+ const description=skin?(request.mode==='packs'?'A coordinated four-skin pack':'A Minecraft '+(request.style==='medieval'?'fantasy ':request.style==='military'?'military ':'')+'skin')+', '+request.size+' × '+request.size+(request.slim?' with Slim arms.':' with Classic arms.') :article+describe;
+ const say=words?.voice.wear(description,skin,!!priorRecipe(log)) || ('A little wardrobe excursion! '+(skin?description:'I’ll look for '+description+'.'));
+ return {say,picks:[],chips:['Make another'],mood:words?.expression({kind:'wear'})||'cheerful',catalog:{version:1,request,seed:seed(),recipe:null}};
 }
 let modules={};
 const load=(k,path,prop)=>modules[k]??=import(path).then(m=>m[prop]).catch(e=>{delete modules[k];throw e});
@@ -238,7 +240,7 @@ export function connect(instance){
      if(!form.isConnected || field.value!==draft || studio.chat?.open!==chat || location.href!==url)return;
      if(ready)form.requestSubmit();
      else {
-       field.setCustomValidity('I could not load the word map. Your question is still here. Reload to try again.');
+       field.setCustomValidity('Oh dear, my word map didn’t open. Your question is still here. Please reload and try again.');
        field.reportValidity();
        field.setCustomValidity('');
      }
@@ -252,7 +254,10 @@ function route(text,log){
 window.GrugCatalogMegan={
  reply(text,log){
    const start=route(text,log);
-   return start?words.answer(studio,start,log,reply):reply(text,log);
+   if(start)return words.answer(studio,start,log,reply);
+   const catalog=reply(text,log);
+   if(!catalog)words?.watchNative(studio,log);
+   return catalog;
  },
  mount,
  recognize(text,log){return recognize(text,log)||(!words&&!!loading)||route(text,log)},

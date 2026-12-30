@@ -12,7 +12,7 @@
    3. THE LOOK. The page's own top bar becomes an app bar (Back, the name), and pages that scroll get the tabs at the
       bottom: Home, Swipe, Ask Megan, Packs, Menu (tabBar). A maker's page has no tabs: Back is in its bar. TABS lists the pages with tabs, NAMES the short names.
 
-   4. ASK MEGAN (phone-ask.js, loaded when first wanted) opens over the page. A finger moves from tab to tab (swipeStart, swipeMove, swipeEnd; the
+   4. ASK MEGAN is the actual Studio chat. Quick finder (phone-ask.js) opens over a maker or from Menu. A finger moves from tab to tab (swipeStart, swipeMove, swipeEnd; the
       page listens, see "from tab to tab with a finger"): the next page comes along with it, and the tabs stand still meanwhile (#pa-dock).
 
    5. THE INSTALL BAR, at the very bottom of every page (the owner's call), under the tabs. Install goes once the site is installed. It
@@ -96,7 +96,7 @@
   function again() { if (refused) { var n = refused; refused = ''; feel(n); refused = ''; } }
 
   /* ---------- the tabs: Home, Swipe, Megan's chat box, Packs, Menu. A page draws them; the window that stays draws the same ones while pages move ---------- */
-  var ORDER = ['home', 'swipe', 'ask', 'packs', 'menu'], URLS = { home: '/', swipe: '/roblox-classic-clothing/', packs: '/packs/' };
+  var ORDER = ['home', 'swipe', 'ask', 'packs', 'menu'], URLS = { home: '/', swipe: '/roblox-classic-clothing/', ask: '/asset-studio/?mode=standard#ask', packs: '/packs/' };
   var FONT = "'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif";
   function tabBar(here) {
     return '<style>:host{all:initial}*{box-sizing:border-box}a,button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}' +
@@ -109,7 +109,8 @@
       '@media (max-width:370px){.tabs .ask{flex-basis:7.7rem;font-size:.82rem;gap:.35rem;margin:0}.tabs i{width:2.8rem}}@media (prefers-reduced-motion:reduce){*{transition:none!important}}</style><nav class="tabs" aria-label="App">' +
       [['Home', 'home', 'house'], ['Swipe', 'swipe', 'heart'], ['Ask Megan', 'ask'], ['Packs', 'packs', 'box'], ['Menu', 'menu', 'grid_fine']].map(function (t) {
         var at = ' data-t="' + t[1] + '" class="' + (t[1] === 'ask' ? 'ask' : '') + (t[1] === here ? ' on" aria-current="page"' : '"');
-        return URLS[t[1]] ? '<a href="' + URLS[t[1]] + '"' + at + '><i>' + icon(t[2]) + '</i>' + t[0] + '</a>' : '<button type="button" aria-haspopup="dialog"' + at + '>' + (t[2] ? '<i>' + icon(t[2]) + '</i>' : '<img src="/static/grug/tools/megan-head-128.webp" alt="" width="34" height="34">') + t[0] + '</button>';
+        var face = t[2] ? '<i>' + icon(t[2]) + '</i>' : '<img src="/static/grug/tools/megan-head-128.webp" alt="" width="34" height="34">';
+        return URLS[t[1]] ? '<a href="' + URLS[t[1]] + '"' + at + '>' + face + t[0] + '</a>' : '<button type="button" aria-haspopup="dialog"' + at + '>' + face + t[0] + '</button>';
       }).join('') + '</nav>';
   }
   function light(r, k) { [].forEach.call(r.querySelectorAll('.tabs>*'), function (a) { a.classList.toggle('on', a.dataset.t === k); }); }
@@ -287,12 +288,12 @@
       me.box.style.visibility = 'hidden'; view = me;
     }
 
-    /* Megan's chat (phone-ask.js, loaded when it is first wanted), and the tabs that stand still while things move */
+    /* Megan's quick finder (phone-ask.js, loaded when first wanted), and the tabs that stand still while things move */
     var chat = null, dock = null, asking = false, watch = null, busy = false, drag = null;
     function chatbox() {
       if (chat) return chat;
       chat = { host: D.createElement('div'), waiting: [] }; chat.host.id = 'pa-ask'; chat.host.hidden = true; H.appendChild(chat.host);
-      var s = D.createElement('script'); s.src = '/static/grug/phone-ask.js?v=22e187e87c';
+      var s = D.createElement('script'); s.src = '/static/grug/phone-ask.js?v=765bdb1e7d';
       s.onload = function () {
         chat.box = W.GrugPhoneAsk({ host: chat.host, icon: icon, esc: esc, font: FONT, feel: feel, later: setTimeout, calm: calm, raf: raf, go: function (u) { if (u === '#menu') tab('menu'); else go(u); }, load: function (u) { return cur().fetch(u).then(function (r) { return r.json(); }); },
           menu: function (f) { var w = cur(); if (w.GRUG_MENU) f(w.GRUG_MENU.sections); else if (page().need) page().need(function () { f(w.GRUG_MENU.sections); }); else f([]); },
@@ -329,7 +330,16 @@
     // a tab is pressed, on the page's bar or on the one that stays
     function tab(k) {
       if (busy) return; var f = key(), p = page();
-      if (k === 'ask') return asking ? hush2('back') : (p.menu && p.menu.up() && p.menu.close(), ask());
+      // Stay in the current conversation on a second tap. In particular, do
+      // not put the lightweight tool finder over Studio or lose a draft.
+      if (k === 'ask' && p.root === 'ask') {
+        if (asking) return hush2('back');
+        if (f === 'menu') return p.menu.close();
+        var studio = cur().document.getElementById('studio');
+        var field = studio && studio.shadowRoot && studio.shadowRoot.querySelector('.chat textarea');
+        if (field) field.focus({ preventScroll: true });
+        return;
+      }
       if (k === 'menu') { if (!p.menu) { after = function () { page().menu && page().menu.open(); }; return go('/', { how: 'back' }); } if (asking) hush2('push'); p.menu.up() ? p.menu.close() : p.menu.open(); return; }   // a maker has no menu of its own: Home has
       var how = ORDER.indexOf(k) < ORDER.indexOf(f) ? 'back' : 'push';
       if (p.path === URLS[k]) { if (asking) return hush2(how); if (f === 'menu') return p.menu.close(); return cur().scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); }
@@ -339,18 +349,17 @@
     }
 
     /* a finger moves from tab to tab: the next one comes along with it. dir 1 is the tab to the right */
-    var SKIN = { home: 'Grug Digital', swipe: 'Roblox wearables', packs: 'Packs' };
+    var SKIN = { home: 'Grug Digital', swipe: 'Roblox wearables', ask: 'Ask Megan', packs: 'Packs' };
     function swipeStart(dir) {
       if (busy || drag || (strip && strip.busy())) return false;
       var f = key(), at = ORDER.indexOf(f), to = ORDER[at + dir]; if (at < 0 || !to) return false;
       var p = page(), d = { dir: dir, from: f, to: to, w: innerWidth, x: 0 };
-      if (to === 'ask') { d.into = chatbox().host; d.into.hidden = false; }
-      else if (to === 'menu') { d.into = p.menu && p.menu.open(true); if (!d.into) return false; }
+      if (to === 'menu') { d.into = p.menu && p.menu.open(true); if (!d.into) return false; }
       else if (f !== p.root && p.root === to) { d.out = f === 'ask' ? chat.host : p.menu.el(); d.bare = true; }   // it is still there, underneath
       else {
         d.view = mount(URLS[to], 0, function (me) { me.f.style.opacity = ''; if (me.cover) { var c = me.cover; me.cover = null; if (c.animate && !calm.matches) c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'both' }).onfinish = function () { c.remove(); }; else c.remove(); } if (me.landed) me.landed(); });
         var c = d.view.cover = D.createElement('div'); c.className = 'pa-cover'; c.innerHTML = '<b>' + SKIN[to] + '</b><i></i><i></i><i></i><i></i><i></i><i></i>'; d.view.box.appendChild(c);
-        d.into = d.view.box; d.into.classList.add('pa-moving'); d.out = f === 'ask' ? null : view && view.box;
+        d.into = d.view.box; d.into.classList.add('pa-moving'); d.out = asking ? null : view && view.box;
       }
       bar2(true, f); drag = d; swipeMove(0); return true;
     }
@@ -383,7 +392,6 @@
         if (view.done) view.landed(); return;
       }
       if (d.bare) { if (yes) { if (d.from === 'ask') gone(); else p.menu.close(); } clean(); return bar2(!yes && d.from === 'ask', d.from); }
-      if (d.to === 'ask') { if (yes) opened(); else chat.host.hidden = true; clean(); return bar2(yes, yes ? 'ask' : d.from); }
       if (yes) p.menu.landed(); else p.menu.close(); clean(); bar2(false);
     }
     // the first page is left for good: it saves what it saves when a page closes, then everything it runs is stopped
@@ -462,7 +470,7 @@
         '.how{position:absolute;left:0;right:0;bottom:100%;padding:1.35rem 1.25rem;border-radius:1.5rem 1.5rem 0 0;background:#fff;box-shadow:0 -14px 40px rgba(31,26,23,.2)}.how[hidden]{display:none}' +
         'p{display:flex;align-items:center;gap:.9rem;margin:0;font-size:1.1rem}p+p{margin-top:.85rem}p span{flex:none;display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:.9rem;background:#EFEFEF;font-size:1.5rem;font-weight:900}p svg{width:1.35rem;height:1.35rem}</style>' +
         '<div class="how" role="status" hidden><p><span>' + (ios ? icon('share') : '\u22ee') + '</span>' + (ios ? 'Tap Share' : 'Open your browser\u2019s menu') + '</p><p><span>' + icon('add') + '</span>' + (ios ? 'Add to Home Screen' : 'Add to Home screen') + '</p></div>' +
-        '<div class="bar"><button type="button" class="step prev" aria-label="Previous page" disabled>' + icon('arrow_left') + '</button><button type="button" class="step next" aria-label="Next page" disabled>' + icon('arrow_right') + '</button><button type="button" class="meg" aria-label="Ask Megan" hidden><img src="/asset-studio/pics/megan/hello.webp" alt="" width="36" height="36"></button><span class="gap"></span><button type="button" class="fs"></button><img src="/static/grug/app/grug-192.png" alt="" width="28" height="28"><b>Grug Store</b><button type="button" class="get" aria-label="Install Grug Store">Install</button></div>';
+        '<div class="bar"><button type="button" class="step prev" aria-label="Previous page" disabled>' + icon('arrow_left') + '</button><button type="button" class="step next" aria-label="Next page" disabled>' + icon('arrow_right') + '</button><button type="button" class="meg" aria-label="Megan’s quick finder" hidden><img src="/asset-studio/pics/megan/hello.webp" alt="" width="36" height="36"></button><span class="gap"></span><button type="button" class="fs"></button><img src="/static/grug/app/grug-192.png" alt="" width="28" height="28"><b>Grug Store</b><button type="button" class="get" aria-label="Install Grug Store">Install</button></div>';
       var how = r.querySelector('.how');
       r.querySelector('.fs').addEventListener('click', function () { if (full()) exit(); else enter(); });
       r.querySelector('.get').addEventListener('click', function () {
@@ -595,12 +603,23 @@
     if (!tabs) W.__paPage = { root: '', path: path, need: function (f) { need(f, true); } };   // a maker: no tabs, no menu, but Megan still asks for the list
     if (!tabs || !D.body || ui) return;
     var host = D.createElement('div'); host.id = 'pa-tabs'; D.body.appendChild(host);
-    ui = host.attachShadow({ mode: 'open' }); ui.innerHTML = tabBar(root); app.moved();   // she is on the tabs here, not on the bar
     var up = false, watch = null;
+    function current() { return /^\/asset-studio\/(?:index\.html)?$/.test(path) && /^#ask(?:-|$)/.test(location.hash) ? 'ask' : root; }
+    ui = host.attachShadow({ mode: 'open' }); ui.innerHTML = tabBar(current()); app.moved();
+    if (path.indexOf('/asset-studio/') === 0) {
+      // Studio changes its hash in place when moving between chat and the shop.
+      var mark = function () {
+        var a = ui.querySelector('[data-t=ask]'), selected = current() === 'ask';
+        if (selected) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+        if (!up) light(ui, current());
+      };
+      W.addEventListener('hashchange', mark);
+      if (W.navigation) W.navigation.addEventListener('currententrychange', mark);
+    }
     function close(quiet) {
       if (!up) return; up = false; if (watch) { try { watch.destroy(); } catch (e) {} watch = null; }
       if (!quiet) { var x = D.querySelector('.gm:not([hidden]) .gm-close'); if (x) x.click(); }
-      H.classList.remove('pa-pulled'); light(ui, root); app.moved();
+      H.classList.remove('pa-pulled'); light(ui, current()); app.moved();
     }
     function sheet() { return D.querySelector('.gm:not([hidden])'); }
     function fill() {
@@ -608,6 +627,8 @@
       var end = D.querySelector('.gm .gm-body'); if (!end) return;
       // the store first; at the end what the footer has on a computer, and the vibration
       end.insertAdjacentHTML('afterbegin', '<a class="pa-store" href="/store/"><img src="/static/grug/app/grug-192.png" alt="" width="56" height="56"><span><b>Store</b>Every tool, with pictures</span><i>Open</i></a>');
+      end.querySelector('.pa-store').insertAdjacentHTML('afterend', '<button type="button" class="pa-store pa-find" style="border:0;text-align:left" aria-haspopup="dialog"><img src="/static/grug/tools/megan-head-128.webp" alt="" width="56" height="56"><span><b>Quick finder</b>Find a tool or a page</span><i>Find</i></button>');
+      end.querySelector('.pa-find').addEventListener('click', function () { close(); app.ask(); });
       end.insertAdjacentHTML('beforeend', '<div class="pa-about">' + [['Help', '/support.html'], ['Privacy', '/privacy.html'], ['Terms', '/terms.html'], ['All pages', '/directory/'], ['Site history', '/history/']].map(function (l) { return '<a href="' + l[1] + '">' + l[0] + '</a>'; }).join('') + (motor ? '<div class="pa-buzz" role="radiogroup" aria-label="Vibration"><i data-g-icon="mobile_phone"></i>Vibration<span>' + ['Off', 'Light', 'Medium', 'Strong'].map(function (n, i) { return '<button type="button" role="radio" data-haptic="off" data-n="' + i + '">' + n + '</button>'; }).join('') + '</span></div>' : '') + '</div>');
       var buzz = D.querySelector('.gm .pa-buzz'); if (!buzz) return;
       if (W.GRUG && GRUG.hydrate) GRUG.hydrate(buzz);
@@ -615,7 +636,7 @@
       buzz.addEventListener('click', function (e) { var n = e.target.closest('button'); if (!n) return; app.haptics(+n.dataset.n); paint(); app.feel('firm'); });   // each one plays itself
     }
     function landed() { app.moved(); if (W.CloseWatcher) try { watch = new CloseWatcher(); watch.onclose = function () { watch = null; close(); }; } catch (e) {} }   // the phone's own Back closes it
-    W.__paPage = { root: root, path: path.replace(/index\.html$/, ''), menu: {
+    W.__paPage = { get root() { return current(); }, path: path.replace(/index\.html$/, ''), menu: {
       need: need, up: function () { return up; }, el: sheet, close: function () { close(); }, landed: landed,
       open: function (pulled) {   // pulled: it comes in under a finger, and is there at once or not at all
         if (pulled) { if (!W.GRUG_MENU) { need(function () {}); return null; } H.classList.add('pa-pulled'); fill(); return sheet(); }
