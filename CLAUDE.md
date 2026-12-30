@@ -169,6 +169,8 @@ The site's goal, in the owner's words: visitors get a clear start, and end at so
   picked). `src/packs/storefront.py` writes the same cards into the HTML of `/packs/` and the home page for search engines: run it after a change to the list.
 - **An offer comes after the free thing, beside it, and never in its way** (the owner's yes, December 30): no pop-up, no timer, no wait before a free download.
   Both skin converters show theirs under the finished skin.
+- **"Watch ad and download"** (the owner's call, December 30): the skin file comes at once, and `skins/after.js` opens one of the owner's Roblox and Minecraft
+  tool pages on itch.io in a new tab, at random. **A newly public tool page is one line in `PAGES` there.** Tools only, never an asset pack or a draft.
 - Only say that a file works in Roblox, Minecraft or an engine if its listing or a real test says so. No made-up urgency, reviews or counts.
 - **`static/grug/finder.js`** is the list of tools (`THINGS`: name, address, picture, platforms, what you get, other words, experimental). A new tool gets one
   line here besides its menu tile. An experimental one is marked with the 1 and shows on `/toolbox/` only, never on the home page.

@@ -1001,7 +1001,7 @@ if (GRUG_IN) document.documentElement.classList.add('in');
         <button type="button" data-res="64" aria-pressed="false"><span class="pic"><img id="skin64" alt="The x8 skin"></span><b>x8</b><small>64 × 64 · Java & Bedrock</small></button>
         <button type="button" data-res="128" aria-pressed="true"><span class="pic"><img id="skin128" alt="The x16 skin"></span><b>x16</b><small>128 × 128 HD · Bedrock</small></button>
       </div>
-      <button class="cta" id="skinGo" type="button"><svg viewBox="0 0 16 16"><path d="M8 1a1 1 0 0 1 1 1v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2a1 1 0 0 1 1-1zM2 13h12v2H2z"/></svg>Download skin</button>
+      <button class="cta" id="skinGo" type="button"><svg viewBox="0 0 16 16"><path d="M8 1a1 1 0 0 1 1 1v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2a1 1 0 0 1 1-1zM2 13h12v2H2z"/></svg>Watch ad and download</button>
       <button class="ghost tryg" id="skinPlay" type="button"><svg viewBox="0 0 16 16"><path d="M4 2.5v11a1 1 0 0 0 1.5.86l9-5.5a1 1 0 0 0 0-1.72l-9-5.5A1 1 0 0 0 4 2.5z"/></svg>Try in game</button>
     </div>
     <div class="step" id="skinNext" hidden>
@@ -1012,7 +1012,7 @@ if (GRUG_IN) document.documentElement.classList.add('in');
     <div class="step" id="skinOwn" hidden>
       <h2>Are these clothes yours?</h2>
       <label class="own"><input type="checkbox" id="ownOk">I bought these shirts and pants on Roblox, or the creator lets me use them.</label>
-      <button class="cta" id="ownGo" type="button" disabled><svg viewBox="0 0 16 16"><path d="M8 1a1 1 0 0 1 1 1v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2a1 1 0 0 1 1-1zM2 13h12v2H2z"/></svg>Download</button>
+      <button class="cta" id="ownGo" type="button" disabled><svg viewBox="0 0 16 16"><path d="M8 1a1 1 0 0 1 1 1v6.6l2.3-2.3 1.4 1.4L8 12.4 3.3 7.7l1.4-1.4L7 8.6V2a1 1 0 0 1 1-1zM2 13h12v2H2z"/></svg>Watch ad and download</button>
     </div>
   </div>
 </div>
@@ -1573,7 +1573,7 @@ function openSkin(){
 
   skinPic(); skinStep('look'); const rk = body !== 'mc'; document.querySelector('#skinLook').classList.toggle('two', !rk); if (!rk) skinTwo();
   $('#skTitle').textContent = rk ? 'Your Roblox clothes' : 'Your Minecraft skin';
-  document.querySelector('.skin-big').classList.toggle('tpl', rk); $('#skinGo').lastChild.textContent = rk ? 'Download shirt & pants' : 'Download skin';
+  document.querySelector('.skin-big').classList.toggle('tpl', rk); $('#skinGo').lastChild.textContent = rk ? 'Download shirt & pants' : 'Watch ad and download';
   $('#skinCard').hidden = false; $('#skinGo').focus();
 }
 const closeSkin = () => { $('#skinCard').hidden = true; };
