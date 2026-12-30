@@ -25,3 +25,21 @@ export function makeSkin(o0, { size = 64, slim = false } = {}) {
   const e = B.draw(s, o.bottom); drawShoes(s, o.shoes, e, B.tuck || B.short); const bottom = { ...s.names }; s.mats(t); T.draw(s, o.top); const top = { ...s.names }; hands(s, o.extra); const extra = { ...s.names };
   drawHead(s, o.head); const head = { ...s.names }; drawNeck(s, o.head, o.neck); const own = (a, b) => Object.fromEntries(Object.entries(a).filter(([k, i]) => b[k] !== i)); s.used = () => ({ bottom: seen(s, bottom), top: seen(s, own(top, bottom)), extra: seen(s, own(extra, top)), head: seen(s, own(head, extra)), neck: seen(s, own(s.names, head)) }); return s;
 }
+
+
+// Private candidate: expose the existing wardrobe's individual clothing raster without a new generator.
+// All materials, drawing functions, palette defaults and UV methods above are reused.
+// A transparent material mask preserves the captured body where the garment leaves skin bare.
+export function makeGarmentLayer(o0, part, {size=128, slim=false}={}) {
+  const o=fill(o0),s=new Skin(size/64,slim),T=TOPS[o.top.kind]||TOPS.tee,B=BOTTOMS[o.bottom.kind]||BOTTOMS.jeans;
+  s.shade=o.shade;s.folds=o.folds;const t={...TOP,...o.top.C};
+  s.mats({skin:o.head.skin});const skin=s.names.skin;
+  for(const k in INKS)s.mat('k'+k,INKS[k]);if(o.top.C.orange)s.mat('kO',o.top.C.orange);
+  s.mats(t);s.mats({...BOT,...Object.fromEntries(KEEP.map(k=>[k,t[k]])),...o.bottom.C,...SHOE,...o.shoes.C});
+  if(part==='shirt'){s.mats(t);T.draw(s,o.top);}
+  else if(part==='pants'){const e=B.draw(s,o.bottom);drawShoes(s,o.shoes,e,B.tuck||B.short);}
+  else throw new Error('Unknown garment');
+  const rgba=s.rgba();for(let i=0;i<s.m.length;i++)if(s.m[i]===skin){rgba[i*4]=rgba[i*4+1]=rgba[i*4+2]=rgba[i*4+3]=0;}
+  return {size,rgba};
+}
+

@@ -22,3 +22,11 @@
 /packs/grug-characters-general-1/files/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=3600
+
+# Keep the private code-entry screen inside Grug, including its phone app frame.
+/agents/asset-studio/
+  Cache-Control: private, no-store
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: frame-ancestors 'self'
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff

@@ -6,15 +6,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#EFEFEF">
-<meta name="robots" content="noindex">
-<title>Roblox Cursor Maker · Grug Digital</title>
-<meta name="description" content="Draw a cursor or import an image. Animate idle, hover and press states, then export a cursor model for Roblox Studio.">
+<title>Roblox Custom Cursor Maker – Animated Cursors | Grug Digital</title>
+<meta name="description" content="Draw or import a Roblox Studio game cursor, set its hotspot and animate idle, hover and press frames. Preview the result and download an editable .rbxmx.">
 <link rel="icon" href="/favicon.png">
 <link rel="canonical" href="https://grugdigital.com/roblox-custom-cursor-maker/">
 <meta property="og:site_name" content="Grug Digital">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Roblox Custom Cursor Maker · Experimental">
-<meta property="og:description" content="Draw a cursor or import an image. Animate idle, hover and press states, then export a cursor model for Roblox Studio.">
+<meta property="og:title" content="Roblox Custom Cursor Maker – Animated Cursors | Grug Digital">
+<meta property="og:description" content="Draw or import a Roblox Studio game cursor, set its hotspot and animate idle, hover and press frames. Preview the result and download an editable .rbxmx.">
 <meta property="og:url" content="https://grugdigital.com/roblox-custom-cursor-maker/">
 <meta property="og:image" content="https://grugdigital.com/roblox-custom-cursor-maker/menu-preview.webp">
 <meta property="og:image:alt" content="Roblox Custom Cursor Maker preview">
@@ -23,7 +22,7 @@
 <link rel="stylesheet" href="/static/grug/menu.css?v=665080db03">
 <link rel="stylesheet" href="/static/grug/maker.css?v=a19646f127">
 <link rel="stylesheet" href="./editor.css?v=ecc1419972">
-<script src="/static/grug/menu.js?v=609c8de3e7" defer></script>
+<script src="/static/grug/menu.js?v=b1df9011fa" defer></script>
 <script src="/static/grug/roblox-ui/site.js?v=e5f0163457" defer></script>
 </head>
 <body class="g-root mk" data-maker="cursor">
@@ -120,6 +119,8 @@
         <div><div class="fieldhead"><h3>Click point</h3><button id="setHot" class="mk-btn" type="button" aria-pressed="false"><i data-g-icon="reticle"></i>Pick it</button></div>
         <div class="two"><label class="axis">X<input type="number" id="hotX" class="g-input" inputmode="numeric" value="2" min="0" max="31" aria-label="Click point X"></label><label class="axis">Y<input type="number" id="hotY" class="g-input" inputmode="numeric" value="2" min="0" max="31" aria-label="Click point Y"></label></div></div>
       </section>
+
+      <details class="mk-more grug-maker-guide" style="margin:12px 0;padding:8px"><summary>How to make a custom cursor for a Roblox game</summary><h2>How to make a custom cursor for a Roblox game</h2><p>Draw pixels or import artwork, set the click point and animate idle, hover and pressed states. Choose the frame speed and try the cursor in the browser.</p><h3>Using your export</h3><p>Import the downloaded .rbxmx into StarterGui in a private Studio test place. Check the ScreenGui and click point in Play mode. This changes the cursor inside your experience, not the Roblox desktop application.</p><p><a class="g-link" href="/roblox-custom-proximity-prompt-maker/">Roblox Proximity Prompt Maker</a> · <a class="g-link" href="/toolbox/">More creator tools</a></p></details>
     </div>
   </section>
 </main>

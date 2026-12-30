@@ -1,0 +1,68 @@
+/* Scoped to Illustrated faces. Use unchanged Grug catalog controls and light/dark tokens. */
+#ffPanel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+#ffPanel[hidden],.ff-selects[hidden],.ff-local input[hidden],#ffNew[hidden]{display:none!important}
+.ff-toggle{display:inline-flex;align-items:center;gap:9px;font-size:15px;font-weight:700;cursor:pointer;min-height:42px;margin-right:4px}
+.ff-toggle input{appearance:none;width:42px;height:25px;border-radius:18px;background:#797c85;border:none;cursor:pointer;margin:0;flex:none;padding:3px}
+.ff-toggle input:checked{background:#315ddd}
+.ff-toggle input::after{display:block;content:'';width:19px;height:19px;border-radius:100%;background:white;box-shadow:0 1px 3px #0002}
+.ff-toggle input:checked::after{transform:translateX(17px)}
+.ff-toggle input:focus-visible,#ffPanel :focus-visible,.ff-details :focus-visible{outline:3px solid #5f8cff;outline-offset:2px}
+#ffPanel .g-btn,#ffPanel select{min-height:37px;font-size:14px;font-weight:650;border:1px solid var(--g-line-soft,#95969d);color:inherit;background:var(--g-surface);border-radius:9px;box-shadow:none;padding:7px 11px;cursor:pointer}
+#ffPanel .g-btn:hover{background:var(--gc-market-soft)}
+.ff-choices{display:flex;gap:7px;max-width:100%;flex-wrap:wrap}
+#ffPanel #ffNew{color:white;background:#315ddd;border-color:#315ddd}
+.ff-pack{color:inherit;font-size:13px;font-weight:620;text-decoration:underline;text-underline-offset:3px}
+#ffPanel .ff-pack{margin-left:auto;color:var(--gc-market-muted)}
+#ffPanel #ffHint{font-size:13px;font-weight:500;color:var(--gc-market-muted)}
+body[data-catalog] .gc-grid .gc-card[data-portrait=true] .gc-card-actions{opacity:1;transition:none;pointer-events:auto;gap:4px;margin:5px}
+body[data-catalog] .gc-grid .gc-card[data-portrait=true] .gc-card-actions .g-btn{display:flex;justify-content:center;flex:1;min-width:0;padding:0 2px;height:32px;min-height:32px;font-size:clamp(11px,1.02vw,13px);font-weight:650;white-space:nowrap}
+body[data-catalog] .gc-grid .gc-card[data-portrait=true] .gc-tile canvas{height:calc(100% - 39px);top:1px}
+body[data-catalog-view=saved] .gc-grid .gc-card[data-portrait=true] .gc-card-actions .gc-open{display:none}
+body[data-catalog-view=saved] .gc-grid .gc-card[data-portrait=true] .gc-card-actions .gc-remove{display:flex}
+.ff-manual{position:absolute;inset:0;z-index:5;background:white;color:#111;width:100%;border:1px solid #315ddd;font-size:16px}
+body[data-catalog] .ff-details{width:min(856px,94vw)}
+body[data-catalog] .ff-details .gc-detail{display:grid;grid-template-columns:minmax(235px,1fr) minmax(260px,1.01fr);gap:24px;align-items:center}
+.ff-stage{display:grid;gap:6px;justify-items:center;align-content:center;min-width:0;padding:12px 10px 15px;border-radius:14px;background:#e3e8ed;color:#363b48}
+.ff-stage canvas{width:100%;max-width:320px;aspect-ratio:1;touch-action:none;cursor:grab;display:block}
+.ff-stage small,.ff-local small{font-size:12px}
+.ff-tones{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:8px}
+.ff-tones button{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px #0002;background:var(--tone);cursor:pointer;padding:0}
+.ff-tones [aria-pressed=true]{outline:2px solid #202733;outline-offset:2px}
+.ff-form,.ff-selects{display:grid;gap:13px;align-content:center;min-width:0}
+.ff-form p{font-size:15px;margin:0;line-height:1.48}
+.ff-selects label,.ff-line,.ff-buttons,.ff-local{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}
+.ff-selects label{font-size:14px;font-weight:660}
+.ff-selects select{width:70%;min-width:0;text-overflow:ellipsis;cursor:pointer;font-size:16px;border:1px solid #9396a0;border-radius:8px;color:inherit;background:var(--g-surface);padding:8px}
+.ff-line code{font-size:14px;white-space:nowrap;letter-spacing:-.2px}.ff-form .g-btn{padding:9px 12px;font-size:14px;min-height:40px;box-shadow:none;border:1px solid var(--g-line-soft);border-radius:9px}
+.ff-line .g-btn{width:46%}.ff-buttons .g-btn{flex:auto}
+.ff-line .g-btn,.ff-form [data-png]{background:#315ddd;border-color:#315ddd;color:white}
+.ff-form .ff-store{color:inherit;font-size:14px;text-underline-offset:3px}
+.ff-local{justify-content:start}.ff-alert{font-size:13px}.ff-alert:empty{display:none}
+#ffR6{width:min(1120px,96vw);max-width:none;border:1px solid var(--g-line-soft);border-radius:16px;background:var(--g-surface);color:inherit;padding:0;max-height:92dvh;margin:auto}
+#ffR6::backdrop{background:#11192580}
+#ffR6 header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;gap:8px}
+#ffR6 header strong{font-size:17px}
+#r6-try{display:block;width:100%;height:clamp(23rem,46vw,30rem);position:relative}
+#ffLoading{padding:10px 16px}
+@media(max-width:960px){#ffHint{display:none}#ffPanel .ff-pack{margin:0}#ffPanel{gap:7px}}
+@media(max-width:710px){
+ body[data-catalog] .ff-details .gc-detail{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:13px}
+ .ff-stage{padding:4px 5px 11px;gap:2px}.ff-stage canvas{width:min(50vw,24dvh,210px)}
+ .ff-tones{gap:10px;margin-top:6px}.ff-tones button{width:26px;height:26px}
+ .ff-form,.ff-selects{gap:9px}.ff-line code{font-size:13px}
+ .ff-selects select{padding:7px}.ff-form .g-btn{padding:7px;font-size:13px}.ff-form p{font-size:14px}
+ #ffPanel .g-btn,#ffPanel select{padding:6px 9px;font-size:14px}
+ #ffPanel .ff-pack{font-size:12px}#ffPanel{margin-bottom:11px}
+ #ffPanel .ff-toggle{min-height:36px;font-size:14px}
+ #ffPanel #ffGroup{max-width:40vw}#ffPanel #ffNew{flex:1}
+ .ff-choices{flex-wrap:nowrap}.ff-buttons{gap:5px}
+}
+@media(max-width:480px){
+ #ffPanel{display:grid;grid-template-columns:auto 1fr;gap:6px 8px}
+ #ffPanel .ff-toggle{margin:0}#ffPanel .ff-pack{grid-column:1/-1}
+ #ffPanel #ffGroup{justify-self:end;min-width:0;width:100%}
+ #ffPanel .ff-choices{grid-column:1/-1}#ffPanel .ff-choices button{flex:auto}
+ #ffPanel .ff-pack{display:none}
+ body[data-catalog] .gc-grid .gc-card[data-portrait=true] .gc-card-actions .g-btn{font-size:12px}
+}
+@media(max-width:358px){.ff-buttons .g-btn,.ff-form .ff-line .g-btn{font-size:12px}body[data-catalog] .gc-grid .gc-card[data-portrait=true] .gc-card-actions .g-btn{font-size:11px}}

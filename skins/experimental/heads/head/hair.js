@@ -67,7 +67,9 @@ export const HAIR = {
 for (const k in MORE_HAIR) HAIR[k] = MORE_HAIR[k]; for (const k in HAIR_INFO) if (HAIR[k]) Object.assign(HAIR[k], { shelf: HAIR_INFO[k][0], words: HAIR_INFO[k][1] });
 const LOCKED = ['strand', 'shine', 'wave'];
 export const HAIR_FX = { plain: 'One color', tips: 'Tips', ombre: 'Half and half down', streaks: 'Front streaks', split: 'Split', roots: 'Roots', lights: 'Highlights' };
+import { cut, stamp } from './female-hair.js';
 export function drawHair(s, h, o1, H, hat) {
+  if (cut(H.hair)) return stamp(s, H, false);
   const st = HAIR[H.hair] || HAIR.short; if (st.none) return st; const S = s.S, seed = H.hseed || 3, add = (H.length || 0) * .5;
   const tex = TEX[st.tex][S], fx = H.fx || 'plain', n = 32 * S;
   const mat = (x, y, len, top) => {
@@ -109,6 +111,7 @@ function tails(s, o, st, H, tex, mat) {
 }
 // hair that goes on down the back and over the shoulders, on the raised layer of the body
 export function hairOnBody(s, H, hatHides) {
+  if (cut(H.hair)) { if (!hatHides) stamp(s, H, true); return; }
   const st = HAIR[H.hair]; if (!st || st.none || hatHides) return; const S = s.S, b = s.box('body', 1), n = Math.round(((st.back || 0) + (H.length || 0) * .7) * S), f = Math.round(((st.front || 0) + (H.length || 0) * .5) * S), tex = TEX[st.tex][S], two = ['tips', 'ombre'].includes(H.fx);
   const m2 = (x, y, l, right) => H.fx === 'split' ? (right ? 'hair' : 'hair2') : two && y > l - (H.fx === 'tips' ? 2 : 4) * S ? 'hair2' : 'hair';
   if (st.back && n > 0) for (let x = 0; x < 8 * S; x++) { const e = Math.min(x, 8 * S - 1 - x), l = n - (e < S ? S : 0) - (S === 1 ? (hash(x, 21) > .5 ? 1 : 0) : st.beads ? 0 : Math.round(hash(x, 21) * 2)); if (st.tex === 'braid' && (S === 1 ? x % 2 : x % 4 === 3)) continue; for (let y = 0; y < l; y++) b.B.set(x, y, m2(x, y, l, x >= 4 * S), Math.max(-3, tex(x + 20 * S, y + 8 * S) - (y >= l - S ? 1 : 0))); if (st.beads) b.B.set(x, l - 1, 'tie', 1); }

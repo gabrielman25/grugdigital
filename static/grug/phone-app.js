@@ -579,9 +579,10 @@
   })();
 
   /* ---------- the look ---------- */
-  var TABS = /^\/($|index\.html|packs\/|asset-studio\/(index\.html)?$|pack-shack\/|toolbox\/|gold\/|wallet\/|mcskins\/|research\/|studio\/$|store\/|minecraft-skins\/|roblox-classic-clothing\/|roblox-skyboxes\/|roblox-to-minecraft\/$)/;
+  var TABS = /^\/($|index\.html|agents\/asset-studio\/|grug-flatpack\/|packs\/|asset-studio\/(index\.html)?$|pack-shack\/|toolbox\/|gold\/|wallet\/|mcskins\/|research\/|studio\/$|store\/|minecraft-skins\/|roblox-classic-clothing\/|roblox-skyboxes\/|roblox-to-minecraft\/$)/;
   var ROOTS = { '/': 'home', '/packs/': 'packs', '/roblox-classic-clothing/': 'swipe', '/minecraft-skins/': 'swipe' };
   var NAMES = {
+    '/agents/asset-studio/': 'AI agents', '/grug-flatpack/': 'Flatpack',
     '/': '', '/store/': 'Store', '/packs/': 'Packs', '/pack-shack/': 'Pack Shack', '/toolbox/': 'Tools', '/gold/': 'Grug Gold', '/wallet/': 'Wallet', '/mcskins/': 'Minecraft', '/skins/': 'Roblox to Minecraft',
     '/minecraft-skins/': 'Minecraft skins', '/roblox-classic-clothing/': 'Roblox wearables', '/roblox-skyboxes/': 'Skyboxes', '/roblox-faces/': 'Face Maker', '/research/': 'Research', '/roblox-to-minecraft/': 'Skin converter',
     '/roblox-pet-maker/': 'Pet Maker', '/living-wallpaper/': 'Living wallpaper', '/aquarium-studio/': 'Aquarium', '/avatar-maker/': 'Avatar Maker', '/miniature-horse-tack/': 'Horse tack', '/grug-glass-kit/': 'Glass Kit',
@@ -718,7 +719,7 @@
     var g = D.createElement('nav'); g.className = 'pa-apps'; g.setAttribute('aria-label', 'Apps');
     g.innerHTML = [
       ['Avatar Maker', '/avatar-maker/', '/avatar-maker/icons/icon-192.png'], ['Skins', '/minecraft-skins/', '/static/grug/menu-previews/skins.webp'], ['Skin converter', '/skins/', '/static/grug/tools/roblox-import-demo-result.webp'],
-      ['Faces', '/roblox-faces/', '/static/grug/experimental/roblox-faces.webp'], ['People', '/asset-studio/characters/', '/static/grug/menu-previews/grugsapiens.webp'], ['Swords', '/pack-shack/held-items/swords-and-tools/', '/static/pack-shack/pics/makers/swords-and-tools.webp'],
+      ['Faces', '/roblox-classic-clothing/?kind=faces&view=browse', '/static/grug/experimental/roblox-faces.webp'], ['People', '/asset-studio/characters/', '/static/grug/menu-previews/grugsapiens.webp'], ['Swords', '/pack-shack/held-items/swords-and-tools/', '/static/pack-shack/pics/makers/swords-and-tools.webp'],
       ['Skies', '/roblox-skyboxes/', '/static/grug/experimental/roblox-skyboxes.webp'], ['Papercraft', '/papercraft/', '/static/pack-shack/pics/makers/papercraft.webp']
     ].map(function (l) { return '<a href="' + l[1] + '"><img src="' + l[2] + '" alt="" width="192" height="192" decoding="async">' + l[0] + '</a>'; }).join('');
     var q = D.createElement('a'); q.className = 'pa-search'; q.href = '/store/'; q.innerHTML = icon('magnifying_glass') + 'What do you want to make?';

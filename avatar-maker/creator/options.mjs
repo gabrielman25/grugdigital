@@ -1,9 +1,9 @@
 import * as S from './studio.mjs';
 import { fitPair, kimilandFitPair } from './outfit.mjs';
-import { THEMES } from '../engines/roblox-face.mjs';
+import { loadSketches, sketchFace, sketchNames } from './sketch-face.mjs';
 export const types={classic:['shirt','Classic','#2f4be0'],wear:['clothes_hanger','3D wear','#4fd8c4'],hair:['hair','Hair','#ef5023'],face:['smiley_face','Faces','#9be338'],body:['person_body','Body','#6c00ff'],gear:['glasses','Gear','#ff8fc2'],pose:['person_jump','Pose','#ffc833']};
-export const slots={classic:['Sets','Shirts','Pants'],wear:['Tops','Bottoms'],hair:['Styles','Fringe','Extras'],face:['Classic','Drawn','Custom']};
-export const themes=Object.keys(THEMES);
+export const slots={classic:['Sets','Shirts','Pants'],wear:['Tops','Bottoms'],hair:['Styles','Fringe','Extras'],face:['Classic','Sketches','Custom']};
+
 const special=[
   ['kimi-velour-set','Hoodie','Joggers',14,'#603427','Tess'],
   ['kimi-sky-rush','TrackJacket','Joggers',18,'#241d2c','Odo the Merchant'],
@@ -22,7 +22,7 @@ export const cap=w=>String(w||'').slice(0,1).toUpperCase()+String(w||'').slice(1
 export const lineTitle=d=>S.lines[d?.line]||'Custom';
 export const outfitName=d=>d?.name?cap(d.name):d?.line?'Mix '+String(d.seed||'').slice(-4):'Your design';
 export const hairName=d=>d===null?'No hair':S.Hair.STYLES[d?.style]?.name||'Custom hair';
-export const faceName=d=>d?.illustrated|| (d?.png?'My face':d?.family==='classic'?'Classic '+String(d.seed||'').slice(-3):cap(d?.theme)||'Studio face');
+export const faceName=d=>d?.illustrated|| (d?.png?'My face':d?.sketch?cap(sketchNames.eyes[d.preset.eye.i]):d?.family==='classic'?'Classic '+String(d.seed||'').slice(-3):cap(d?.theme)||'Studio face');
 export const defaultFilters=()=>({classic:{slot:0,line:'all'},wear:{slot:0,shape:'all'},hair:{slot:0},face:{slot:0,theme:'all'}});
 const look=(id,rig='R6')=>{
   const d=preset(id);
@@ -63,7 +63,7 @@ function wardrobe(line){
   return [...first.map(preset),...start.filter(d=>!first.includes(d.id)),...rest];
 }
 export function listing(type,filter,r,base){
-  const f={...filter},faces=f.slot===0?'classic':'drawn',hair=r.hair||S.Hair.fresh();
+  const f={...filter},hair=r.hair||S.Hair.fresh();
   const drawings=type==='face'&&f.slot===0?[...new Set(['Cleo','Ben','Tess','Odo the Merchant','Sister Wren','Yara','Mira the Innkeeper','Hollis',...Object.keys(S.illustrated)])]:[];
   const items=type==='classic'?wardrobe(f.line):type==='wear'?
     S.pieces.map((p,i)=>({...S.resolvePiece(p),at:i})).filter(p=>S.isSlot(p,f.slot?'bottom':'top')&&(f.shape==='all'||p.name===f.shape)).sort((a,b)=>a.i-b.i):[];
@@ -89,11 +89,11 @@ export function listing(type,filter,r,base){
       key=n;
     }else if(type==='face'){
       if(n<drawings.length)return {d:{illustrated:drawings[n]},title:drawings[n].split(' the ')[0],sub:'General 1',key:drawings[n],n};
-      const s=n===0?(faces==='drawn'?8:45):seed;
-      const theme=f.theme==='all'?(n===0?'sweet':undefined):f.theme;
-      d=S.randomFace(s,{family:faces,theme});
-      title=faces==='drawn'?cap(d.theme):S.CLASSIC.eyes[d.preset.eye.i];
-      key=s;
+      await loadSketches();
+      d=sketchFace(seed);
+      title=cap(sketchNames.eyes[d.preset.eye.i]);sub='Hand-drawn mix';
+      key=seed;
+
     }
     return {d,title,sub,key,n};
   }

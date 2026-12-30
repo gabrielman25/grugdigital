@@ -69,8 +69,12 @@
       // experimental: src/brand/makers.py
       ['Roblox skyboxes', '/roblox-skyboxes/', '/static/grug/experimental/roblox-skyboxes.webp'],
       ['Level editor', '/level-editor/', '/static/grug/experimental/level-editor.webp'],
-      ['Roblox faces', '/roblox-faces/', '/static/grug/experimental/roblox-faces.webp'],
-      ['Living wallpaper', '/living-wallpaper/', '/static/grug/experimental/living-wallpaper.webp']
+      ['Roblox faces', '/roblox-classic-clothing/?kind=faces&view=browse', '/static/grug/experimental/roblox-faces.webp'],
+      ['Living wallpaper', '/living-wallpaper/', '/static/grug/experimental/living-wallpaper.webp'],
+      ['Roblox Custom Belt Maker · WIP', '/roblox-custom-belt-maker/', '/static/grug/experimental/roblox-custom-belt-maker.webp'],
+      ['GRÜG FLATPACK · Experimental', '/grug-flatpack/', '/static/grug/experimental/grug-flatpack.webp'],
+      ['Shardwild', '/shardwild/', '/static/grug/experimental/shardwild.webp'],
+      ['AI agents', '/agents/asset-studio/', '/static/grug/experimental/asset-agents.webp']
       // /experimental
     ].concat([
       ['Roblox Pet Maker', '/roblox-pet-maker/', '/static/grug/experimental/roblox-pet-maker.webp'],
@@ -80,6 +84,7 @@
       ['Diecast Diorama Studio', '/diecast-diorama/', '/diecast-diorama/menu-preview.webp'],
       ['Tabletop Map Studio · WIP', '/tabletop-map-studio/', '/tabletop-map-studio/menu-preview.webp'],
       ['Shoebox Habitat Studio · WIP', '/shoebox-habitat-studio/', '/shoebox-habitat-studio/menu-preview.webp'],
+      ['Grug Décor Studio for The Sims 4 · WIP', '/sims-4-grug-decor-studio/', '/static/grug/experimental/sims-4-grug-decor-studio.webp'],
       ['Miniature horse tack', '/miniature-horse-tack/', '/miniature-horse-tack/menu-preview.webp'],
       ['Roblox Cursor Maker', '/roblox-custom-cursor-maker/', '/roblox-custom-cursor-maker/menu-preview.webp'],
       ['Roblox Chat UI Maker', '/roblox-custom-chat-ui-maker/', '/roblox-custom-chat-ui-maker/menu-preview.webp'],

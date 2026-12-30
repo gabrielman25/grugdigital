@@ -75,18 +75,31 @@ async function compose(n){
 }
 /* player: { items: [{ id, name, type, thumb }], body: { head, torso, … } } → { 64, 128 } PNG data URLs, and how many
    pieces of clothing made it (a fresh start: only that player's clothes) */
-window.grugRtm = async player => {
+window.grugRtm = async (player, withOutfits) => {
   await MC.whenReady;
   cur = { shirt: null, tshirt: null, pants: null };
-  let n = 0;
+  let n = 0, status = {};
   for (const kind of ['shirt', 'tshirt', 'pants']) {
     const it = (player.items || []).find(i => TYPE[i.type] === kind);
-    if (!it) continue;
-    try { cur[kind] = await layersOf(it); n++; } catch (e) { console.error(e); }
+    if (!it) { status[kind] = "not present"; continue; }
+    try { cur[kind] = await layersOf(it); n++; status[kind] = "converted"; } catch (e) { status[kind] = "not recovered"; console.error(e); }
   }
   curParts = player.body ? Object.fromEntries(Object.entries(PART).map(([k, p]) => [p, player.body[k]])) : null;
   const was = cur, parts = curParts, out = await compose(n);
-  out.tone = color => { cur = was; curParts = color ? Object.fromEntries(Object.values(PART).map(p => [p, color])) : parts; return compose(n); };
+  // Optional native UV layers for the username carousel; no extra image requests.
+  async function outfitCapture(result) {
+    if (!withOutfits) return result;
+    const top = over(was.shirt, was.tshirt), bottom = was.pants, bare = {};
+    try {
+      await MC.wearLayers({top:null,bottom:null});
+      for (const r of [64,128]) { await MC.set({res:r}); bare[r] = MC.skinDataURL(); }
+      result.capture = {top,bottom,under:!!bottom?.under,bare,status:{...status}};
+    } catch(e) { console.warn('Optional outfit layers unavailable'); }
+    finally { try { await MC.wearLayers({top,bottom}); } catch(e) {} }
+    return result;
+  }
+  await outfitCapture(out);
+  out.tone = async color => { cur = was; curParts = color ? Object.fromEntries(Object.values(PART).map(p => [p, color])) : parts; return outfitCapture(await compose(n)); };
   return out;
 };
 /* one piece at a time ("Export by individual accessory"): a catalog picture (a blob: or data: URL, or a 585 x 559 clothing

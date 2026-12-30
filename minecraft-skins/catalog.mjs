@@ -1,4 +1,5 @@
 import {$,canvas,cn,safe,seedNumber,saveBlob,png,fromPixels,text,dialog,orbit,formField,mountCatalog} from '/static/grug/generated-catalog.mjs';
+import {cuts,cut,style,dyes,purple,freshFemale} from '/skins/experimental/heads/head/female-hair.js';
 import {HAIR,HATS,SKINS,randomHead} from '/skins/experimental/heads/head/index.js';
 import {zipSync,strToU8} from '/avatar-maker/engines/tools.mjs';
 import {requireCatalogLicense,installCatalogLicense} from '/static/grug/catalog-license.mjs';
@@ -16,6 +17,16 @@ async function series(s){
   let tries=0;while(rows.length<=i&&tries++<120){
    const x=n++,pack=s.mode==='packs'||(s.mode==='all'&&x%3===0),serial=s.mode==='all'?Math.floor(x/3):x,set=use[(pack?serial:x)%use.length],seed=String((base+Math.imul(x+1,2719))>>>0),theme=pack&&set==='street'?['pastel','winter','city'][Math.floor(serial/use.length)%3]:'city';
    const row=await ask({action:'describe',seed,set,pack,theme});
+   // Only fresh female rolls get the replacement. Hand-offs and saved
+   // outfits bypass series, so explicit legacy IDs always remain usable.
+   if(s.slim)for(const m of row.pack?row.members:[row]){
+    const h=freshFemale(m.o.head,m.seed);
+    if(h!==m.o.head){
+     m.classicHead=m.o.head;m.o.head=h;
+     m.terms=m.terms.replaceAll('pixie',cut(h.hair).name.toLowerCase());
+     if(row.pack)row.terms+=' '+m.terms;
+    }
+   }
    if(!queries.length||queries.every(q=>row.terms.includes(q)))rows.push(row);
   }
   if(!rows[i])ended=true;return rows[i]||null;
@@ -47,12 +58,65 @@ async function detail(row,state){
   catch(e){if(t===rev&&d.open)text($('.gc-info p',body),e.message)}
   finally{rendering=false;if(pending&&d.open){pending=false;update()}}
  }
- const orb=orbit(cvs,update,-.55);orb.draw();sz.onchange=arm.onchange=()=>update();hair.onchange=()=>{o.head.hair=hair.value;update()};hats.onchange=()=>{o.head.hat=hats.value;update()};
- $('[data-head]',body).onclick=()=>{o.head=randomHead(row.seed+'-head-'+(++headRoll),{lock:{skin:o.head.skin}});hair.value=o.head.hair;hats.value=o.head.hat;update()};
+ // Keep separate hair choices when comparing the two models. The
+ // original Classic menu, random seed pool and all shared IDs stay intact.
+ let current=arm.value,shared=structuredClone(row.classicHead||o.head),tint=purple;
+ const selections=new Map([[current,{...o.head}]]);
+ const hairKeys=['hair','hairC','hair2','fx','flow','length','hseed','tieC'];
+ function restore(source){
+  for(const k of hairKeys){if(k in source)o.head[k]=source[k];else delete o.head[k]}
+ }
+ let preset,custom;
+ function tintControls(){
+  const painted=cut(o.head.hair);
+  if(!painted){preset?.parentNode.remove();custom?.parentNode.remove();preset=custom=null;return}
+  if(!preset){
+   preset=formField(fields,'Hair tint',[...dyes.map(([name,c])=>[c,name]),['custom','Custom…']],o.head.hairC);
+   const wrap=document.createElement('label');wrap.textContent='Custom tint';
+   custom=Object.assign(document.createElement('input'),{type:'color',title:'Custom hair tint'});
+   custom.style.cssText='height:2.45rem;width:100%;padding:.2rem;cursor:pointer';
+   wrap.append(custom);fields.append(wrap);hats.parentNode.before(preset.parentNode,wrap);
+   preset.onchange=()=>{if(preset.value==='custom'){custom.focus();custom.click();return}o.head.hairC=preset.value;tintControls();update()};
+   custom.oninput=()=>{o.head.hairC=custom.value;tintControls();update()};
+  }
+  tint=custom.value=o.head.hairC;
+  preset.value=dyes.some(([,c])=>c===tint)?tint:'custom';
+ }
+ function choices(){
+  const group=document.createElement('optgroup');group.label='Female hairstyles';
+  for(const c of cuts)group.append(new Option(c.name,c.id));
+  const old=Object.entries(HAIR).filter(([k])=>!slim()||k!=='pixie'||o.head.hair===k).map(([k,v])=>new Option(v.name||cn(k),k));
+  if(slim()||cut(o.head.hair)){
+   const common=document.createElement('optgroup');common.label='Shared styles';common.append(...old);hair.replaceChildren(group,common);
+  }else hair.replaceChildren(...old);
+  hair.value=o.head.hair;tintControls();
+ }
+ if(slim()||cut(o.head.hair))choices();
+ const orb=orbit(cvs,update,-.55);orb.draw();sz.onchange=()=>update();
+ arm.onchange=()=>{
+  selections.set(current,{...o.head});current=arm.value;
+  const from=selections.get(current)||shared;
+  restore(slim()&&!selections.has(current)?freshFemale(from,row.seed):from);
+  choices();update();
+ };
+ hair.onchange=()=>{
+  if(cut(hair.value)){
+   if(!cut(o.head.hair))shared={...o.head};
+   Object.assign(o.head,style(hair.value,tint));
+  }else{
+   if(cut(o.head.hair))restore(shared);
+   o.head.hair=hair.value;shared={...o.head};
+  }
+  tintControls();update();
+ };
+ hats.onchange=()=>{o.head.hat=hats.value;update()};
+ $('[data-head]',body).onclick=()=>{o.head=randomHead(row.seed+'-head-'+(++headRoll),{lock:{skin:o.head.skin}});shared={...o.head};selections.clear();tint=purple;if(slim())o.head=freshFemale(o.head,row.seed+'-'+headRoll);choices();hats.value=o.head.hat;update()};
  const b=$('[data-download]',body);b.onclick=async()=>{b.disabled=true;const copy=structuredClone(o),n=size(),sl=slim();try{await skinDownload(copy,n,sl,'grug-'+safe(row.title)+'-'+row.seed+'-'+n+(sl?'-slim':'')+'.png')}finally{b.disabled=false}};
  d.addEventListener('close',()=>{rev++;orb.dispose()},{once:true});
 }
 async function detailPack(row,state){
+ row=structuredClone(row);
+ const original=row.members.map(m=>({classic:m.classicHead||m.o.head,slim:state?.slim?m.o.head:freshFemale(m.o.head,m.seed)}));
  const {d,body}=dialog(row.title);body.className='gc-pack-detail';body.innerHTML='<p>4 coordinated Minecraft skins with shared colors and distinct outfits and heads. Choose a skin or download the entire pack.</p><div class="gc-pack-controls"></div><div class="gc-pack-grid"></div><div class="gc-detail-actions"><button class="g-btn g-btn--primary" data-zip>Download pack ZIP</button></div>';
  const ctr=$('.gc-pack-controls',body),sz=formField(ctr,'Resolution',[['64','X8 · 64 × 64'],['128','X16 · 128 × 128']],String(sizeOf(state))),arms=formField(ctr,'Arms',[['classic','Classic'],['slim','Slim']],state?.slim?'slim':'classic');
  const grid=$('.gc-pack-grid',body),previews=[];let version=0;for(const m of row.members){
@@ -62,7 +126,7 @@ async function detailPack(row,state){
   previews.push({m,c});
  }
  function showPack(){const id=++version,n=Number(sz.value),slim=arms.value==='slim';for(const {m,c} of previews){const v=$('canvas',c);v.width=v.height=1;c.setAttribute('aria-busy','true');ask({action:'preview',row:m,size:n,slim}).then(r=>{if(d.open&&id===version){v.width=r.width;v.height=r.height;v.getContext('2d').drawImage(r,0,0);c.removeAttribute('aria-busy')}r.close()}).catch(()=>{if(id===version)c.removeAttribute('aria-busy')})}}
- sz.onchange=arms.onchange=showPack;showPack();d.addEventListener('close',()=>version++,{once:true});
+ sz.onchange=showPack;arms.onchange=()=>{row.members.forEach((m,i)=>{m.o.head=original[i][arms.value]});showPack()};showPack();d.addEventListener('close',()=>version++,{once:true});
  const b=$('[data-zip]',body);b.onclick=async()=>{b.disabled=true;try{await packDownload(row,Number(sz.value),arms.value==='slim')}finally{b.disabled=false}};
 }
 export const skinAPI={name:'Minecraft skins',pictures:'/minecraft-skins/pics/',defaults:{mode:'all',style:'all',size:'64'},groups:[

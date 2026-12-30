@@ -1,0 +1,27 @@
+/* Optional stage above the existing skin look screen. Existing Grug layout, palette and icons. */
+#outfit-carousel[hidden]{display:none!important}
+#outfit-carousel{position:absolute;inset:0;z-index:6;overflow:hidden auto;overscroll-behavior:contain;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.65rem;padding:clamp(.55rem,1.8vh,1.1rem) .5rem;color:var(--g-white);outline:0;background:rgba(27,35,38,.18)}
+#outfit-carousel h2{margin:0;text-align:center;font:900 clamp(1.55rem,3.5vw,2.65rem)/var(--g-lh-shout) var(--g-font);letter-spacing:-.015em;text-transform:uppercase;text-shadow:0 0 1.1rem rgba(22,28,38,.6),0 0 .35rem rgba(22,28,38,.5)}
+#outfit-carousel .oc-ring{position:relative;width:min(100%,1280px);height:clamp(205px,50cqh,480px);perspective:1000px;perspective-origin:center center;overflow:clip;touch-action:pan-y;isolation:isolate;--w:clamp(190px,27vw,315px);--step:clamp(135px,23vw,285px);--depth:200px}
+.oc-slot{position:absolute;left:50%;top:50%;width:var(--w);height:calc(100% - 14px);transform-origin:50% 50%;transform-style:preserve-3d;transition:transform .43s cubic-bezier(.22,.75,.15,1),opacity .22s ease-out;display:flex;align-items:stretch;justify-content:stretch;pointer-events:none;will-change:transform}
+.oc-slot.oc-reposition{transition:none!important}
+.oc-card{display:flex;align-items:center;justify-content:space-between;flex-direction:column;gap:.3rem;width:100%;min-height:0;border:0;border-radius:var(--g-r-xl);padding:.65rem .45rem .7rem;background:var(--g-surface);color:var(--g-ink);cursor:pointer;touch-action:pan-y;pointer-events:auto;position:relative;box-shadow:0 .5rem 1.4rem #181b2452;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(var(--lift,0px));transition:transform .18s var(--g-ease),box-shadow .2s var(--g-ease),background-color .18s}
+.oc-card:focus-visible{outline:3px solid var(--g-white);outline-offset:4px}
+.oc-slot[data-offset="0"] .oc-card{box-shadow:0 0 0 4px var(--g-lime),0 .65rem 1.8rem #181b2452}
+.oc-card[data-original="true"] .oc-badge{background:var(--g-lime)}
+.oc-card .oc-badge{font:800 var(--g-fs-sm)/1 var(--g-font);border-radius:var(--g-r-pill);background:var(--g-surface-3);padding:.45em .7em;white-space:nowrap}
+.oc-card canvas{width:100%;height:100%;min-height:0;flex:1;object-fit:contain;display:block;transform:translateZ(12px);pointer-events:none}
+.oc-card .oc-title{font:800 var(--g-fs-md)/1.08 var(--g-font);text-align:center;min-height:2.1em;display:grid;align-content:center;transform:translateZ(10px)}
+.oc-card:active{--lift:-7px!important}
+@media(hover:hover) and (pointer:fine){.oc-card:hover{--lift:13px;box-shadow:0 0 0 3px var(--g-lime),0 .75rem 1.7rem #181b245c}}
+#outfit-carousel .oc-controls,#outfit-carousel .oc-actions{display:flex;align-items:center;justify-content:center;gap:.55rem;flex-wrap:wrap}
+#outfit-carousel .oc-note{font-size:var(--g-fs-sm);font-weight:700;text-shadow:0 0 .8rem #2229;text-align:center;max-width:min(94vw,700px);margin:0}
+#outfit-carousel .oc-count{font-weight:800;min-width:3rem;text-align:center}
+#outfit-carousel .oc-compat{margin:0;padding:.3em .85em;border-radius:var(--g-r-pill);background:var(--g-surface);color:var(--g-ink);font:700 var(--g-fs-sm)/1.2 var(--g-font)}
+#outfit-carousel .oc-loading{display:flex;gap:.7rem;justify-content:center;align-items:center;font-weight:800}
+#outfit-carousel .oc-loader{width:32px;height:32px;border:5px solid #ffffff65;border-top-color:var(--g-lime);border-radius:50%;animation:oc-spin .8s linear infinite}
+@keyframes oc-spin{to{transform:rotate(360deg)}}
+@media(max-width:620px){#outfit-carousel{gap:.44rem;padding:.5rem .35rem;justify-content:center}#outfit-carousel .oc-ring{--w:clamp(174px,58vw,240px);--step:clamp(142px,48vw,200px);--depth:130px;height:clamp(195px,45cqh,360px);perspective:800px}.oc-card{padding:.45rem .25rem}.oc-card .oc-badge{font-size:10px}.oc-card .oc-title{font-size:12px}#outfit-carousel .oc-note{font-size:12px}#outfit-carousel .oc-actions,#outfit-carousel .oc-controls{gap:.35rem}#outfit-carousel .oc-actions .g-btn{font-size:var(--g-fs-sm);min-height:2.7rem;padding-inline:.85rem}#outfit-carousel .oc-compat{font-size:11px}}
+@media(max-height:570px){#outfit-carousel{justify-content:flex-start}.oc-ring{flex:none}#outfit-carousel .oc-ring{height:clamp(180px,46cqh,270px)}}
+@media(prefers-reduced-motion:reduce){.oc-slot,.oc-card{transition:none!important}.oc-card{transform:none!important}.oc-loader{animation:none!important}}
+body:has(#outfit-carousel) #hero{visibility:hidden}

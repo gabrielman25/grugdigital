@@ -163,6 +163,7 @@ def build_pages(G):
     P.append(dict(sitemap_only=True, url=SITE + '/ugc/', images=[]))
     P.append(dict(sitemap_only=True, url=SITE + '/roblox-skyboxes/', lastmod='2026-12-24', images=[]))   # the Roblox skybox maker; its head is written by hand
     P.append(dict(sitemap_only=True, url=SITE + '/roblox-faces/', lastmod='2026-12-25', images=[]))   # the Roblox face maker; its head is written by hand
+    P.append(dict(sitemap_only=True, url=SITE + '/living-wallpaper/', lastmod='2026-12-28', images=[]))
     P.append(dict(sitemap_only=True, url=SITE + '/papercraft/', lastmod='2026-12-25', images=[]))   # the papercraft maker; its head is written by hand (src/minecraft/papercraft/page/index.html)
     P.append(dict(sitemap_only=True, url=SITE + '/arcade/wizard-arcade/', images=[]))
     for f, u in [('tizzy/index.html', '/tizzy/'), ('itch/index.html', '/itch/')]:   # promo landing pages (noindex): just the share card
@@ -174,6 +175,9 @@ def build_pages(G):
               'vflash.html', 'vflash_wackyrace.html', 'vflash_spiderman.html', 'links.html', 'guestbook.html', 'ringmaster.html', 'glowshrine.html',
               'tidepool_faq.html', 'wg7/']:
         P.append(dict(sitemap_only=True, url=f'{SITE}/nightlight/{n}', images=[]))
+    # Public hand-authored creator editors. Keep WIP/noindex pages out until approved.
+    for path in ('/roblox-custom-chain-maker/', '/roblox-custom-lanyard-maker/', '/roblox-custom-cursor-maker/', '/roblox-custom-chat-ui-maker/', '/roblox-custom-inventory-and-hotbar-maker/', '/roblox-custom-proximity-prompt-maker/', '/roblox-studio-dialogue-maker/', '/roblox-health-bar-and-nametag-maker/', '/roblox-screen-transition-maker/', '/roblox-car-maker/', '/roblox-pet-maker/', '/asset-studio/', '/roblox-classic-clothing/', '/minecraft-skins/', '/level-editor/', '/avatar-maker/'):
+        P.append(dict(sitemap_only=True, url=SITE + path, lastmod='2026-12-29', images=[]))
     return P
 
 
