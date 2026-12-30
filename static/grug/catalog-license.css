@@ -1,0 +1,74 @@
+/* Shared invitation for Wearables, Minecraft skins and Megan catalog results. */
+dialog.gc-invite{
+ --gci-muted:#575853;--gci-edge:#d7d9d3;
+ box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(488px,calc(100vw - 24px));
+ max-width:none;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);
+ overflow:auto;overscroll-behavior:contain;scroll-padding-block:14px;
+ padding:0;border:0;border-radius:24px;color:var(--g-ink,#1f1a17);background:#fff;
+ font:500 15px/1.42 var(--g-font,'Schibsted Grotesk',system-ui,sans-serif);
+ box-shadow:0 18px 80px #0f1c1738,0 2px 8px #141a1c22;color-scheme:light;
+}
+dialog.gc-invite::backdrop{background:rgba(12,18,23,.55)}
+dialog.gc-invite *{box-sizing:border-box}
+dialog.gc-invite [hidden]{display:none!important}
+dialog.gc-invite :is(input,button,a){transition:none;animation:none}
+dialog.gc-invite :is(input,button,a):focus-visible{outline:3px solid var(--g-blue,#2f4be0);outline-offset:2px}
+.gc-invite .gci-art{
+ display:flex;justify-content:center;align-items:center;isolation:isolate;
+ height:clamp(102px,31vw,144px);padding:0 10px;overflow:hidden;
+ background:var(--g-lime-100,#e3f8c8);
+}
+.gc-invite .gci-art>*{
+ display:block;flex:0 0 auto;width:21%;height:auto;aspect-ratio:1;
+ border:3px solid #fff;object-fit:contain;border-radius:18%;background:#f2f3ff;
+ box-shadow:0 4px 10px #172f161f,0 1px 2px #172f1622;
+}
+.gc-invite .gci-art>*+*{margin-left:-3.3%}
+.gc-invite .gci-art>:nth-child(1){transform:translateY(16%) rotate(-14deg);background:#dfeaff}
+.gc-invite .gci-art>:nth-child(2){transform:translateY(4%) rotate(-7deg);z-index:1;background:#fff0d2}
+.gc-invite .gci-art>:nth-child(3){width:24%;z-index:2;background:#fff}
+.gc-invite .gci-art>:nth-child(4){transform:translateY(4%) rotate(7deg);z-index:1;background:#f3e4ff}
+.gc-invite .gci-art>:nth-child(5){transform:translateY(16%) rotate(14deg);background:#e0f7ff}
+.gc-invite .gci-main{padding:24px clamp(18px,5.8vw,30px) 25px;text-align:center}
+.gc-invite .gci-main h2{margin:0;font:850 clamp(23px,6.8vw,31px)/1.12 var(--g-font,system-ui,sans-serif);letter-spacing:-.045em;color:inherit}
+.gc-invite .gci-main p{margin:7px 0 0;color:var(--gci-muted);text-wrap:pretty}
+.gc-invite .gci-main form{text-align:left;margin:21px 0 0;padding:0}
+.gc-invite .gci-main label{display:block;margin-bottom:7px;font-weight:700;font-size:14px}
+.gc-invite .gci-field,.gc-invite .gci-actions{display:grid;gap:9px;grid-template-columns:1fr auto}
+.gc-invite .gci-main input{width:100%;min-width:0;padding:10px 13px;border-radius:11px;border:1px solid #a6aaa1;background:#fff;font:500 16px/1.2 var(--g-font,system-ui,sans-serif);color:inherit}
+.gc-invite .gci-main input::placeholder{color:#656860}
+.gc-invite .gci-main input[aria-invalid]{border-color:#a73013}
+.gc-invite #gcInviteStatus{font-size:14px;text-align:left;color:#a73013}
+.gc-invite #gcInviteStatus:empty{display:none}
+.gc-invite .gci-main :is(button,a){
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;
+ min-height:46px;min-width:0;margin:0;padding:10px 17px;border:1px solid transparent;
+ border-radius:11px;box-shadow:none;white-space:normal;text-align:center;
+ font:750 15px/1.16 var(--g-font,system-ui,sans-serif);letter-spacing:-.015em;
+ text-decoration:none;background:var(--g-ink,#1f1a17);color:#fff;
+}
+.gc-invite .gci-main :is(button,a):hover{background:#37332e}
+.gc-invite .gci-main button:disabled{cursor:wait}
+.gc-invite .gci-actions{grid-template-columns:1.05fr 1fr;margin-top:23px;padding-top:21px;border-top:1px solid #e6e8e1}
+.gc-invite .gci-main .gci-actions>*{min-height:50px;padding:10px 8px}
+.gc-invite .gci-actions a{font-weight:800;font-size:16px;color:var(--g-ink,#1f1a17);background:var(--g-lime,#9be338)}
+.gc-invite .gci-actions a:hover{background:var(--g-lime-300,#b4ea68)}
+.gc-invite .gci-actions button{background:#fff;border-color:var(--gci-edge);color:inherit}
+.gc-invite .gci-actions button:hover{background:#f4f5f2}
+.gc-invite #gcInviteHelp{margin-top:15px;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.gc-invite #gcInviteHelp b{display:inline-block;max-width:100%}
+.gc-invite[data-active] .gci-actions{grid-template-columns:1fr;padding:0;border:none}
+.gc-invite[data-active] .gci-actions button{background:var(--g-lime,#9be338);border-color:transparent}
+@media(max-width:440px){
+ .gc-invite .gci-main{padding-block:20px}
+ .gc-invite .gci-main :is(button,a){font-size:14px}
+ .gc-invite .gci-actions a svg{display:none}
+ .gc-invite .gci-actions{grid-template-columns:.94fr 1.06fr;gap:7px;margin-top:19px;padding-top:18px}
+}
+@media(max-width:365px){
+ .gc-invite .gci-actions{grid-template-columns:1fr 1fr}
+ .gc-invite .gci-main .gci-actions>*{padding:9px 11px}
+ .gc-invite .gci-main .gci-field button{padding-inline:12px}
+}
+@media(max-height:525px){.gc-invite .gci-art{display:none}.gc-invite .gci-main{padding-block:15px}}
+@media(forced-colors:active){.gc-invite .gci-main :is(button,a){border-color:ButtonText}}

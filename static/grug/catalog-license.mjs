@@ -1,7 +1,7 @@
 /* Canonical Pack Shack commercial code verifier and shared monthly activation.
    These two catalogs require the commercial license for every download. They
    never start or honor a PWA trial; the existing Avatar Maker is unchanged. */
-import {$,text,dialog} from './generated-catalog.mjs';
+import {$,text} from './generated-catalog.mjs';
 const KEY='grug.packshack.license.v1',HOUR=3600000;
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const started=Date.now(),tick=performance.now(),now=()=>Math.max(Date.now(),started+performance.now()-tick);
@@ -23,13 +23,110 @@ export async function unlock(code){
 
 let lockDialog=null;
 export async function refreshLicense(){const v=await access(),b=$('#gcLicense');if(b)text(b,v==='licensed'?'Licensed':'License');return v}
+// Reuse the already-painted catalog preview. Never generate or upload a new asset
+// to show the invitation, and never include a license code in the checkout URL.
+const purchase='https://polysw.itch.io/pack-shack-license/purchase';
+let styling;
+function invitationStyle(){
+ if(styling)return styling;
+ styling=new Promise(resolve=>{
+  const link=document.createElement('link');
+  link.rel='stylesheet';link.href=new URL('./catalog-license.css',import.meta.url).href;
+  link.onload=resolve;
+  link.onerror=()=>{link.remove();styling=null;resolve()};
+  document.head.append(link);
+ });
+ return styling;
+}
+function invitationArt(group,card){
+ const roblox='/roblox-classic-clothing/pics/kind-',skins='/minecraft-skins/pics/';
+ const minecraft=document.body.dataset.catalog==='skins';
+ const tiles=minecraft?
+  [roblox+'back',skins+'style-medieval',skins+'mode-singles',skins+'style-street',roblox+'eyewear']:
+  [skins+'style-street',roblox+'shirt',roblox+'back',roblox+'eyewear',skins+'style-medieval'];
+ const source=card?.querySelector('.gc-tile canvas')||document.querySelector('#gcDeck:not([hidden]) .gc-deck-media canvas');
+ tiles.forEach((name,index)=>{
+  let node;
+  if(index===2&&source?.width>4&&source.clientWidth){
+   node=document.createElement('canvas');node.width=node.height=208;
+   const f=Math.min(node.width/source.width,node.height/source.height);
+   const w=f*source.width,h=f*source.height;
+   node.getContext('2d').drawImage(source,(208-w)/2,(208-h)/2,w,h);
+  }else{
+   node=new Image(96,96);node.alt='';node.src=name+'.webp';
+  }
+  group.append(node);
+ });
+}
 export async function licenseDialog(){
  if(lockDialog?.open)return;
- const {d,body}=dialog('Commercial license required','gc-license');lockDialog=d;
- body.innerHTML='<p>Browse freely. All file downloads require an active Grug Digital commercial license. A code activated elsewhere on Grug Digital works here too.</p><form><input autocomplete="off" spellcheck="false" placeholder="GRUG-XXXX-XXXX-XXXX" aria-label="Commercial license code" required><button class="g-btn g-btn--primary" type="submit">Unlock</button></form><p class="gc-feedback" role="status"></p><p><a href="https://polysw.itch.io/pack-shack-license" target="_blank" rel="noopener">Get the Grug commercial license</a> · <a href="/pack-shack/finish/">Existing license checkout</a></p>';
- const form=$('form',body),field=$('input',body),status=$('.gc-feedback',body),state=await access();if(!d.open)return;
- if(state==='licensed'){text(status,'Commercial license active. Your code works across Grug Digital for 30 days.');form.hidden=true}
- form.onsubmit=async e=>{e.preventDefault();const b=$('button[type=submit]',body);b.disabled=true;try{if(await unlock(field.value.trim())){field.value='';text(status,'License active. You can download now.');form.hidden=true;refreshLicense()}else text(status,'Invalid or expired code. Open your Grug key file and paste its current code.')}catch{ text(status,'License check unavailable. Reconnect and try again.')}finally{b.disabled=false}};
+ const origin=document.activeElement;
+ const card=origin?.closest('.gc-card')||document.querySelector('.gc-card:has(.gc-download:disabled)');
+ const back=origin&&origin!==document.body?origin:card?.querySelector('.gc-download');
+ const [state]=await Promise.all([access(),invitationStyle()]);
+ if(lockDialog?.open)return;
+ const d=document.createElement('dialog');lockDialog=d;
+ d.className='gc-dialog gc-invite';
+ d.setAttribute('aria-labelledby','gcInviteTitle');
+ d.setAttribute('aria-describedby','gcInviteIntro');
+ d.innerHTML=`
+  <div class="gci-art" aria-hidden="true"></div>
+  <div class="gci-main">
+   <h2 id="gcInviteTitle">Unlock the Grug library</h2>
+   <p id="gcInviteIntro">Pay once for unlimited catalog downloads.</p>
+   <form novalidate>
+    <label for="gcInviteCode">Already have a commercial license?</label>
+    <div class="gci-field">
+     <input id="gcInviteCode" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Paste your code" aria-describedby="gcInviteStatus gcInviteHelp" required>
+     <button type="submit">Unlock</button>
+    </div>
+   </form>
+   <p id="gcInviteStatus" role="status" aria-live="polite"></p>
+   <div class="gci-actions">
+    <a href="${purchase}" target="_blank" rel="noopener noreferrer" aria-description="Commercial license in USD. Opens itch.io in a new tab.">Get license · $15<svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15 15 5M5 5h10v10"/></svg></a>
+    <button type="button" data-browse>Continue browsing</button>
+   </div>
+   <p id="gcInviteHelp">After purchase, open <b>Pack-Shack-License-Key.html</b> and paste its current code here. Refresh access free every 30 days with the same file.</p>
+  </div>`;
+ invitationArt($('.gci-art',d),card);
+ const form=$('form',d),input=$('input',d),submit=$('[type=submit]',d),status=$('#gcInviteStatus',d),browse=$('[data-browse]',d);
+ function active(){
+  d.dataset.active='true';
+  form.hidden=true;$('a',d).hidden=true;
+  text($('h2',d),'Your library is unlocked');
+  text($('#gcInviteIntro',d),'Your commercial license is active on this browser.');
+  text(status,'');text($('#gcInviteHelp',d),'When access expires, use a fresh code from your key file. There’s no extra charge.');
+  if(d.open)browse.focus({preventScroll:true});
+ }
+ function issue(message){
+  input.setAttribute('aria-invalid','true');text(status,message);input.focus();
+ }
+ if(state==='licensed')active();
+ input.oninput=()=>{input.removeAttribute('aria-invalid');text(status,'')};
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  if(submit.disabled)return;
+  if(!input.value.trim())return issue('Paste the current code from your license key file.');
+  submit.disabled=true;input.readOnly=true;
+  try{
+   if(await unlock(input.value.trim())){
+    input.value='';refreshLicense();
+    if(d.open)active();
+   }else if(d.open)issue('That code didn’t work. Open your key file and copy the latest code.');
+  }catch{
+   if(d.open)text(status,'Couldn’t check the license. Reconnect and try again.');
+  }finally{submit.disabled=false;input.readOnly=false}
+ };
+ browse.onclick=()=>d.close();
+ d.addEventListener('close',()=>{
+  if(lockDialog===d)lockDialog=null;
+  d.remove();
+  if(back?.isConnected&&!back.disabled)back.focus({preventScroll:true});
+  document.dispatchEvent(new Event('catalog-dialog-close'));
+ },{once:true});
+ // Let mobile visitors choose the field before showing the on-screen keyboard.
+ (state==='licensed'||matchMedia('(pointer:coarse)').matches?browse:input).autofocus=true;
+ document.body.append(d);d.showModal();
 }
 export async function requireCatalogLicense(){if(await access()==='licensed')return true;await refreshLicense();await licenseDialog();return false}
 export function installCatalogLicense(){const b=$('#gcLicense');if(b)b.onclick=licenseDialog;refreshLicense();addEventListener('storage',e=>{if(e.key===KEY||e.key===null)refreshLicense()});addEventListener('focus',refreshLicense);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLicense()});const timer=setInterval(()=>{if(!document.hidden)refreshLicense()},60000);addEventListener('pagehide',()=>clearInterval(timer),{once:true})}
