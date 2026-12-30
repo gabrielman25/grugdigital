@@ -28,6 +28,9 @@
   addEventListener('pointerup', function (e) { if (!drag) return; var dx = e.clientX - drag.x, k = drag.k; drag = null; VR.classList.remove('dragging'); if (dragged) vGo(Math.abs(dx) > 60 ? k + (dx < 0 ? 1 : -1) : k, true); });
   addEventListener('keydown', function (e) { if (V.hidden) return; if (e.key === 'Escape') closeViewer(); else if (e.key === 'ArrowRight') vGo(vAt() + 1, true); else if (e.key === 'ArrowLeft') vGo(vAt() - 1, true); });
 
+  /* one matching offer, last on the page */
+  if (document.querySelector('[data-offers]')) { var l = document.createElement('link'), o = document.createElement('script'); l.rel = 'stylesheet'; l.href = '/static/grug/offers.css'; o.src = '/static/grug/offers.js'; document.head.append(l, o); }
+
   /* ---------- installing: one of these shows ---------- */
   if (!A) { $('s-full').hidden = false; $('demo').hidden = true; return; }
   function popup(title, body) { $('pop-title').textContent = title; $('pop-body').innerHTML = body; $('pop').showModal(); }

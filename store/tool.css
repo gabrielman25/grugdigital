@@ -147,7 +147,7 @@ html.solo body > *:not(.solo-stage) { display: none !important; }
 .about .steps li { align-items: flex-start; color: var(--g-text-2); }
 .about .steps li::before { width: 1.9rem; height: 1.9rem; font-size: .95rem; margin-top: -.15rem; }
 .about .updated { margin-bottom: 0; }
-[data-offer]:empty { display: none; }
+[data-offers]:empty { display: none; }
 a.g-btn { text-decoration: none; }
 /* on a phone the app bar and the bar at the bottom come from phone-app.js; the pages behind a maker keep their distance from the last line */
 html.pa .g-footer { padding-bottom: calc(2rem + var(--pa-in, 0px) + env(safe-area-inset-bottom)); }
