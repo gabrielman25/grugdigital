@@ -2,7 +2,7 @@
 
    catalog(KIT, el, o) takes the place of heads.js's panel() and answers to the same calls: start(base, head), size(r), base(base), head. Plus
      put(canvas, thin, H)   KIT.put, and what goes on the body besides a necklace: a back piece, and long hair that runs on over the shoulders. A head with
-                            neither gives exactly KIT.put's pixels. Only ever on the raised layer, and only where the converter left it empty
+                            neither gives exactly KIT.put's pixels. Raised layer gaps for generated accessories. The original female UV cuts use their exact base and raised pixels
      by                     { part: 'hand' | 'random' | 'head' }: how each part was chosen last. A part that isn't there is the converter's own
    o: icon(name), wear(H, part): the head changed. peek(H or null): show this one for a moment. view(): the 3D view, for the camera
 
@@ -12,6 +12,7 @@
    The grid only holds the cards near the window, and draws them a few milliseconds a frame (head3d.js), so it can go on for ever on a phone too.
    The extension's panel (/skins/ext/) doesn't use any of this. */
 import * as D from '../experimental/heads/head/index.js';
+import { cuts, cut, dyes, style, freshFemale } from '../experimental/heads/head/female-hair.js';
 import { hairOnBody } from '../experimental/heads/head/hair.js';
 import { neck as drawNecks } from '../experimental/heads/head/neck.js';
 import { readClothes } from '../experimental/heads/head/match.js';
@@ -44,7 +45,7 @@ export const PARTS = {
 };
 const IDS = Object.keys(PARTS), WORN = IDS.filter(p => p !== 'heads'), MOVE = { heads: 'hair', skin: 'color', hat: 'color', glasses: 'eyes', brows: 'eyes', nose: 'mouth', beard: 'mouth', mark: 'mouth', makeup: 'eyes', ears: 'hair', neck: 'color', pack: 'none' };
 const LIST = { hair: D.HAIR, hat: D.HATS, glasses: D.GLASSES, eyes: D.EYES, brows: D.BROWS, nose: D.NOSES, mouth: D.MOUTHS, beard: D.BEARDS, mark: D.MARKS, makeup: D.MAKEUP, neck: D.NECKS, pack: D.BACKS };
-const label = (p, id) => { const d = LIST[p] && LIST[p][id]; return d ? d.name || d : id; };
+const label = (p, id) => { if (p === 'hair' && cut(id)) return cut(id).name; const d = LIST[p] && LIST[p][id]; return d ? d.name || d : id; };
 /* 'collar' is drawn as part of a shirt, not worn on one */
 const designs = p => p === 'ears' ? Object.keys(D.EARS).flatMap(e => Object.keys(D.RINGS).map(r => e + ' ' + r)) : p === 'skin' ? [...D.SKINS, ...D.ODD_SKINS] : Object.keys(LIST[p]).filter(k => k !== NONE && k !== 'bald' && k !== 'collar');
 
@@ -116,7 +117,7 @@ function person(i, me, kind) {   // the ith head. Every kind once, in another or
   if (s.eyes === 'glow') s.iris = r.pick(['#35d9d0', '#97e02c', '#ee3f86', '#f5a623']);
   Object.assign(s, L('beard', from('beard', [NONE])), L('mark', from('mark', [NONE])), L('makeup', from('makeup', [NONE])), { ears: from('ears', ['round']), ring: from('ring', [NONE]), jewel: r.pick(D.JEWELS), gem: r.pick(D.GEMS) }, L('neck', from('neck', [NONE])), L('pack', from('pack', [NONE])));
   if (['full', 'long', 'short'].includes(s.beard) && ['mask', 'bandit'].includes(s.glasses)) s.beard = NONE; s.beardC = chroma(s.hairC) > .16 ? '#38241c' : s.hairC;
-  return { id: 'who.' + i, key: 'who.' + i, name: w[0], set: s };
+  return { id: 'who.' + i, key: 'who.' + i, name: w[0], set: me.female ? freshFemale(s,i) : s };
 }
 /* Random is one of these half the time. Otherwise it is anybody: any hat, any hair, a few extras */
 function anybody(r) { const some = (p, c) => r.chance(c) ? [r.pick(designs(p))] : [NONE]; return ['', { hat: some('hat', .7), glasses: some('glasses', .22), beard: some('beard', .15), mark: some('mark', .3), makeup: some('makeup', .15), ring: r.chance(.25) ? [r.pick(Object.keys(D.RINGS))] : [NONE], neck: some('neck', .3), pack: some('pack', .15), eyes: r.chance(.5) ? [r.pick(designs('eyes'))] : undefined, mouth: r.chance(.5) ? [r.pick(designs('mouth'))] : undefined, brows: r.chance(.5) ? [r.pick(designs('brows'))] : undefined, bold: .4, fx: .3 }]; }
@@ -136,9 +137,38 @@ function tinted(p, set, color, key) {
   const r = rng(key + color), s = { ...set }, c = r.pick(FAM[color]); for (const k of PARTS[p].main) s[k] = k === 'clothC' || PARTS[p].main.length === 1 ? c : r.pick(FAM[color]);
   for (const k of PARTS[p].colors) if (!PARTS[p].main.includes(k) && s[k] && /^#/.test(s[k]) && far(s[k], c) < .2) s[k] = light(c) > .55 ? '#26262c' : '#f8f7f2'; return s;
 }
+// The hand-painted cuts have finite colour choices in the gallery. Once
+// selected they also accept any custom colour and the usual dye effects.
+const shelvesFemale = [{id:'original',name:'Originals'},{id:'short',name:'Short'},{id:'long',name:'Long'},{id:'shared',name:'Shared'}];
+function femaleCards(want) {
+  const rows = [], original = want.shelf === 'original';
+  for (let n=0; n<(original ? 1 : dyes.length); n++) cuts.forEach((c,i) => {
+    const length = c.long ? 'long' : 'short';
+    if (want.shelf && !original && want.shelf !== length) return;
+    const [name,color] = dyes[original ? 0 : (n + i*5)%dyes.length];
+    if (want.color && family(color) !== want.color) return;
+    const tags = word('hair female girl ' + length + ' ' + c.name + ' ' + name);
+    if (!want.words.every(w=>begins(tags,w))) return;
+    rows.push({part:'hair',id:c.id,n,key:'hair.'+c.id+'.'+color.slice(1),name:c.name,set:style(c.id,color)});
+  });
+  const at = i => rows[i] || null;
+  at.length_ = rows.length;
+  return at;
+}
 function source(p, want, me) {
+  if (p === 'hair' && me.female) {
+    if (want.shelf !== 'shared') {
+      const group=femaleCards(want);
+      if (!want.words.length) return group;
+      const shared=source(p,{...want,shelf:'shared'},me);
+      const at=i=>i<group.length_?group(i):shared(i-group.length_);
+      at.length_=group.length_+shared.length_;
+      return at;
+    }
+    want={...want,shelf:''};
+  }
   if (p === 'heads') { if (!want.words.length) { const at = i => person(i, me); at.length_ = Infinity; return at; } const l = WHO.map((w, i) => i).filter(i => want.words.every(w => begins(word(WHO[i][0] + ' head ' + (WHO[i][1].hat || []).join(' ')), w))); const at = i => { for (let k = 0, n = -1; k < 5000; k++) if (l.includes(shuffled('who', Math.floor(k / WHO.length), WHO.length)[k % WHO.length]) && ++n === i) return Object.assign(person(k, me), { n: Math.floor(n / l.length) }); return null; }; at.length_ = l.length ? Infinity : 0; return at; }
-  const pats = new Map(), l = first(p).filter(id => { if (want.shelf && about(p).get(id)?.shelf !== want.shelf) return false; let k = null; for (const w of want.words) if (!begins(says(p, id), w)) { const q = patted(p, id, w); k = k ? k.filter(x => q.includes(x)) : q; if (!k.length) return false; } if (k) pats.set(id, k); return true; });
+  const pats = new Map(), l = first(p).filter(id => { if (p === 'hair' && me.female && id === 'pixie') return false; if (want.shelf && about(p).get(id)?.shelf !== want.shelf) return false; let k = null; for (const w of want.words) if (!begins(says(p, id), w)) { const q = patted(p, id, w); k = k ? k.filter(x => q.includes(x)) : q; if (!k.length) return false; } if (k) pats.set(id, k); return true; });
   if (pats.size) l.sort((a, b) => pats.has(a) - pats.has(b));   // what is called that comes before what only wears it
   const once = p === 'skin' || p === 'brows' || p === 'nose', more = once ? [] : l.filter(id => times(p, id) > 1), many = more.filter(id => times(p, id) === Infinity), few = Math.max(0, ...more.map(id => times(p, id)).filter(n => n < Infinity)), rounds = []; let sum = l.length;
   for (let n = 1; n < few; n++) { const q = more.filter(id => times(p, id) > n); rounds.push([n, sum, q]); sum += q.length; }   // the rounds in which some designs still have a look left
@@ -167,10 +197,10 @@ function search(want, me, now) {
 /* ---------- the skin with everything on ---------- */
 const raw = new WeakMap(), pixels = c => { let d = raw.get(c); if (!d) raw.set(c, d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.width).data); return d; };
 export const put = KIT => (canvas, thin, H) => {
-  const out = KIT.put(canvas, thin, H), back = H.pack && H.pack !== NONE; if (!back && !H.flow) return out;
+  const out = KIT.put(canvas, thin, H), back = H.pack && H.pack !== NONE, authored = cut(H.hair); if (!back && !H.flow && !authored?.long) return out;
   const n = canvas.width, S = n / 64, f = pixels(canvas), s = new Skin(S, !!thin); D.headMats(s, H); s.mats({ neck: H.neckC || '#f0b23a', gem: H.neckG || '#27b394', cloth: H.clothC || '#c22f35', cloth2: H.clothC2 || '#f2f0ea', bag: H.bagC || '#7a4e2e', bag2: H.bagC2 || '#c39a68' });
-  drawNecks(s, { neck: H.neck || NONE, pack: H.pack || NONE }); if (H.flow) hairOnBody(s, H, D.HATS[H.hat]?.hides); const t = s.rgba();
-  for (let i = 16 * S * n * 4; i < t.length; i += 4) if (t[i + 3] && !f[i + 3]) { out.rgba[i] = t[i]; out.rgba[i + 1] = t[i + 1]; out.rgba[i + 2] = t[i + 2]; out.rgba[i + 3] = 255; } return out;
+  drawNecks(s, { neck: H.neck || NONE, pack: H.pack || NONE }); const hairStart = s.ramps.length; if (H.flow || authored?.long) hairOnBody(s, H, D.HATS[H.hat]?.hides); const t = s.rgba();
+  for (let i = 16 * S * n * 4; i < t.length; i += 4) if (t[i + 3] && (!f[i + 3] || (authored && s.m[i/4] >= hairStart))) { out.rgba[i] = t[i]; out.rgba[i + 1] = t[i + 1]; out.rgba[i + 2] = t[i + 2]; out.rgba[i + 3] = 255; } return out;
 };
 
 /* ---------- the panel ---------- */
@@ -195,6 +225,9 @@ export function catalog(KIT, el, o) {
   }
   function picture(c, p, set, turn = 0) {
     const h = skinOf(p, set), v = { ...PARTS[p].view, yaw: PARTS[p].view.yaw + turn }; let px;
+    const design = p === 'hair' && cut(h.hair);
+    if (design?.long) Object.assign(v,{boxes:'neck',at:[0,-1.8,0],zoom:.54,pitch:.06});
+    if (design?.back) v.yaw = Math.PI - .45 + turn;
     if (v.boxes) px = drawAll(bases[S * 64]['default'], false, h).rgba; else { const s = new Skin(S); D.drawHead(s, h); px = s.rgba(); }
     if (P && P.draw(c, px, S, v)) return; const b = (c.b = c.b || document.createElement('canvas')); slow(b, px, v); const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.drawImage(b, 0, 0, c.width, c.height);
   }
@@ -238,7 +271,7 @@ export function catalog(KIT, el, o) {
     if (busy || !thumbs.length) return; busy = 1; requestAnimationFrame(() => { const t = performance.now(); while (thumbs.length && performance.now() - t < 8) { const p = thumbs.shift(), c = rail.querySelector(`[data-p=${p}] canvas`), q = PARTS[p]; let set = p === 'heads' ? { ...H } : only(H, q.keys); if (q.off && (!H[p] || H[p] === NONE)) set = look(p, designs(p)[{ hat: 0, glasses: 3, neck: 1, beard: 6 }[p] || 0], 0, me); if (c.width < 9) c.width = c.height = Math.round(44 * Math.min(2, devicePixelRatio || 1)); try { picture(c, p, set); } catch (e) { console.error(e); } } busy = 0; if (jobs.size) go(); else if (thumbs.length) thumb(); });
   }
   function shelves() {
-    const l = ART.SHELVES[part] || [], box = $('.k-shelves'); box.innerHTML = l.length > 1 && !want.q ? `<button type="button" data-s="" aria-pressed="${!want.shelf}">All</button>` + l.map(s => `<button type="button" data-s="${s.id}" aria-pressed="${s.id === want.shelf}">${s.name}</button>`).join('') : ''; $('.k-dots').hidden = !want.q && !PARTS[part].main; $('.k-want').hidden = $('.k-dots').hidden && !box.children.length; $('.k-line').hidden = !box.children.length; box.scrollLeft = 0; const W = $('.k-want'); W.classList.toggle('no-line', !box.children.length); W.classList.toggle('no-dots', $('.k-dots').hidden); hue(!!want.color); slid();
+    const l = part === 'hair' && me.female ? shelvesFemale : ART.SHELVES[part] || [], box = $('.k-shelves'); box.innerHTML = l.length > 1 && !want.q ? `<button type="button" data-s="" aria-pressed="${!want.shelf}">All</button>` + l.map(s => `<button type="button" data-s="${s.id}" aria-pressed="${s.id === want.shelf}">${s.name}</button>`).join('') : ''; $('.k-dots').hidden = !want.q && !PARTS[part].main; $('.k-want').hidden = $('.k-dots').hidden && !box.children.length; $('.k-line').hidden = !box.children.length; box.scrollLeft = 0; const W = $('.k-want'); W.classList.toggle('no-line', !box.children.length); W.classList.toggle('no-dots', $('.k-dots').hidden); hue(!!want.color); slid();
     dots();
   }
   function dots() { el.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === want.color))); hue(!!want.color || $('.k-want').classList.contains('is-hue')); }
@@ -251,8 +284,8 @@ export function catalog(KIT, el, o) {
   $('.k-hue').onclick = () => { const on = !$('.k-want').classList.contains('is-hue'); if (!on && want.color) { want.color = ''; shelves(); fresh(); } hue(on); };
   function open(p, keep) { part = p; if (!keep) { want = { shelf: '', color: PARTS[p].main ? want.color : '', words: [], q: '' }; find.value = ''; $('.k-clear').hidden = true; } rail.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === p && !want.words.length))); const b = rail.querySelector(`[data-p=${p}]`); if (rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: b.offsetLeft - rail.clientWidth / 2 + b.offsetWidth / 2, behavior: calm() ? 'auto' : 'smooth' }); drawer = ''; shelves(); tuned(); fresh(); camera(PARTS[p].cam); }
   rail.onclick = e => { const b = e.target.closest('button'); if (b && H) open(b.dataset.p); };
-  $('.k-shelves').onclick = e => { const b = e.target.closest('button'); if (!b) return; want.shelf = b.dataset.s; for (const x of line.children) x.setAttribute('aria-pressed', String(x === b)); const L = b.offsetLeft - line.offsetLeft; if (L < line.scrollLeft || L + b.offsetWidth > line.scrollLeft + line.clientWidth) line.scrollTo({ left: L - 40, behavior: calm() ? 'auto' : 'smooth' }); fresh(); };
-  $('.k-dots').onclick = e => { const b = e.target.closest('button'); if (!b) return; want.color = want.color === b.dataset.c ? '' : b.dataset.c; dots(); fresh(); };
+  $('.k-shelves').onclick = e => { const b = e.target.closest('button'); if (!b) return; want.shelf = b.dataset.s; if (part === 'hair' && me.female && want.shelf === 'original') { want.color = ''; dots(); } for (const x of line.children) x.setAttribute('aria-pressed', String(x === b)); const L = b.offsetLeft - line.offsetLeft; if (L < line.scrollLeft || L + b.offsetWidth > line.scrollLeft + line.clientWidth) line.scrollTo({ left: L - 40, behavior: calm() ? 'auto' : 'smooth' }); fresh(); };
+  $('.k-dots').onclick = e => { const b = e.target.closest('button'); if (!b) return; want.color = want.color === b.dataset.c ? '' : b.dataset.c; if (part === 'hair' && me.female && want.shelf === 'original') { want.shelf = ''; shelves(); } dots(); fresh(); };
   function typed() { const q = find.value.trim(); picked = false; $('.k-clear').hidden = !q; const l = word(q).filter(w => !['the', 'a', 'with', 'and'].includes(w)), c = l.map(w => FAM[w] ? w : SAY[w]).filter(Boolean)[0] || ''; want = { shelf: '', color: c, words: l.filter(w => !(FAM[w] || SAY[w])), q }; if (c && !want.words.length && !PARTS[part].main) part = 'hat'; open(part, true); }
   find.oninput = () => { clearTimeout(find.t); find.t = setTimeout(typed, 160); }; find.onkeydown = e => { if (e.key === 'Escape' && find.value) { e.stopPropagation(); find.value = ''; typed(); } if (e.key === 'Enter') find.blur(); };
   $('.k-clear').onclick = () => { find.value = ''; typed(); find.focus(); };
@@ -312,12 +345,18 @@ export function catalog(KIT, el, o) {
     const L = $('.k-lock'); L.setAttribute('aria-pressed', String(!!locks[part])); L.innerHTML = o.icon(locks[part] ? 'lock' : 'unlock'); L.setAttribute('aria-label', locks[part] ? 'Unlock' : 'Lock'); $('.k-off').hidden = !q.off && part !== 'ears'; drawers(); if (was) lay();
   }
   function drawers() {
-    if (!drawer) { draw3.hidden = true; draw3.textContent = ''; draw3.now = ''; return; } draw3.hidden = false; const pick = knobs.picks.find(p => p[0] === drawer), sig = drawer + part + (pick ? '' : ''); if (draw3.now !== sig) {
+    if (!drawer) { draw3.hidden = true; draw3.textContent = ''; draw3.now = ''; return; } draw3.hidden = false; const pick = knobs.picks.find(p => p[0] === drawer), dyed = cut(H.hair) && (drawer === 'hairC' || drawer === 'hair2'), sig = drawer + part + (dyed ? '.tint' : ''); if (draw3.now !== sig) {
       draw3.now = sig; draw3.scrollLeft = 0; if (pick) { draw3.className = 'k-drawer is-pics'; draw3.innerHTML = pick[2].map(v => `<button type="button" data-v="${v}" aria-label="${v ? cap(D.HAIR_FX[v] || ((drawer === 'hatP' ? PATTERNS : BADGES)[v] || {}).name || v) : 'None'}"><canvas width="112" height="112"></canvas></button>`).join(''); }
+      else if (dyed) {
+        draw3.className = 'k-drawer';
+        draw3.innerHTML = '<input type="color" aria-label="Custom hair tint" title="Custom hair tint" style="width:2.15rem;height:2.15rem;padding:0;margin:auto;border:0;cursor:pointer">' +
+          dyes.map(([name,c])=>`<button type="button" data-v="${c}" title="${name}" aria-label="${name}" style="--c:${c}"></button>`).join('');
+        draw3.firstChild.onchange = e => tweak(drawer,e.target.value);
+      }
       else { const hairy = ['hairC', 'hair2', 'beardC'].includes(drawer) ? [...D.HAIRS.natural, ...D.HAIRS.bold] : drawer === 'iris' || drawer === 'iris2' ? D.IRISES : ['neckC', 'jewel'].includes(drawer) ? D.JEWELS : [], l = [...new Set([...hairy, ...me.cloth.slice(0, 6), ...ALL])]; draw3.className = 'k-drawer'; draw3.innerHTML = l.map(c => `<button type="button" data-v="${c}" aria-label="${cap(family(c))}" style="--c:${c}"></button>`).join(''); }
     }
     if (pick) { const l = [...draw3.children], mine = gen + '|' + stable(only(H, PARTS[part].keys.filter(k => k !== drawer))) + S; if (draw3.sig !== mine + drawer) { draw3.sig = mine + drawer; let i = 0; (function some() { const t = performance.now(); while (i < l.length && performance.now() - t < 8) { const b = l[i++]; if (!b.isConnected) return; picture(b.firstChild, part, { ...only(H, PARTS[part].keys), [drawer]: b.dataset.v }); } if (i < l.length) requestAnimationFrame(some); })(); } }
-    for (const b of draw3.children) b.setAttribute('aria-pressed', String(b.dataset.v === (pick ? H[drawer] || '' : colorOf(drawer))));
+    for (const b of draw3.children) if (b.type === 'color') b.value = colorOf(drawer); else b.setAttribute('aria-pressed', String(b.dataset.v === (pick ? H[drawer] || '' : colorOf(drawer))));
   }
   const tweak = (k, v) => { set({ ...H, [k]: v }, { [part]: 'hand' }, null); };
   tune.onclick = e => { const b = e.target.closest('button'); if (!b || !H) return; if (b.dataset.w) { drawer = drawer === b.dataset.w ? '' : b.dataset.w; tuned(); const w = tune.querySelector(`[data-w=${b.dataset.w}]`); if (w) w.focus({ preventScroll: true }); } else if (b.dataset.len) tweak('length', Math.max(-2, Math.min(4, (H.length || 0) + +b.dataset.len))); else if (b.dataset.v !== undefined) tweak(drawer, b.dataset.v); else if (b.classList.contains('k-lock')) { if (locks[part]) delete locks[part]; else locks[part] = true; tuned(); lockIcons(); } else if (b.classList.contains('k-off')) { takeOff(part); } };
@@ -334,7 +373,7 @@ export function catalog(KIT, el, o) {
   }
   return {
     put: drawAll,
-    start(b, h) { bases = b; own = h.skin; H = h; bid++; locks = { skin: true }; by = {}; hist = []; $('.k-undo').disabled = true; try { const f = b[128]['default'], c = readClothes({ size: 128, slim: false, rgba: pixels(f) }, h.skin); me = { H, cloth: [...new Set([...c.accents, c.top, c.leg])].filter(Boolean).slice(0, 6) }; } catch (e) { me = { H, cloth: [] }; } lockIcons(); open('heads'); this.look(false, true); wearing(); rails(); },
+    start(b, h) { bases = b; own = h.skin; H = h; bid++; locks = { skin: true }; by = {}; hist = []; $('.k-undo').disabled = true; try { const f = b[128]['default'], c = readClothes({ size: 128, slim: false, rgba: pixels(f) }, h.skin); me = { H, cloth: [...new Set([...c.accents, c.top, c.leg])].filter(Boolean).slice(0, 6) }; } catch (e) { me = { H, cloth: [] }; } me.female = el.ownerDocument.getElementById('arms')?.dataset.a === 'slim'; lockIcons(); open('heads'); this.look(false, true); wearing(); rails(); },
     size(r) { const n = r / 64; if (n === S) return; S = n; if (H) { bid++; refresh(); rails(); tuned(); wearing(); } },
     base(b) { bases = b; bid++; if (PARTS[part].view.boxes) refresh(); wearing(); railsSoon(); },
     look(on, now) { const v = o.view && o.view(); if (on) camera(PARTS[part].cam); else if (v && v.home) { if (now) { cam++; v.home.go(); } else camera('all'); } else { cam++; if (v && v.controls) { v.controls.target.set(0, 0, 0); if (v.resetCameraPose) v.resetCameraPose(); } } },
