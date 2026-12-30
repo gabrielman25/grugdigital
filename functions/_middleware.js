@@ -182,7 +182,7 @@ const PHONE = `<script data-grug-phone>(function(w,d){try{
     add('meta', { name: 'apple-mobile-web-app-title', content: 'Grug Store' });
     add('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
   }
-  d.write('<link rel="stylesheet" href="/static/grug/phone-app.css?v=97366efe99"><script src="/static/grug/phone-app.js?v=9cf387b84a"><\\/script>');
+  d.write('<link rel="stylesheet" href="/static/grug/phone-app.css?v=97366efe99"><script src="/static/grug/phone-app.js?v=3879a763a4"><\\/script>');
 } catch (e) {}})(window, document)</script>`;
 let phoneHash = null;
 function phonePolicy(csp, hash) {

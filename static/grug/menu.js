@@ -71,7 +71,8 @@
       ['Level editor', '/level-editor/', '/static/grug/experimental/level-editor.webp'],
       ['Roblox faces', '/roblox-classic-clothing/?kind=faces&view=browse', '/static/grug/experimental/roblox-faces.webp'],
       ['Living wallpaper', '/living-wallpaper/', '/static/grug/experimental/living-wallpaper.webp'],
-      ['Roblox Custom Belt Maker · WIP', '/roblox-custom-belt-maker/', '/static/grug/experimental/roblox-custom-belt-maker.webp']
+      ['Roblox Custom Belt Maker · WIP', '/roblox-custom-belt-maker/', '/static/grug/experimental/roblox-custom-belt-maker.webp'],
+      ['GRÜG FLATPACK · Experimental', '/grug-flatpack/', '/static/grug/experimental/grug-flatpack.webp']
       // /experimental
     ].concat([
       ['Roblox Pet Maker', '/roblox-pet-maker/', '/static/grug/experimental/roblox-pet-maker.webp'],

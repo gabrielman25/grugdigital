@@ -425,9 +425,10 @@
   })();
 
   /* ---------- the look ---------- */
-  var TABS = /^\/($|index\.html|packs\/|asset-studio\/(index\.html)?$|pack-shack\/|toolbox\/|gold\/|wallet\/|mcskins\/|research\/|studio\/$|minecraft-skins\/|roblox-classic-clothing\/|roblox-skyboxes\/|roblox-to-minecraft\/$)/;
+  var TABS = /^\/($|index\.html|grug-flatpack\/|packs\/|asset-studio\/(index\.html)?$|pack-shack\/|toolbox\/|gold\/|wallet\/|mcskins\/|research\/|studio\/$|minecraft-skins\/|roblox-classic-clothing\/|roblox-skyboxes\/|roblox-to-minecraft\/$)/;
   var ROOTS = { '/': 'home', '/packs/': 'packs', '/roblox-classic-clothing/': 'swipe', '/minecraft-skins/': 'swipe' };
   var NAMES = {
+    '/grug-flatpack/': 'Flatpack',
     '/': '', '/packs/': 'Packs', '/pack-shack/': 'Pack Shack', '/toolbox/': 'Tools', '/gold/': 'Grug Gold', '/wallet/': 'Wallet', '/mcskins/': 'Minecraft', '/skins/': 'Roblox to Minecraft',
     '/minecraft-skins/': 'Minecraft skins', '/roblox-classic-clothing/': 'Roblox wearables', '/roblox-skyboxes/': 'Skyboxes', '/roblox-faces/': 'Face Maker', '/research/': 'Research', '/roblox-to-minecraft/': 'Skin converter',
     '/roblox-pet-maker/': 'Pet Maker', '/living-wallpaper/': 'Living wallpaper', '/aquarium-studio/': 'Aquarium', '/avatar-maker/': 'Avatar Maker', '/miniature-horse-tack/': 'Horse tack', '/grug-glass-kit/': 'Glass Kit',

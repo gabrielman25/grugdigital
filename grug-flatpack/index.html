@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GRÜG FLATPACK · Free Sims 4 décor packs | Grug Digital</title>
+<meta name="description" content="Explore 3D rooms. Recolour furniture, arrange shelf clutter and download custom decorative objects for The Sims 4 in one free experimental .package.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/static/grug/logo-tile.svg">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="./showroom.css">
+<link rel="preload" as="image" href="./media/bedroom.webp">
+<script src="/static/grug/grug.js" defer></script>
+<script src="/static/grug/menu.js" defer></script>
+<script src="./showroom.js" defer></script>
+</head>
+<body class="g-root fp">
+<nav class="g-nav" aria-label="Grug Digital">
+ <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
+ <div class="g-nav-links">
+  <a class="converter" href="/sims-4-grug-decor-studio/"><i data-g-icon="cube"></i>Import a model</a>
+  <button type="button" class="gm-open" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+ </div>
+</nav>
+<main class="fp-main" id="main">
+ <header class="utility">
+  <h1><a href="./" class="sign" aria-label="GRÜG FLATPACK showroom"><strong>GRÜG</strong><span>FLATPACK</span></a></h1>
+  <div class="find"><label for="find"><i data-g-icon="magnifying_glass"></i><span class="visually">Search rooms and décor</span></label><input type="search" id="find" placeholder="Search rooms, plants, clutter…" maxlength="80" autocapitalize="none" autocomplete="off"></div>
+  <button type="button" class="btn primary" data-bag><i data-g-icon="shopping_bag"></i><span>Cart</span><b class="amount">0</b></button>
+ </header>
+ <p id="loading" class="line" role="status">Opening the showroom…</p>
+ <noscript>Turn on JavaScript to generate the 3D objects in your browser.</noscript>
+ <div class="layout" hidden id="ready">
+  <aside class="rail" id="aisles" aria-label="Browse the showroom"></aside>
+  <section class="shelves" aria-label="Collections and pieces">
+   <div id="feature"></div>
+   <div class="toolbar">
+    <h2 id="heading">Room sets</h2>
+    <button class="btn plain mobile-filter" id="filter" aria-haspopup="dialog"><i data-g-icon="sliders"></i>Browse</button>
+    <label class="sort"><span class="visually">Sort by</span><select id="order"><option value="featured">Featured</option><option value="title">Name A–Z</option><option value="many">Most pieces</option></select></label>
+   </div>
+   <div id="list" class="tiles"></div>
+   <div id="more"></div>
+  </section>
+ </div>
+ <footer>
+  <p><b>Free experimental décor for The Sims 4.</b> Static floor objects only. In-game placement hasn’t been verified. Furniture, lamps and appliances are decorative.</p>
+  <p>Generated in your browser with Grug Asset Studio. No login or subscription. No affiliation with EA or its licensors. <a href="/sims-4-grug-decor-studio/">Import your own model</a> · <a href="notices.txt">Code credits</a></p>
+ </footer>
+</main>
+<dialog id="filter-panel" class="drawer narrow" aria-label="Browse collections">
+ <header class="draw-top"><h2>Browse</h2><button class="icon" data-dismiss aria-label="Close categories"><i data-g-icon="cross"></i></button></header>
+ <div id="filter-groups" class="rail"></div>
+</dialog>
+<dialog id="studio" class="studio" aria-labelledby="project">
+ <div class="build">
+  <header class="draw-top">
+   <div class="number" id="ref"></div>
+   <div class="title"><span id="project-type" class="eyebrow"></span><h2 id="project">Collection</h2></div>
+   <button class="btn plain" data-bag><i data-g-icon="shopping_bag"></i><span class="visually">Cart</span><b class="amount">0</b></button>
+   <button class="icon" data-dismiss aria-label="Close editor"><i data-g-icon="cross"></i></button>
+  </header>
+  <div class="work">
+   <div class="stage">
+    <div class="viewbar" id="modes"></div>
+    <div id="scene"><canvas tabindex="0" id="room" aria-label="3D preview. Drag or use arrow keys to orbit. Use plus and minus to zoom."></canvas><div id="still" hidden></div>
+     <div class="orbit">
+      <button type="button" class="icon" data-view="in" aria-label="Zoom in"><i data-g-icon="plus_in_circle"></i></button>
+      <button type="button" class="icon" data-view="out" aria-label="Zoom out"><i data-g-icon="minus_in_circle"></i></button>
+      <button type="button" class="icon" data-view="reset" aria-label="Reset view"><i data-g-icon="arrows_clockwise"></i></button>
+     </div>
+    </div>
+    <div class="line status"><span id="status" role="status"></span><span id="units"></span></div>
+   </div>
+   <section class="tune" aria-label="Configure and select objects">
+    <div class="controls" id="controls"></div>
+    <div class="pay">
+     <p class="error" id="problem" hidden role="alert"></p>
+     <div class="pay-buttons">
+      <button class="btn plain" id="put"><i data-g-icon="shopping_bag"></i>Add to cart</button>
+      <button class="btn primary" id="take"><i data-g-icon="arrow_down_to_bracket"></i>Download .package</button>
+     </div>
+     <p id="disclaimer">Free · Static floor décor · In-game placement unverified</p>
+    </div>
+   </section>
+  </div>
+ </div>
+</dialog>
+<dialog id="cart" class="drawer" aria-labelledby="bag-title">
+ <header class="draw-top">
+  <h2 id="bag-title">Your cart</h2>
+  <button class="icon" data-dismiss aria-label="Close cart"><i data-g-icon="cross"></i></button>
+ </header>
+ <div class="cart-view" id="items"></div>
+ <div class="pay">
+  <div role="status" id="bag-status"></div>
+  <button id="download" class="btn primary"><i data-g-icon="arrow_down_to_bracket"></i>Download .package</button>
+  <p>Free · Static floor décor · In-game placement unverified</p>
+ </div>
+</dialog>
+<dialog id="receipt" class="drawer" aria-labelledby="done-title">
+ <header class="draw-top"><h2 id="done-title">Your package</h2><button class="icon" data-dismiss aria-label="Close download details"><i data-g-icon="cross"></i></button></header>
+ <div class="cart-view" id="details"></div>
+</dialog>
+</body>
+</html>
