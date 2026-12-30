@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GRÜG FLATPACK · Free Sims 4 décor packs | Grug Digital</title>
-<meta name="description" content="Explore 3D rooms. Recolour furniture, arrange shelf clutter and download custom decorative objects for The Sims 4 in one free experimental .package.">
+<meta name="description" content="Browse procedurally generated rooms and individual pieces. Recolour furniture, arrange shelf clutter and download custom decorative objects for The Sims 4 in one free experimental .package.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/static/grug/logo-tile.svg">
 <link rel="stylesheet" href="/static/grug/grug.css">
 <link rel="stylesheet" href="/static/grug/menu.css">
-<link rel="stylesheet" href="./showroom.css?v=2378180715">
+<link rel="stylesheet" href="./showroom.css?v=332c4a95a7">
 <link rel="preload" as="image" href="./media/bedroom.webp?v=valley03">
 <script src="/static/grug/grug.js" defer></script>
 <script src="/static/grug/menu.js" defer></script>
-<script src="./showroom.js?v=960d4924dc" defer></script>
+<script src="./showroom.js?v=bcdd49a6ef" defer></script>
 </head>
 <body class="g-root fp">
 <nav class="g-nav" aria-label="Grug Digital">
@@ -36,17 +36,18 @@
   <section class="shelves" aria-label="Collections and pieces">
    <div id="feature"></div>
    <div class="toolbar">
+    <button class="icon" id="jump" data-top aria-label="Back to top" title="Back to top" hidden><i data-g-icon="arrow_right"></i></button>
     <h2 id="heading">Room sets</h2>
     <button class="btn plain mobile-filter" id="filter" aria-haspopup="dialog"><i data-g-icon="sliders"></i>Browse</button>
     <label class="sort"><span class="visually">Sort by</span><select id="order"><option value="featured">Featured</option><option value="title">Name A–Z</option><option value="many">Most pieces</option></select></label>
    </div>
-   <div id="list" class="tiles"></div>
+   <div id="list" class="tiles" aria-label="Showroom designs"></div>
    <div id="more"></div>
   </section>
  </div>
  <footer>
   <p><b>Free experimental décor for The Sims 4.</b> Static floor objects only. In-game placement hasn’t been verified. Furniture, lamps and appliances are decorative.</p>
-  <p>Generated in your browser with Grug Asset Studio. No login or subscription. No affiliation with EA or its licensors. <a href="/sims-4-grug-decor-studio/">Import your own model</a> · <a href="notices.txt">Code credits</a></p>
+  <p>More designs appear as you scroll. Generated in your browser with Grug Asset Studio. No login or subscription. No affiliation with EA or its licensors. <a href="/sims-4-grug-decor-studio/">Import your own model</a> · <a href="notices.txt">Code credits</a></p>
  </footer>
 </main>
 <dialog id="filter-panel" class="drawer narrow" aria-label="Browse collections">
