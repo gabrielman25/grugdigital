@@ -87,8 +87,8 @@
      One stage (#hero) holds the avatar, the 3D skin and the pixels between them. Each screen has an empty .slot; place() moves
      and scales the stage onto the slot of the screen that is showing. -->
 <link rel="icon" href="/favicon.png">
-<link rel="stylesheet" href="/static/grug/grug.css">
-<link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="/static/grug/grug.css?v=b6716381dd">
+<link rel="stylesheet" href="/static/grug/menu.css?v=665080db03">
 <link rel="modulepreload" href="/skins/kit/catalog.js">
 <link rel="modulepreload" href="/skins/kit/head3d.js">
 <link rel="modulepreload" href="/skins/experimental/heads/head/catalog.js">
@@ -245,6 +245,13 @@ body[data-step=start] .s-start,body[data-step=look]:not(.busy) .s-look,body[data
 .steps li::before{content:counter(n);flex:none;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--g-surface-3);display:grid;place-items:center;font-weight:800;font-size:1rem}
 .steps li.done::before{content:"✓";background:var(--g-lime)}
 .card .row{justify-content:flex-start}
+/* after the download: two things for sale, below the door to the swords */
+.buy{display:grid;gap:.6rem;padding:.9rem 1rem 1rem;border-radius:var(--g-r-xl);background:var(--g-surface);color:var(--g-text);--of-n:2}
+.buy h3{margin:0;font:800 var(--g-fs-lg)/1.1 var(--g-font);letter-spacing:-.015em}
+.buy .of-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.buy .of{background:var(--g-surface-2)}
+.models{margin-top:2.5rem}.models h2{margin:0 0 1.1rem}.models .of{height:auto}.models .of .g-cover{aspect-ratio:315/250}.models .of .g-cover img{inset:0;left:0;bottom:0;width:100%;height:100%;max-width:none;object-fit:cover;transform:none}
+@media (max-width:760px),(max-height:54rem){body.got .go{display:none}}
+@media (max-width:760px){body.got .steps{display:none}.buy .of-small .g-cover{width:4rem}.buy .of-small .of-what{display:none}}
 /* the door to the swords: your own character next to one */
 .go{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:7.5rem minmax(0,1fr) 7.5rem;align-items:center;height:8.5rem;padding:0 1rem;border-radius:var(--g-r-xl);background:var(--g-accent);color:var(--g-on-accent);text-decoration:none;--g-pattern-color:var(--g-on-accent);--g-pattern-alpha:.09;transition:transform var(--g-dur-1) var(--g-ease)}
 .go .g-pattern{position:absolute;inset:0;z-index:-1}
@@ -428,10 +435,10 @@ body[data-step=look]:not(.busy) #hero,body[data-step=get] #hero{pointer-events:a
     <div class="heads" id="heads" hidden></div>
     <div class="row">
       <button type="button" class="g-btn g-btn--icon g-btn--lg" data-go="start" aria-label="Back"><i data-g-icon="arrow_left"></i></button>
-      <div class="res" id="res" data-r="128" role="group" aria-label="Skin size"><button type="button" data-r="64" aria-pressed="false">8x</button><button type="button" data-r="128" aria-pressed="true">16x</button></div>
+      <div class="res" id="res" data-r="64" role="group" aria-label="Skin size"><button type="button" data-r="64" aria-pressed="true">8x</button><button type="button" data-r="128" aria-pressed="false">16x</button></div>
       <button type="button" class="g-btn g-btn--primary g-btn--lg" data-go="get">Next</button>
     </div>
-    <p class="fits" id="fits" aria-live="polite">Bedrock only</p>
+    <p class="fits" id="fits" aria-live="polite">Java and Bedrock</p>
   </section>
 
   <section class="scr s-get" aria-labelledby="h2">
@@ -441,7 +448,8 @@ body[data-step=look]:not(.busy) #hero,body[data-step=get] #hero{pointer-events:a
         <ol class="steps"><li id="got">Download the PNG</li><li>Open your skins in Minecraft</li><li>Pick the PNG</li></ol>
         <div class="row"><button type="button" class="g-btn g-btn--icon g-btn--lg" data-go="look" aria-label="Back"><i data-g-icon="arrow_left"></i></button><button type="button" class="g-btn g-btn--primary g-btn--lg" id="join"><i data-g-icon="arrow_down_to_line"></i>Download skin</button></div>
       </div>
-      <a class="go" id="go" data-g-accent="blue" data-skin href="/pack-shack/held-items/swords-and-tools/?skin=1" aria-label="Make a pet, a sword, a shield and armor for this skin"><span class="g-pattern" data-g-pattern="weapon"></span><canvas id="me" width="1" height="1" aria-hidden="true"></canvas><b>Give them <br>a pet, sword <br>and armor</b><img data-src="/skins/next/sword.webp" width="290" height="360" alt=""></a></div></div>
+      <a class="go" id="go" data-g-accent="blue" data-skin href="/pack-shack/held-items/swords-and-tools/?skin=1" aria-label="Make a pet, a sword, a shield and armor for this skin"><span class="g-pattern" data-g-pattern="weapon"></span><canvas id="me" width="1" height="1" aria-hidden="true"></canvas><b>Give them <br>a pet, sword <br>and armor</b><img data-src="/skins/next/sword.webp" width="290" height="360" alt=""></a>
+      <section class="buy" id="buy" data-offers-box aria-labelledby="h-buy" hidden><h3 id="h-buy">Ready-made for your own game</h3><div data-offers="auto" data-or="roblox" data-n="2" data-small></div></section></div></div>
   </section>
 </div></div>
 
@@ -457,6 +465,7 @@ body[data-step=look]:not(.busy) #hero,body[data-step=get] #hero{pointer-events:a
       <a class="g-item" data-g-accent="green" href="/pack-shack/animals/wolf-armor/"><div class="g-cover"><div class="g-pattern" data-g-pattern="metal"></div><span class="g-cover-word">Wolf armor</span><img data-src="/static/pack-shack/pics/wolf-armor.webp" width="800" height="460" alt="A fox in red armor and a tiger in gold armor" decoding="async"></div><h3 class="g-title"><b>Dress your wolf</b> <span class="g-by">in armor you pick</span></h3></a>
       <a class="g-item" data-g-accent="pink" href="/mcskins/"><div class="g-cover skins"><div class="g-pattern" data-g-pattern="mosaic"></div><span class="g-cover-word">Skins</span><span class="three"><img data-src="/skins/renders/9f44011305b8b5d3.webp" width="400" height="500" alt="" decoding="async"><img data-src="/skins/renders/0d5732016b9506d9.webp" width="400" height="500" alt="" decoding="async"><img data-src="/skins/renders/b623deec24a07ecc.webp" width="400" height="500" alt="" decoding="async"></span></div><h3 class="g-title"><b>Browse skins</b> <span class="g-by">and servers and capes</span></h3></a>
     </div>
+    <section class="models" data-offers-box aria-labelledby="h-models"><h2 class="g-h2" id="h-models">3D models for your own game</h2><div data-offers="minecraft" data-n="4"></div></section>
     <p class="all"><a class="g-btn g-btn--ink g-btn--lg" href="/pack-shack/"><i data-g-icon="shop"></i>Open Pack Shack</a></p>
     <section class="g-card join">
       <h2 class="g-h2">Get new packs and tools first</h2>
@@ -502,8 +511,8 @@ body[data-step=look]:not(.busy) #hero,body[data-step=get] #hero{pointer-events:a
 </main>
 <div class="say" id="say" role="status"></div>
 
-<script src="/static/grug/grug.js"></script>
-<script src="/static/grug/menu.js" defer></script>
+<script src="/static/grug/grug.js?v=d5f09c0105"></script>
+<script src="/static/grug/menu.js?v=d45aff0a33" defer></script>
 <script src="/static/vendor/skinview3d-3.4.2.bundle.js"></script>
 <script src="/skins/visit.js"></script>
 <script src="/skins/after.js"></script>
@@ -834,7 +843,7 @@ else {
 
 /* ---------- a name → the big moment ---------- */
 function make(p){
-  cancelOutfits();var mine=++run;setRes(128);if(document.activeElement)document.activeElement.blur();
+  cancelOutfits();var mine=++run;setRes(size());if(document.activeElement)document.activeElement.blur();
   $('bare').hidden=true;hero.classList.remove('is-skin','is-av','magic');B.classList.add('busy');step('look');hero.classList.add('magic');
   p.then(function(q){return perform(q,mine);}).then(function(){if(mine!==run)return;B.classList.remove('busy');$('bare').hidden=!!now.clothes;var originalReport=now.originalBase;try{if(originalReport)now.reportingOriginal=originalReport;made();}finally{delete now.reportingOriginal;}now.yours=1;$('got').classList.remove('done');avatar=now;keep();},function(e){
     if(mine!==run)return;console.error(e);B.classList.remove('busy');hero.classList.remove('magic');home();if(!e.quiet)bad($('ask').u,e.say||'Roblox is busy');});
@@ -865,14 +874,15 @@ $('arms').onclick=function(e){
   this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));x.classList.remove('hop');});void b.offsetWidth;b.classList.add('hop');
   if(hero.classList.contains('is-skin')){wear();pop();}
 };
+function size(){try{return localStorage.getItem('grug.skinsize.v1')==='128'?128:64;}catch(e){return 64;}}   // 8x works in Java and Bedrock, 16x only in Bedrock: 8x until someone picks
 function setRes(r){res=r;if(edit)edit.size(r);$('res').dataset.r=r;$('res').querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',String(+x.dataset.r===r));});$('fits').textContent=r===128?'Bedrock only':'Java and Bedrock';}
-$('res').onclick=function(e){var b=e.target.closest('button');if(!b)return;setRes(+b.dataset.r);wear();};
+$('res').onclick=function(e){var b=e.target.closest('button');if(!b)return;setRes(+b.dataset.r);try{localStorage.setItem('grug.skinsize.v1',String(res));}catch(x){}wear();};
 document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){if(b.dataset.go==='start')home();else step(b.dataset.go);};});
 
 function file(c){return c.skin?KIT.png(c.skin):new Promise(function(ok){c.toBlob(ok,'image/png');});}
 function png(r){   // r: 64 or 128, or as picked
   if(!now||!now.base)return;r=r||res;var c=skinNow(r),name=(now.name||'roblox').replace(/[^A-Za-z0-9_]+/g,'')+'-minecraft-'+(arms==='slim'?'thin':'standard')+'-'+(r===128?'16x':'8x')+'.png';
-  VISIT.dl++;VISIT.res=r;pick('dl',r===128?'skin16':'skin8');$('got').classList.add('done');
+  VISIT.dl++;VISIT.res=r;pick('dl',r===128?'skin16':'skin8');$('got').classList.add('done');offers($('buy'));
   file(c).then(function(b){
     var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;B.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},9000);GrugAfterSkin();});   // /skins/after.js
 }
@@ -917,7 +927,14 @@ function door(){
    more(true) moves down to the Minecraft pages, more(false) back up to the converter, which stays exactly as it was left. Going down is a step in
    the browser's history, so its Back button comes back up too. The section that is away can't be reached, and once it is covered the land and the
    character stop drawing. */
-function pics(){document.querySelectorAll('.after img[data-src]').forEach(function(i){i.src=i.dataset.src;i.removeAttribute('data-src');});}
+/* what is for sale (static/grug/offers.js): under the finished skin, only once it is downloaded, and at the foot of "More for Minecraft". Loaded then, so a first visit is as light as before */
+function offers(box){
+  if(box){box.hidden=false;B.classList.add('got');}
+  if(offers.on){if(window.GrugOffers)GrugOffers.ready.then(GrugOffers.paint).catch(function(){});return;}offers.on=1;
+  var l=document.createElement('link');l.rel='stylesheet';l.href='/static/grug/offers.css';document.head.appendChild(l);
+  var j=document.createElement('script');j.src='/static/grug/offers.js';j.onerror=function(){$('buy').hidden=true;};document.head.appendChild(j);
+}
+function pics(){offers();document.querySelectorAll('.after img[data-src]').forEach(function(i){i.src=i.dataset.src;i.removeAttribute('data-src');});}
 addEventListener('load',function(){setTimeout(pics,2500);setTimeout(function(){HEADS.then(function(){return import('/skins/feed/feed.js');}).catch(function(e){console.warn('feed:',e);});},2500);});
 function more(on,now){
   if(on===!!more.on)return;more.on=on;clearTimeout(more.t);

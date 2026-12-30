@@ -8,6 +8,19 @@
    The people maker's name comes from src/brand/creator_name.py. Asset packs open /packs/ on a category (#characters, #accessories…, read there). */
 (function () {
   var MENU = [
+    // the start: what is it for? Each opens the Tools page already filtered (static/grug/finder.js). December 30, 2026
+    { name: 'What do you want to make?', icon: 'magnifying_glass', accent: 'lime', small: true, doors: [   // doors, not links: the phone app's Make sheet lists links, and has its own start
+      ['For Roblox', '/toolbox/?for=roblox', '/static/grug/menu-previews/avatar-maker.webp'],
+      ['For Minecraft', '/toolbox/?for=minecraft', '/static/grug/menu-previews/roblox-minecraft.webp'],
+      ['For Unity, Godot, Unreal', '/toolbox/?for=engine', '/static/grug/menu-previews/grugsapiens.webp'],
+      ['To print and craft', '/toolbox/?for=print', '/static/pack-shack/pics/makers/papercraft.webp'],
+      ['For your business', '/toolbox/?for=business', '/static/grug/menu-previews/wallet.webp']] },
+    { name: 'Asset packs', icon: 'box', accent: 'teal', all: '/packs/', cover: '/static/grug/menu-previews/packs.webp', links: [
+      ['Characters', '/packs/#characters', '/static/grug/menu-previews/pack-characters.webp'],
+      ['Hats and hair', '/packs/#accessories', '/static/grug/menu-previews/hats.webp'],
+      ['Pets', '/packs/#pets', '/static/grug/menu-previews/pets.webp'],
+      ['Props', '/packs/#kits', '/static/grug/menu-previews/kits.webp'],
+      ['Textures and UI', '/packs/#textures', '/static/grug/menu-previews/game-room.webp']] },
     { name: 'Asset studio', icon: 'chest', accent: 'yellow', types: true, links: [
       ['Find a 3D model', '/asset-studio/', '/static/grug/menu-previews/find.webp'],
       ['Characters', '/asset-studio/#search-everything&type=people', '/static/grug/menu-previews/featured-people.webp'],
@@ -44,14 +57,8 @@
       ['Papercraft', '/papercraft/', '/static/pack-shack/pics/makers/papercraft.webp']
       // /makers
     ] },
-    { name: 'Roblox', icon: 'brick_wall', soon: true },
     { name: 'Games', icon: 'controller', accent: 'blue', links: [
-      ['Grug Digital on itch.io', 'https://polysw.itch.io/', '/static/grug/menu-previews/games.webp']] },
-    { name: 'Asset packs', icon: 'box', accent: 'teal', all: '/packs/', cover: '/static/grug/menu-previews/packs.webp', links: [
-      ['Characters', '/packs/#characters', '/static/grug/menu-previews/pack-characters.webp'],
-      ['Hats', '/packs/#accessories', '/static/grug/menu-previews/hats.webp'],
-      ['Pets', '/packs/#pets', '/static/grug/menu-previews/pets.webp'],
-      ['Kits', '/packs/#kits', '/static/grug/menu-previews/kits.webp']] },
+      ['Games on itch.io', 'https://polysw.itch.io/', '/static/grug/menu-previews/games.webp']] },
     { name: 'Grug Research', icon: 'book', accent: 'lime', all: '/research/', links: [
       ['Google Trends research', '/research/market-opportunities/', '/static/grug/menu-previews/research-trends.webp'],
       ['Roblox face IDs', '/research/roblox-image-and-decal-ids/', '/static/grug/menu-previews/research-faces.webp'],
@@ -59,7 +66,7 @@
       ['HD skin conversion', '/research/minecraft-skin-hd-detail/', '/static/grug/menu-previews/research-skins.webp']] },
     { name: 'More', icon: 'star', accent: 'purple', links: [
       ['Grug Gold', '/gold/', '/static/grug/menu-previews/gold.webp'],
-      ['Tools', '/toolbox/', '/static/grug/menu-previews/tools.webp'],
+      ['All tools', '/toolbox/', '/static/grug/menu-previews/tools.webp'],
       ['Wallet', '/wallet/', '/static/grug/menu-previews/wallet.webp'],
       ['Discord', 'https://discord.gg/3ENePvNGJy', '/static/grug/menu-previews/discord.webp'],
       ['itch.io', 'https://polysw.itch.io/', '/static/grug/menu-previews/itch.webp']] },
@@ -99,7 +106,7 @@
       ['Grug Glass Kit', '/grug-glass-kit/', '/grug-glass-kit/menu-preview.webp']
     ]) },
     { name: 'Legacy', icon: 'clock', accent: 'ink', links: [
-      ['Character editor', '/roblox-to-minecraft/convert/', '/static/grug/menu-previews/legacy.webp'],
+      ['Older skin converter', '/roblox-to-minecraft/convert/', '/static/grug/menu-previews/legacy.webp'],
       ['Skin editor', '/mcskins/#/editor', '/static/grug/menu-previews/skin-editor.webp']] },
     { name: 'Archive', icon: 'folder_open', accent: 'ink', links: [
       ['Make hair and accessories', '/ugc/', '/static/grug/menu-previews/make-hair.webp'],
@@ -261,13 +268,13 @@
     var body;
     if (s.services) body = makers(s);
     else if (s.cover) body = fold('Categories', thumb(s.cover), tiles(s.links, false));
-    else body = '<div class="gm-grid">' + tiles(s.links, s.small) + '</div>' + (s.types ? studioTypes() : '');
+    else body = '<div class="gm-grid">' + tiles(s.links || s.doors, s.small) + '</div>' + (s.types ? studioTypes() : '');
     if (s.all) body += '<a class="g-btn g-btn--primary gm-all" href="' + s.all + '" aria-label="See All ' +
       esc(s.name) + '">See All<i data-g-icon="arrow_right"></i></a>';
     return body;
   }
   function tile(l, small) {
-    var here = location.pathname + location.hash;
+    var here = location.pathname + (/for=/.test(location.search) ? location.search : '') + location.hash;
     var out = /^https:/.test(l[1]), pic = /^(https:|\/)/.test(l[2]);
     var on = !out && here === l[1];
     var attrs = (small ? 'width="315" height="250"' : 'width="400" height="150"') + ' loading="lazy" decoding="async"';

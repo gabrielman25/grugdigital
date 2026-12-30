@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T11:37:43.897Z",
+ "updated": "2026-12-30T15:47:17.986Z",
  "profile": "https://polysw.itch.io/",
  "collections": [
   {
@@ -50,9 +50,139 @@
     5233511,
     5233515
    ]
+  },
+  {
+   "id": 8607148,
+   "title": "Pixel Art & UI",
+   "url": "https://itch.io/c/8607148/pixel-art-ui",
+   "items": [
+    5481601,
+    5481544
+   ]
   }
  ],
  "items": [
+  {
+   "id": 5792284,
+   "title": "50 Roblox-Style Pet Models (GLB)",
+   "url": "https://polysw.itch.io/50-roblox-style-pet-models",
+   "cover": "https://img.itch.zone/aW1nLzM1MDk2OTY5LnBuZw==/315x250%23c/u561Z%2F.png",
+   "gif": "",
+   "price": "$5",
+   "text": "",
+   "cats": [],
+   "new": true
+  },
+  {
+   "id": 5778865,
+   "title": "20 Electronics Repair Models",
+   "url": "https://polysw.itch.io/jetta-20-electronics-repair-models",
+   "cover": "https://img.itch.zone/aW1nLzM1MDA4MDM1LnBuZw==/315x250%23c/f2aCaP.png",
+   "gif": "",
+   "price": "$1.99",
+   "text": "",
+   "cats": [],
+   "new": true
+  },
+  {
+   "id": 5778483,
+   "title": "18 Pottery Studio Models",
+   "url": "https://polysw.itch.io/18-pottery-studio-models",
+   "cover": "https://img.itch.zone/aW1nLzM1MDA1NzUyLnBuZw==/315x250%23c/WLrXpL.png",
+   "gif": "",
+   "price": "$1",
+   "text": "",
+   "cats": [],
+   "new": true
+  },
+  {
+   "id": 5778115,
+   "title": "24 Retro Laundromat Props",
+   "url": "https://polysw.itch.io/jetta-last-wash",
+   "cover": "https://img.itch.zone/aW1nLzM1MDAzMTU1LnBuZw==/315x250%23c/O21sPP.png",
+   "gif": "",
+   "price": "$2.99",
+   "text": "",
+   "cats": [],
+   "new": false
+  },
+  {
+   "id": 5777722,
+   "title": "16 Desert Terrain Models",
+   "url": "https://polysw.itch.io/jetta-rust-canyon",
+   "cover": "https://img.itch.zone/aW1nLzM1MDAwNDQ5LnBuZw==/315x250%23c/n0lvD5.png",
+   "gif": "",
+   "price": "$1.99",
+   "text": "Build a desert pass with layered sandstone walls, an arch and a trail of stepping stones.",
+   "cats": [],
+   "new": false
+  },
+  {
+   "id": 5777318,
+   "title": "12 Dungeon Treasure Props",
+   "url": "https://polysw.itch.io/jetta-sapphire-vault",
+   "cover": "https://img.itch.zone/aW1nLzM0OTk3ODk5LnBuZw==/315x250%23c/CzJbMs.png",
+   "gif": "",
+   "price": "$1",
+   "text": "A ship-stamped coin trail, an open chest and sapphire loot for a low-poly dungeon. 12 textured GLBs.",
+   "cats": [],
+   "new": false
+  },
+  {
+   "id": 5716381,
+   "title": "PSX Dungeon Assets: 222 Low Poly Crystal Caves, Platforms & Gems",
+   "url": "https://polysw.itch.io/psx-dungeon-assets-crystal-cave-pack",
+   "cover": "https://img.itch.zone/aW1nLzM0NTc1NDg2LmdpZg==/315x250%23c/v%2BjpR%2F.gif",
+   "gif": "",
+   "price": "$5.99",
+   "text": "222 PS1-style crystal dungeon models: modular cave walls, halls, platforms, crystals and floating gem pickups. GLB.",
+   "cats": [],
+   "new": false
+  },
+  {
+   "id": 5715779,
+   "title": "274 Fantasy assets + Terrain parts",
+   "url": "https://polysw.itch.io/psx-fantasy-assets-loot-pack",
+   "cover": "https://img.itch.zone/aW1nLzM0NTczNTE4LmdpZg==/315x250%23c/s%2Baemx.gif",
+   "gif": "",
+   "price": "$5.99",
+   "text": "274 PS1 style fantasy models: terrain, trees, cave rocks, medieval weapons, potions, treasure chests and keys. GLB.",
+   "cats": [],
+   "new": false
+  },
+  {
+   "id": 5673621,
+   "title": "Fantasy PSX Textures – 16x16 Seamless Pixel Art Tileset",
+   "url": "https://polysw.itch.io/storybook-fantasy-psx-textures",
+   "cover": "https://img.itch.zone/aW1nLzM0Mjg4ODA0LmdpZg==/315x250%23c/XqW%2Bqu.gif",
+   "gif": "",
+   "price": "$4.99",
+   "text": "Seamless 16x16 PSX-style fantasy textures: hand-painted pixel art tileset + normal maps for Unity, Godot & voxel games.",
+   "cats": [],
+   "new": false
+  },
+  {
+   "id": 5566394,
+   "title": "Grug Accessories: Haunted Hollow - 30 Roblox R6 R15 Accessories",
+   "url": "https://polysw.itch.io/grug-accessories-haunted-hollow",
+   "cover": "https://img.itch.zone/aW1nLzMzNjA2MzE1LmdpZg==/315x250%23c/iHCRxR.gif",
+   "gif": "",
+   "price": "$4.99",
+   "text": "30 Halloween GLB accessories for Roblox. Try free goggles, horned headphones and a greatsword. Sized for classic R6.",
+   "cats": [],
+   "new": false
+  },
+  {
+   "id": 5559846,
+   "title": "Boomer Shooter Blasters: FPS Weapon Sprites",
+   "url": "https://polysw.itch.io/boomer-shooter-blasters",
+   "cover": "https://img.itch.zone/aW1nLzMzNTYzMzcwLmdpZg==/315x250%23c/pxdWTG.gif",
+   "gif": "",
+   "price": "",
+   "text": "18 retro first-person guns in 8 skins, with shoot, reload and melee animations, in the Doom palette.",
+   "cats": [],
+   "new": false
+  },
   {
    "id": 5548554,
    "title": "Horror Materials: PBR + PS1/N64",
@@ -62,7 +192,18 @@
    "price": "$12.99",
    "text": "48 seamless horror materials as full PBR sets up to 4K, plus PS1 and N64 retro versions. CC0.",
    "cats": [],
-   "new": true
+   "new": false
+  },
+  {
+   "id": 5548525,
+   "title": "Super Boomer Pack",
+   "url": "https://polysw.itch.io/super-boomer-pack",
+   "cover": "https://img.itch.zone/aW1nLzMzNDkzNjcwLmdpZg==/315x250%23c/odUN%2FW.gif",
+   "gif": "",
+   "price": "",
+   "text": "49 seamless retro FPS textures with height maps for parallax occlusion, plus a walkable maze preview.",
+   "cats": [],
+   "new": false
   },
   {
    "id": 5522828,
@@ -73,7 +214,7 @@
    "price": "Free",
    "text": "Free CC0 retro handheld + cartridge in GLB, 8 colourways. Press any key to swap palette.",
    "cats": [],
-   "new": true
+   "new": false
   },
   {
    "id": 5506181,
@@ -84,7 +225,7 @@
    "price": "$3.99",
    "text": "16 animated house cats and wild cats for a blocky 8x8 head, with walk and idle animations.",
    "cats": [],
-   "new": true
+   "new": false
   },
   {
    "id": 5506009,
@@ -104,7 +245,7 @@
    "cover": "https://img.itch.zone/aW1nLzMzMjAzNzczLmdpZg==/315x250%23c/aLlrqz.gif",
    "gif": "https://img.itch.zone/aW1nLzMzMjAzNzczLmdpZg==/original/aD%2B6KX.gif",
    "price": "$2.99",
-   "text": "10 cute hats, bows, ears and crowns fitted to a blocky 8x8 head.",
+   "text": "10 hats for Roblox R6, 8×8 heads and Allumeria. Includes a coquette bow, fawn ears, Blockbench files and 2 free hats.",
    "cats": [],
    "new": false
   },
@@ -115,7 +256,7 @@
    "cover": "https://img.itch.zone/aW1nLzMzMjAxNjgzLmdpZg==/315x250%23c/7Q%2Fnls.gif",
    "gif": "https://img.itch.zone/aW1nLzMzMjAxNjgzLmdpZg==/original/eDrFVG.gif",
    "price": "$4.99",
-   "text": "23 hats, crowns, caps and helmets fitted to a blocky 8x8 head, with outfits to match.",
+   "text": "23 blocky hats and 10 outfits with Roblox clothing templates. Try 4 hats and 2 outfits free for your game.",
    "cats": [
     8515954
    ],
@@ -127,9 +268,11 @@
    "url": "https://polysw.itch.io/glyphworks-8x8",
    "cover": "https://img.itch.zone/aW1nLzMzMDUxMjUwLmdpZg==/315x250%23c/Qqo7LZ.gif",
    "gif": "https://img.itch.zone/aW1nLzMzMDUxMjUwLmdpZg==/original/ROjeY%2B.gif",
-   "price": "Free",
+   "price": "",
    "text": "8x8 and 16x16 fonts",
-   "cats": [],
+   "cats": [
+    8607148
+   ],
    "new": false
   },
   {
@@ -138,19 +281,21 @@
    "url": "https://polysw.itch.io/castle8x8",
    "cover": "https://img.itch.zone/aW1nLzMzMDUwOTIxLmdpZg==/315x250%23c/uHY%2FmK.gif",
    "gif": "https://img.itch.zone/aW1nLzMzMDUwOTIxLmdpZg==/original/Tv%2BnvP.gif",
-   "price": "Free",
+   "price": "",
    "text": "tileset",
-   "cats": [],
+   "cats": [
+    8607148
+   ],
    "new": false
   },
   {
    "id": 5481459,
-   "title": "Grug Characters: General 1 - 30 Rigged R6 Characters",
+   "title": "Rigged R6 Characters",
    "url": "https://polysw.itch.io/grug-characters-general-1",
-   "cover": "https://img.itch.zone/aW1nLzMzNTY0NTg4LmdpZg==/315x250%23c/d9Xr8O.gif",
+   "cover": "https://img.itch.zone/aW1nLzM1MDc3NzQ3LmdpZg==/315x250%23c/%2FuAohX.gif",
    "gif": "https://img.itch.zone/aW1nLzMzNTY0NTg4LmdpZg==/original/uGCSbZ.gif",
-   "price": "$5.99",
-   "text": "30 rigged blocky R6 characters, 27 animations each. GLB, Roblox shirt and pants templates. Ben is free.",
+   "price": "$5",
+   "text": "40 rigged, blocky R6 characters with 27 animations each. GLB, Roblox shirt and pants PNGs.",
    "cats": [
     8550309
    ],
@@ -267,7 +412,7 @@
    "cover": "https://img.itch.zone/aW1nLzMyNDEwNjczLnBuZw==/315x250%23c/%2BzXG2g.png",
    "gif": "",
    "price": "$5.99",
-   "text": "43 cute hairstyles, bows, clips, flowers, tiaras and hats fitted to a blocky 8x8 head.",
+   "text": "13 hairstyles and 30 stackable hair accessories for 8×8 heads. OBJ files in Roblox studs and metres. 14 free models.",
    "cats": [
     8515954
    ],
@@ -332,7 +477,7 @@
    "cover": "https://img.itch.zone/aW1nLzMyMjg3NjM4LnBuZw==/315x250%23c/m6vedb.png",
    "gif": "",
    "price": "$7.99",
-   "text": "67 hats, crowns, helmets, goggles, glasses and masks fitted to a blocky 8x8 head.",
+   "text": "Try 20 free head accessories. Includes hats, crowns, helmets and glasses for 8×8 heads, in Roblox studs and metres.",
    "cats": [
     8515954
    ],
@@ -384,7 +529,7 @@
    "cover": "https://img.itch.zone/aW1nLzMyMjg3NjkyLnBuZw==/315x250%23c/1Ch0RC.png",
    "gif": "",
    "price": "$6.99",
-   "text": "All 16 brainrot characters in Golden, Diamond, Rainbow, Shadow and Neon (80 animated models).",
+   "text": "Download 25 free animated Brainrot models for Roblox Studio. Full pack includes 80 models in 5 mutation styles.",
    "cats": [
     8550309
    ],
@@ -392,12 +537,12 @@
   },
   {
    "id": 5233374,
-   "title": "Brainrot Squad",
+   "title": "Brainrot Squad | Unlimited 3D Brainrot Character Generator",
    "url": "https://polysw.itch.io/brainrot-squad",
-   "cover": "https://img.itch.zone/aW1nLzMyMjg3NjgyLnBuZw==/315x250%23c/qzTWZn.png",
+   "cover": "https://img.itch.zone/aW1nLzM0OTA1NTMyLnBuZw==/315x250%23c/LCBBu3.png",
    "gif": "",
    "price": "$9.99",
-   "text": "16 original animated brainrot characters: croissant crocodiles, toaster legends, burger gorillas and more.",
+   "text": "Unlimited offline Brainrot character generator. Includes 20 regular starters and 5 free samples.",
    "cats": [
     8550309
    ],

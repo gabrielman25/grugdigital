@@ -3,9 +3,9 @@ The phone app's two files (static/grug/phone-app.*) get theirs in functions/_mid
 Run after any change to a maker page, to the brand kit or to the phone app: python3 src/brand/stamp.py"""
 import glob, hashlib, os, re
 
-for page in sorted(glob.glob('*/index.html')):
+for page in ['index.html'] + sorted(glob.glob('*/index.html')):
     text = open(page).read()
-    if '/static/grug/maker.css' not in text:
+    if '/static/grug/maker.css' not in text and '/static/grug/offers.js' not in text:   # maker pages, and the pages with offers
         continue
     folder = os.path.dirname(page)
 

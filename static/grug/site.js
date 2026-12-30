@@ -1,7 +1,6 @@
 /* The storefront's script (/, /packs/, /gold/, /toolbox/). Needs the brand kit's runtime (static/grug/grug.js).
-   - Packs: read live from /api/itch-assets (functions/api/itch-assets.js), or the saved copy static/itch-assets.json
-     when the live list can't be reached. The grids already hold cards written into the HTML by src/packs/storefront.py
-     (for crawlers that don't run scripts); this replaces them with the live list. <div data-packs="4"> shows the newest four; <div data-packs="all"> shows
+   - Packs: static/grug/offers.json (what is for sale), with today's prices from /api/itch-assets (functions/api/itch-assets.js). The grids already hold
+     cards written into the HTML by src/packs/storefront.py (for crawlers that don't run scripts); this replaces them. <div data-packs="4"> shows the newest four; <div data-packs="all"> shows
      every pack, filtered by the tray (data-cat) and sorted by the pills (data-sort).
    - Trays: the round arrow buttons scroll the list.
    - /wallet/: the name and PIN kept in this browser (static/grug/profile.js). The site has no accounts, no sign-up
@@ -12,57 +11,44 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
-  /* each itch collection owns one colour and a short name */
-  var CATS = {
-    8550309: { key: 'characters', name: 'Characters', by: 'characters', accent: 'yellow' },
-    8515954: { key: 'accessories', name: 'Hats', by: 'hats and accessories', accent: 'pink' },
-    8550318: { key: 'pets', name: 'Pets', by: 'pets', accent: 'teal' },
-    8550322: { key: 'kits', name: 'Kits', by: 'kits and props', accent: 'orange' }
-  };
-  var OTHER = { key: 'more', name: 'More', by: 'asset pack', accent: 'blue' };
-  var catOf = function (it) { return CATS[(it.cats || [])[0]] || OTHER; };
-  var cents = function (it) { var m = /([\d.]+)/.exec(it.price || ''); return m ? Math.round(parseFloat(m[1]) * 100) : 0; };
-  var safe = function (u) { return /^https:\/\//.test(u || '') ? u : '#'; };
-
-  function card(it) {
-    var c = catOf(it), free = !cents(it);
-    var sticker = free
-      ? '<div class="g-sticker g-sticker--fun" data-g-accent="lime"><span>Free</span><b>' + esc(c.name) + '</b></div>'
-      : '<div class="g-sticker" data-g-accent="' + (it['new'] ? 'purple' : c.accent) + '"><span>' + esc(it.price) + '</span><b>' + (it['new'] ? 'New' : esc(c.name)) + '</b></div>';
-    return '<a class="g-item" data-g-accent="' + c.accent + '" href="' + esc(safe(it.url)) + '" rel="noopener">' + sticker +
-      '<div class="g-cover">' + (it.cover ? '<img class="s-art" src="' + esc(safe(it.cover)) + '" alt="" loading="lazy">' : '<span class="g-cover-word">' + esc(it.title) + '</span>') + '</div>' +
-      '<h3 class="g-title"><b>' + esc(it.title) + '</b> <span class="g-by">' + esc(c.by) + '</span></h3></a>';
-  }
-
-  function getPacks() {
-    var get = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { if (!d || !d.items || !d.items.length) throw new Error('empty'); return d; }); };
-    return get('/api/itch-assets').catch(function () { return get('/static/itch-assets.json'); });
-  }
-
-  var boxes = $$('[data-packs]');
-  if (boxes.length) getPacks().then(function (d) {
-    var state = { cat: 'all', sort: 'new' };
+  /* Packs come from two places: static/grug/offers.json (what each one holds, in our words, through GrugOffers) shows at once, and the live list from
+     itch.io then brings today's prices, covers and new uploads that offers.json doesn't know yet. A category really filters, and stays in the address. */
+  var CATS = { 8550309: 'characters', 8515954: 'accessories', 8550318: 'pets', 8550322: 'kits', 8607148: 'textures' };   // the itch collections
+  var PACKS = ['characters', 'accessories', 'pets', 'kits', 'textures', 'more'];
+  var O = window.GrugOffers, boxes = $$('[data-packs]');
+  if (O && boxes.length) O.ready.then(function () {
+    var state = { cat: 'all', sort: 'new', q: '' }, extra = [];
+    var now = function (it) { var p = O.price(it).now; return p == null ? 999 : p; };
+    function list() { return extra.concat(O.all.filter(function (it) { return PACKS.indexOf(it.cat) >= 0; })).sort(function (a, b) { return (b.id || 0) - (a.id || 0); }); }
     function draw() {
       boxes.forEach(function (box) {
-        var items = d.items.slice();
+        var items = list();
         if (box.dataset.packs !== 'all') items = items.slice(0, +box.dataset.packs || 4);
         else {
-          if (state.cat !== 'all') items = items.filter(function (it) { return catOf(it).key === state.cat; });
-          if (state.sort === 'low') items.sort(function (a, b) { return cents(a) - cents(b); });
+          if (state.cat !== 'all') items = items.filter(function (it) { return it.cat === state.cat; });
+          if (state.q) items = items.filter(function (it) { var t = (it.name + ' ' + it.what + ' ' + (it.get || '') + ' ' + it.cat + ' ' + it['for'].join(' ')).toLowerCase(); return state.q.split(/\s+/).every(function (w) { return t.indexOf(w.length > 3 ? w.replace(/s$/, '') : w) >= 0; }); });
+          if (state.sort === 'low') items.sort(function (a, b) { return now(a) - now(b); });
         }
-        box.innerHTML = items.map(card).join('');
+        box.innerHTML = items.map(function (it) { return O.card(it); }).join('') || '<p class="fi-none">No pack like that yet. <a class="g-link" href="/asset-studio/">Find a 3D model</a></p>';
         G.hydrate(box);
       });
     }
-    $$('[data-cat]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); state.cat = b.dataset.cat; $$('[data-cat]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); draw(); }); });
-    // a category from the address (/packs/#characters: the menu's Asset packs links)
-    var fromHash = function () { var k = location.hash.slice(1), b = k && k !== 'packs' ? document.querySelector('[data-cat="' + k.replace(/[^a-z]/g, '') + '"]') : null; if (b) { b.click(); try { b.scrollIntoView({ block: 'start' }); } catch (e) {} } };
-    window.addEventListener('hashchange', fromHash); setTimeout(fromHash, 0);
-    $$('[data-sort]').forEach(function (b) { b.addEventListener('click', function () { state.sort = b.dataset.sort; $$('[data-sort]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); draw(); }); });
-    draw();
-  }).catch(function () {
-    boxes.forEach(function (box) { if (!box.querySelector('.g-item')) box.innerHTML = '<p class="g-small" style="grid-column:1/-1;text-align:center"><a class="g-link" href="https://polysw.itch.io/">See the packs on itch.io</a></p>'; });   // keeps the cards src/packs/storefront.py wrote into the page
-  });
+    var pick = function (k) { state.cat = k; $$('[data-cat]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.cat === k)); }); draw(); };
+    $$('[data-cat]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); pick(b.dataset.cat); try { history.replaceState(history.state, '', location.pathname + (b.dataset.cat === 'all' ? '' : '#' + b.dataset.cat)); } catch (x) {} }); });
+    var fromHash = function () { var k = location.hash.slice(1).replace(/[^a-z]/g, ''); if (document.querySelector('[data-cat="' + k + '"]')) pick(k); };   // /packs/#characters: the menu's links
+    window.addEventListener('hashchange', fromHash);
+    $$('[data-sort]').forEach(function (b) { b.addEventListener('click', function () { state.sort = b.dataset.sort; $$('[data-sort]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); draw(); }); });
+    var q = document.querySelector('[data-packs-q]'); if (q) q.addEventListener('input', function () { state.q = q.value.trim().toLowerCase(); draw(); });
+    draw(); fromHash();
+    fetch('/api/itch-assets').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+      O.live(d);
+      extra = d.items.filter(function (f) { return !O.get(String(f.url).split('/').pop()); }).map(function (f) {
+        var m = /^\$([\d.]+)$/.exec(f.price || '');
+        return { slug: String(f.url).split('/').pop(), id: f.id, name: f.title, what: f.text || '', cat: CATS[(f.cats || [])[0]] || 'more', 'for': [], price: m ? +m[1] : f.price === 'Free' ? 0 : null, pic: /^https:\/\//.test(f.cover || '') ? f.cover : '' };
+      });
+      draw(); O.paint();
+    }).catch(function () {});
+  }).catch(function () {});
 
   /* tray arrows */
   $$('.g-tray').forEach(function (tr) {
