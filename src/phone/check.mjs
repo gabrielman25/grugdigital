@@ -30,10 +30,10 @@ async function phone(p, w, h, framed) {
   g.on('console', m => /Content Security Policy/.test(m.text()) && say(p, where, 'blocked by the page\'s own policy: ' + m.text().slice(0, 140)));
   try {
     await g.goto(HOME + (framed ? '/wallet/' : p), { waitUntil: 'domcontentloaded' }); await g.waitForTimeout(1500);
-    const gate = await g.$('#pa-gate .yes');
-    if (!gate) say(p, where, 'the full screen box is missing'); else await gate.tap();
+    const gate = await g.$('#pa-install .fs');
+    if (!gate) say(p, where, 'the Full screen button is missing'); else await gate.tap();
     await g.waitForTimeout(900);
-    if (gate && !await g.evaluate(() => !!document.fullscreenElement)) say(p, where, 'a tap on the box did not go to full screen');
+    if (gate && !await g.evaluate(() => !!document.fullscreenElement)) say(p, where, 'a tap on Full screen did not go to full screen');
     if (framed) await g.evaluate(u => GrugPhone.go(u), p);
     await g.waitForTimeout(6000);
     const f = framed ? g.frames().find(n => n.parentFrame() === g.mainFrame()) : g.mainFrame();

@@ -29,7 +29,7 @@ async function save(g, file) {
 async function shoot(t) {
   const x = await b.newContext({ viewport: { width: 390, height: 700 }, screen: { width: 390, height: 700 }, deviceScaleFactor: 1.4, hasTouch: true, isMobile: true, reducedMotion: 'reduce' }), g = await x.newPage();
   // the phone look, without the box and the bars at the bottom
-  await g.addInitScript(() => { const s = document.createElement('style'); s.textContent = '#pa-gate,html.pa.pa #pa-tabs,#pa-install,.gj{display:none!important}html.pa.pa-strip.pa-strip{--pa-in:0px!important;--pa-zone:0px!important}html.pa{--pa-tab:0px!important}'; const put = () => document.documentElement ? document.documentElement.appendChild(s) : setTimeout(put, 1); put(); });
+  await g.addInitScript(() => { const s = document.createElement('style'); s.textContent = 'html.pa.pa #pa-tabs,#pa-install,.gj{display:none!important}html.pa.pa-strip.pa-strip{--pa-in:0px!important;--pa-zone:0px!important}html.pa{--pa-tab:0px!important}'; const put = () => document.documentElement ? document.documentElement.appendChild(s) : setTimeout(put, 1); put(); });
   const doit = async list => { for (const s of [].concat(list)) {
     if (/^#(search|ask)/.test(s)) await g.evaluate(h => { location.hash = h; }, s);
     else if (typeof s === 'number') await g.evaluate(y => { const all = [document.scrollingElement, ...document.querySelectorAll('*')].filter(e => e && e.scrollHeight > e.clientHeight + 40 && e.clientHeight > 250); (all[0] || document.scrollingElement).scrollBy(0, y); }, s);

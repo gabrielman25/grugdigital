@@ -2,11 +2,10 @@
    functions/_middleware.js puts a few lines first in every page's <body> (PHONE there): a phone loads this file and
    phone-app.css, a computer or a tablet loads neither. What it does:
 
-   1. THE BOX. A phone that isn't in full screen sees one box in the middle, with the page blurred behind it, until it is
-      tapped or put away with "Not now" (the owner's call: nobody has to). A phone whose browser can't do full screen (iPhone) never sees it, nor does the installed app. If full
-      screen ends later the box comes back; it only covers the page, nothing is reloaded or lost. A field being typed in
-      and an open file picker are left alone.
-   2. ONE WINDOW. A browser drops full screen on every page load, so from the first tap on, links open in a frame that
+   1. FULL SCREEN is a button on the bar at the bottom, on every page (the owner's call, December 30, 2026: offered, never asked for, and
+      nothing stands over a page). In full screen the same button says Exit. A phone whose browser can't do it (iPhone) has no such
+      button, nor has the installed app, which is full screen already.
+   2. ONE WINDOW. A browser drops full screen on every page load, so links open in a frame that
       fills the screen while this window stays: the pages slide, and the address, the title and Back stay right. The page
       left behind is really gone (its 3D, timers and workers are stopped). Other sites open in a new tab. A phone
       without full screen opens pages the usual way, with a soft fade (@view-transition in the CSS).
@@ -16,7 +15,7 @@
    4. ASK MEGAN (phone-ask.js, loaded when first wanted) opens over the page. A finger moves from tab to tab (swipeStart, swipeMove, swipeEnd; the
       page listens, see "from tab to tab with a finger"): the next page comes along with it, and the tabs stand still meanwhile (#pa-dock).
 
-   5. THE INSTALL BAR, at the very bottom of every page (the owner's call), under the tabs, until the site is installed. It
+   5. THE INSTALL BAR, at the very bottom of every page (the owner's call), under the tabs. Install goes once the site is installed. It
       belongs to the window that stays, so it holds still while pages slide. Under it is a safe zone (--pa-zone) in the bar's own colour:
       Android writes its "to exit full screen" message over the bottom edge for a few seconds, and would cover the bar. It opens the browser's own install dialog
       (static/grug/app.webmanifest; no service worker, Chrome doesn't need one, so nothing old is ever served). Chrome
@@ -24,8 +23,8 @@
       add it by hand. Games fill the screen and have no bar. The Avatar Maker and the skin converter are apps of their own
       (OWN): they open outside the frame, with their own manifests and no bar.
 
-      Its other button is EXIT: full screen ends and the box stays away (localStorage pa.windowed), as it does after "Not now" in the box, so
-      nobody is trapped; the same button then says Full screen. Leaving with the phone's own gesture still brings the box back.
+      Beside it stands Full screen or Exit, and at the left the previous and the next page (steps, turn): they move through what was opened
+      here, never out of the site, and the one with nowhere to go is grey. The installed app keeps the bar for those two.
 
    6. HAPTICS (the owner's call): the phone answers a finger with a very short vibration. FEEL has the few feels, kind() picks one
       for whatever is touched, so a page needs no code. data-haptic="roll" (or any other name) on an element picks its feel,
@@ -120,9 +119,7 @@
     var can = !!wide && !!(D.fullscreenEnabled || D.webkitFullscreenEnabled) && store('pa.nofs') !== '1';
     var installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches ||
       (matchMedia('(display-mode: fullscreen)').matches && !D.fullscreenElement);
-    function skip(v) { try { if (v === undefined) return localStorage.getItem('pa.windowed') === '1'; if (v) localStorage.setItem('pa.windowed', '1'); else localStorage.removeItem('pa.windowed'); } catch (e) { return false; } }
-    var left = skip();   // "Not now" in the box, or the Exit button: no box on any page after that, until Full screen is pressed
-    var idx = 0, on = false, view = null, seq = 0, gate = null, timer = 0, picking = 0, warm = { gl: [], work: [], audio: [] };
+    var here = history.state && history.state.pa, idx = here || 0, top = here === undefined || here === null ? 0 : Math.max(+store('pa.top') || 0, idx), on = false, view = null, seq = 0, warm = { gl: [], work: [], audio: [] };
     var BLOCK = ['resize', 'scroll', 'keydown', 'keyup', 'pointerdown', 'pointermove', 'pointerup', 'mousemove', 'touchstart', 'touchmove', 'touchend', 'wheel', 'click', 'message', 'hashchange', 'storage', 'blur', 'focus', 'visibilitychange', 'beforeunload', 'error', 'unhandledrejection'];
 
     function full() { return installed || !!(D.fullscreenElement || D.webkitFullscreenElement); }
@@ -140,85 +137,15 @@
     }
 
     /* the box */
-    function box() {
-      if (gate) return;
-      gate = D.createElement('div'); gate.id = 'pa-gate';
-      var r = gate.attachShadow({ mode: 'open' });
-      r.innerHTML = '<style>:host{all:initial;position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;' +
-        'background:rgba(239,239,239,.22);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}' +
-        '.in{display:grid;justify-items:center;width:15.5rem;border-radius:1.75rem;background:#fff;box-shadow:0 18px 50px rgba(31,26,23,.2)}.not{all:unset;box-sizing:border-box;width:100%;min-height:3.25rem;padding-bottom:.6rem;display:grid;place-items:center;cursor:pointer;color:#5F5B55;font:750 1rem/1 \'Schibsted Grotesk\',Arial,sans-serif;letter-spacing:-.02em}' +
-        '.yes{all:unset;box-sizing:border-box;width:100%;padding:1.75rem 1.25rem .9rem;border-radius:1.75rem;color:#1F1A17;display:grid;justify-items:center;gap:1.1rem;cursor:pointer;' +
-        "font:900 1.3rem/1.1 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;letter-spacing:-.03em;text-align:center}" +
-        'button:focus-visible{outline:3px solid #1F1A17;outline-offset:4px}' +
-        'span{display:grid;place-items:center;width:5.25rem;height:5.25rem;border-radius:1.5rem;background:#9BE338}svg{width:2.6rem;height:2.6rem}' +
-        'button:active{transform:scale(.97)}button{transition:transform .15s}' +
-        '@media (prefers-reduced-motion:no-preference){svg{animation:b 2.6s ease-in-out infinite}@keyframes b{50%{transform:scale(1.14)}}}</style>' +
-        '<div class="in"><button type="button" class="yes"><span>' + icon('expand') + '</span>Tap for full screen</button><button type="button" class="not">Not now</button></div>';
-      gate.setAttribute('role', 'dialog'); gate.setAttribute('aria-modal', 'true'); gate.setAttribute('aria-label', 'Full screen');
-      var wide = innerWidth / Math.min(screen.width, screen.height, innerWidth);   // a page drawn 1000 wide is shown small
-      if (wide > 1.3) r.querySelector('.in').style.zoom = wide;
-      gate.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); var no = e.composedPath().some(function (n) { return n.className === 'not'; }); feel(no ? 'tick' : 'firm'); if (no) { left = true; skip(true); unbox(); paint(); } else enter(); });
-      gate.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
-      H.appendChild(gate); hush(true);
-      gate.tabIndex = -1; try { gate.focus({ preventScroll: true }); } catch (e) {}
-      if (gate.animate && !calm.matches) gate.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
-    }
-    function unbox() {
-      if (!gate) return;
-      var g = gate; gate = null; hush(false); g.style.pointerEvents = 'none';
-      if (!g.animate || calm.matches) return g.remove();
-      g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).onfinish = function () { g.remove(); };
-    }
-    // nothing behind the box can be reached by the keyboard or a screen reader. A page's own <dialog> is on the browser's
-    // top layer, over everything: the box joins it there
-    function hush(v) {
-      if (D.body) D.body.inert = v;
-      if (view) view.box.inert = v;
-      [strip, dock, chat && chat.host].forEach(function (n) { if (n) n.inert = v; });
-      if (v && gate && gate.showPopover) try { gate.popover = 'manual'; gate.style.cssText = 'margin:0;border:0;padding:0;width:100%;height:100%'; gate.showPopover(); } catch (e) {}
-    }
+    // full screen is offered, never asked for (the owner's call, December 30, 2026): the button on the bar at the bottom, and nothing over the page
     function enter() {
-      var p, no = function () { can = false; store('pa.nofs', '1'); unbox(); paint(); };   // it said no: never lock anyone out
+      var p, no = function () { can = false; store('pa.nofs', '1'); paint(); };   // the phone said no
       try { p = wide.call(H, { navigationUI: 'hide' }); } catch (e) { return no(); }
-      left = false; skip(false);
-      if (p && p.then) p.then(unbox, no);
-      setTimeout(function () { if (gate && !full()) no(); }, 1800);
+      if (p && p.catch) p.catch(no);
     }
-    // the Exit button: the browser comes back and the box doesn't, until Full screen is pressed
-    function exit() { left = true; skip(true); try { (D.exitFullscreen || D.webkitExitFullscreen).call(D); } catch (e) {} }
-    function typing() {
-      try {
-        for (var a = D.activeElement; a;) {
-          if (a.tagName === 'IFRAME') { a = a.contentDocument && a.contentDocument.activeElement; continue; }
-          if (a.shadowRoot && a.shadowRoot.activeElement) { a = a.shadowRoot.activeElement; continue; }
-          return a.isContentEditable || a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !/^(button|submit|reset|checkbox|radio|range|color|file|image)$/.test(a.type));
-        }
-      } catch (e) {}
-      return false;
-    }
-    function check() {
-      clearTimeout(timer);
-      if (full() || !can) return full() && unbox();
-      if (gate || left) return;
-      if (D.hidden || typing() || picking > Date.now() || (strip && strip.busy())) { timer = setTimeout(check, 700); return; }
-      box();
-    }
-    function changed() { clearTimeout(timer); paint(); if (full()) unbox(); else timer = setTimeout(check, 900); }
-    D.addEventListener('fullscreenchange', changed); D.addEventListener('webkitfullscreenchange', changed);
-
-    // a file picker is another screen: it can end full screen for a moment
-    function pickers(w) {
-      var P = w.HTMLInputElement.prototype, c = P.click, note = function () { picking = Date.now() + 120000; };
-      var over = function () { if (picking) picking = Date.now() + 1200; };
-      P.click = function () { if (this.type === 'file') note(); return c.apply(this, arguments); };
-      if (P.showPicker) { var s = P.showPicker; P.showPicker = function () { if (this.type === 'file') note(); return s.apply(this, arguments); }; }
-      w.addEventListener('click', function (e) { var t = e.composedPath ? e.composedPath()[0] : e.target; if (t && t.tagName === 'INPUT' && t.type === 'file') note(); }, true);
-      ['change', 'cancel'].forEach(function (n) { w.addEventListener(n, over, true); });
-      w.addEventListener('focus', function (e) { if (e.target === w) over(); });
-    }
-
-    /* pages in the frame */
-    var quiet = false, active = function () { return !quiet && (on || full() || left && can); };
+    function exit() { try { (D.exitFullscreen || D.webkitExitFullscreen).call(D); } catch (e) {} }
+    D.addEventListener('fullscreenchange', paint); D.addEventListener('webkitfullscreenchange', paint);
+    var quiet = false, active = function () { return !quiet && (on || can || full()); };   // pages open in the frame, so a tap on Full screen holds from then on
     function sameSite(u) { return u.origin === location.origin; }
     function follow(u, w, replace) {   // true: this window takes it from here
       if (!/^https?:$/.test(u.protocol)) return false;
@@ -230,7 +157,6 @@
     // every page that shows, wherever it came from, hands its links over
     function adopt(w) {
       try { if (w.__pa || !w.document) return; w.__pa = 1; } catch (e) { return; }
-      pickers(w);
       if (w.navigation && w.navigation.addEventListener) {
         w.navigation.addEventListener('navigate', function (e) {
           if (!active() || !e.cancelable || e.hashChange || e.downloadRequest != null || e.formData || e.navigationType === 'traverse') return;
@@ -263,13 +189,14 @@
     function go(url, o) {
       o = o || {};
       var u = new URL(url, location.href);
-      if (step(u)) { mind(); if (o.replace) history.replaceState({ pa: idx }, '', u.href); else history.pushState({ pa: ++idx }, '', u.href); cur().GRUG_STEP(u.href); return; }
+      if (step(u)) { mind(); if (o.replace) history.replaceState({ pa: idx }, '', u.href); else push(u.href); cur().GRUG_STEP(u.href); arrows(); return; }
       if (!active()) { if (o.replace) location.replace(u.href); else location.href = u.href; return; }
       mind();
       if (o.replace) history.replaceState({ pa: idx }, '', u.href);
-      else history.pushState({ pa: ++idx }, '', u.href);
+      else push(u.href);
       show(u.href, o.how || 'push');
     }
+    function push(u) { top = ++idx; store('pa.top', top); history.pushState({ pa: idx }, '', u); }
     function mind() { try { history.replaceState(Object.assign({}, history.state, { pa: idx, y: cur().scrollY }), ''); } catch (e) {} }
     // the page on show has steps of its own (GRUG_STEP: the store's tools) and this is one of them: it draws it, no new frame
     function step(u) { try { return !!cur().GRUG_STEP && u.pathname === cur().location.pathname; } catch (e) { return false; } }
@@ -277,11 +204,29 @@
     function page() { try { return cur().__paPage || {}; } catch (e) { return {}; } }
     W.addEventListener('popstate', function (e) {
       var s = e.state || {}, n = s.pa || 0, how = n < idx ? 'back' : 'push';
-      if (step(location)) { idx = n; e.stopImmediatePropagation(); if (asking) hush2('back'); return cur().GRUG_STEP(location.href, s.y || 0); }
-      if (!on) return;
+      if (step(location)) { idx = n; e.stopImmediatePropagation(); if (asking) hush2('back'); cur().GRUG_STEP(location.href, s.y || 0); return arrows(); }
+      if (!on && (s.pa === undefined || location.pathname === path)) return arrows();   // after a reload the pages before it are still steps of ours
       e.stopImmediatePropagation();
       idx = n; show(location.href, how, s.y);
     });
+
+    /* previous and next page, on the bar at the very bottom. They move through what was opened here and never out of the site: at either end the button is grey.
+       An open menu or chat is what "previous" closes first. navigation: the browser's own list, for pages that load whole (an iPhone, or no full screen) */
+    function steps() {
+      var f = view && cur().navigation, n = W.navigation, whole = !on && !active(), p = page();
+      return { shut: asking || !!(p.menu && p.menu.up()),
+        prev: idx > 0 || !!(f && f.canGoBack) || whole && (n ? n.canGoBack : D.referrer.indexOf(location.origin + '/') === 0 && history.length > 1),
+        next: idx < top || !!(f && f.canGoForward) || whole && !!(n && n.canGoForward) };
+    }
+    function arrows() {
+      if (!strip) return; var s = {}, r = strip.shadowRoot; try { s = steps(); } catch (e) {}
+      r.querySelector('.prev').disabled = !(s.shut || s.prev); r.querySelector('.next').disabled = !s.next;
+    }
+    function turn(d) {
+      if (busy) return; var s = steps();
+      if (d < 0 && s.shut) { if (asking) hush2('back'); else page().menu.close(); return arrows(); }
+      if (d < 0 ? s.prev : s.next) { mind(); if (d < 0) history.back(); else history.forward(); }
+    }
 
     // a page in its frame. done(): it is drawn and can be shown
     function mount(url, y, done) {
@@ -308,7 +253,7 @@
       f.src = url; H.appendChild(box); setTimeout(me.ready, 1600);
       return me;
     }
-    function settle(me) { if (strip) strip.close(); try { bottom(me.win().location.pathname); } catch (e) {} sync(me.win()); appNow(); if (gate) me.box.inert = true; }
+    function settle(me) { if (strip) strip.close(); try { bottom(me.win().location.pathname); } catch (e) {} sync(me.win()); appNow(); }
     function begin() { if (!on) { on = true; setTimeout(leave, 0); } }
     function tidy(me) {   // only the page on show is left
       me.box.style.zIndex = '';
@@ -360,7 +305,7 @@
     }
     function key() { return asking ? 'ask' : page().menu && page().menu.up() ? 'menu' : page().root || ''; }
     function opened() {
-      asking = true; bar2(true, 'ask'); H.classList.add('pa-asking');
+      asking = true; bar2(true, 'ask'); H.classList.add('pa-asking'); arrows();
       if (W.CloseWatcher) try { watch = new CloseWatcher(); watch.onclose = function () { watch = null; hush2('back'); }; } catch (e) {}   // the phone's own Back closes it
     }
     function ask(text) {
@@ -370,7 +315,7 @@
       var from = ORDER.indexOf(key()) > 2 ? -1 : 1, h = chat.host; h.hidden = false; opened();
       if (h.animate && !calm.matches) h.animate([{ transform: 'translate3d(' + from * 30 + '%,0,0)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: EASE });
     }
-    function gone() { asking = false; if (watch) { try { watch.destroy(); } catch (e) {} watch = null; } if (chat) { chat.host.hidden = true; chat.host.style.cssText = ''; } H.classList.remove('pa-asking', 'pa-typing'); }
+    function gone() { asking = false; if (watch) { try { watch.destroy(); } catch (e) {} watch = null; } if (chat) { chat.host.hidden = true; chat.host.style.cssText = ''; } H.classList.remove('pa-asking', 'pa-typing'); arrows(); }
     function hush2(how) {   // the chat goes away, to the side the next thing doesn't come from
       if (!asking) return; var h = chat.host, end = function () { gone(); bar2(false); }, a;
       light(dock.shadowRoot, page().root || ''); try { D.activeElement && D.activeElement.blur(); } catch (e) {}
@@ -392,7 +337,7 @@
     /* a finger moves from tab to tab: the next one comes along with it. dir 1 is the tab to the right */
     var SKIN = { home: 'Grug Digital', swipe: 'Roblox wearables', packs: 'Packs' };
     function swipeStart(dir) {
-      if (busy || drag || gate || (strip && strip.busy())) return false;
+      if (busy || drag || (strip && strip.busy())) return false;
       var f = key(), at = ORDER.indexOf(f), to = ORDER[at + dir]; if (at < 0 || !to) return false;
       var p = page(), d = { dir: dir, from: f, to: to, w: innerWidth, x: 0 };
       if (to === 'ask') { d.into = chatbox().host; d.into.hidden = false; }
@@ -427,7 +372,7 @@
       if (d.view) {
         if (!yes) { d.view.dead = true; clean(); d.view.box.remove(); return bar2(asking, d.from); }
         mind();
-        history.pushState({ pa: ++idx }, '', URLS[d.to]);
+        push(URLS[d.to]);
         if (view) view.f.id = 'pa-old'; view = d.view; begin(); if (asking) gone();
         view.landed = function () { settle(view); tidy(view); bar2(false); }; clean(); view.box.classList.remove('pa-moving');
         [].forEach.call(D.querySelectorAll('.pa-view'), function (b) { if (b !== view.box) b.remove(); }); if (D.body) D.body.style.display = 'none';
@@ -459,7 +404,7 @@
     var setTimeout = function (f, ms) { var id = realTimeout.call(W, function () { delete keep[id]; f(); }, ms || 0); keep[id] = 1; return id; };
     var clearTimeout = function (id) { W.clearTimeout(id); delete keep[id]; };
     BLOCK.forEach(function (n) { W.addEventListener(n, function (e) { if (stop[n]) { if (n === 'resize') dispatchFit(); if (mine(e)) return; e.stopImmediatePropagation(); if (/error|reject/.test(n)) e.preventDefault(); } }, true); });
-    function mine(e) { var p = e.composedPath ? e.composedPath() : []; return [gate, strip, dock, chat && chat.host].some(function (n) { return n && p.indexOf(n) >= 0; }); }
+    function mine(e) { var p = e.composedPath ? e.composedPath() : []; return [strip, dock, chat && chat.host].some(function (n) { return n && p.indexOf(n) >= 0; }); }
     function dispatchFit() { if (view) try { view.fit(); } catch (e) {} }
 
     /* the install bar */
@@ -485,7 +430,7 @@
     }
     // p: the page on show
     function bottom(p) {
-      var want = !own && !installed && (!kept() || can) && !(p && BARE.test(p));
+      var want = !own && !(p && BARE.test(p));
       if (p === undefined && !strip) want = false;
       H.classList.toggle('pa-strip', want);
       if (!strip && want) make();
@@ -493,32 +438,34 @@
       paint(); dispatchFit();
     }
     function paint() {   // the bar's two buttons, and the safe zone under it: only where full screen can still begin or is on
-      H.classList.toggle('pa-full', can && !installed && (full() || !left));
+      H.classList.toggle('pa-full', can && !installed && full());
       if (!strip) return; var r = strip.shadowRoot, b = r.querySelector('.fs'), v = full();
-      b.hidden = !can; b.innerHTML = icon(v ? 'arrow_right_from_bracket' : 'expand') + (v ? 'Exit' : 'Full screen'); b.setAttribute('aria-label', v ? 'Exit full screen' : 'Full screen');
-      r.querySelector('.get').hidden = now ? has(now.id) : kept(); r.querySelector('.get').setAttribute('aria-label', 'Install ' + (now ? now.name : 'Grug Store'));
+      b.hidden = !can || installed; arrows(); b.innerHTML = icon(v ? 'arrow_right_from_bracket' : 'expand') + (v ? 'Exit' : 'Full screen'); b.setAttribute('aria-label', v ? 'Exit full screen' : 'Full screen');
+      r.querySelector('.get').hidden = installed || (now ? has(now.id) : kept()); r.querySelector('.get').setAttribute('aria-label', 'Install ' + (now ? now.name : 'Grug Store'));
       r.querySelector('.bar b').textContent = now ? now.name : 'Grug Store'; var im = r.querySelector('.bar img'), src = now ? now.icon : '/static/grug/app/grug-192.png'; if (im.getAttribute('src') !== src) im.src = src;
     }
-    // from the browser's own menu: that needs the browser back, so the box waits
+    // from the browser's own menu: that needs the browser back
     function byHand() { if (!strip || strip.hidden) return false; strip.shadowRoot.querySelector('.how').hidden = false; if (full() && !installed) try { (D.exitFullscreen || D.webkitExitFullscreen).call(D); } catch (e) {} return 'hand'; }
     function make() {
       strip = D.createElement('div'); strip.id = 'pa-install';
       var r = strip.attachShadow({ mode: 'open' }), ios = /iPhone|iPod/.test(navigator.userAgent);
       r.innerHTML = '<style>:host{all:initial;position:fixed;z-index:2147483100;left:0;right:0;bottom:0;color:#1F1A17;' + "font:800 .95rem/1.2 'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;letter-spacing:-.025em;-webkit-user-select:none;user-select:none}:host([hidden]){display:none}" +
         '*{box-sizing:border-box}button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}' +
-        '.bar{display:flex;align-items:center;gap:.65rem;width:100%;height:calc(var(--pa-in) + env(safe-area-inset-bottom,0px));padding:0 .5rem calc(var(--pa-zone,0px) + env(safe-area-inset-bottom,0px)) .75rem;background:#1F1A17;color:#fff}' +
-        '.bar img{width:1.75rem;height:1.75rem;border-radius:.45rem}.bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}button[hidden]{display:none}.bar button{display:flex;align-items:center;gap:.45rem;min-height:2.25rem;padding:0 1.05rem;border-radius:2rem;white-space:nowrap;transition:transform .15s}.bar button:active{transform:scale(.95)}.fs{background:#3A332E}.fs svg{width:.95rem;height:.95rem}.get{background:#9BE338;color:#1F1A17}' +
+        '.bar{display:flex;align-items:center;gap:.5rem;width:100%;height:calc(var(--pa-in) + env(safe-area-inset-bottom,0px));padding:0 .5rem calc(var(--pa-zone,0px) + env(safe-area-inset-bottom,0px)) .25rem;background:#1F1A17;color:#fff}' +
+        '.bar img{width:1.75rem;height:1.75rem;border-radius:.45rem}.bar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}button[hidden]{display:none}.bar button{display:flex;align-items:center;gap:.45rem;min-height:2.25rem;padding:0 1rem;border-radius:2rem;white-space:nowrap;transition:transform .15s}.bar button:active{transform:scale(.95)}.fs{background:#3A332E}.fs svg{width:.95rem;height:.95rem}.get{background:#9BE338;color:#1F1A17}' +
+        '.bar .step{justify-content:center;width:2.75rem;height:2.75rem;padding:0}.step+.step{margin-left:-.35rem}.step svg{width:1.25rem;height:1.25rem}.bar .step:disabled{opacity:.32;transform:none;cursor:default}.gap{flex:1}@media (max-width:429px){.bar b{display:none}}@media (max-width:379px){.bar img{display:none}}' +
         'button:focus-visible{outline:3px solid #9BE338;outline-offset:-3px}' +
         '.how{position:absolute;left:0;right:0;bottom:100%;padding:1.35rem 1.25rem;border-radius:1.5rem 1.5rem 0 0;background:#fff;box-shadow:0 -14px 40px rgba(31,26,23,.2)}.how[hidden]{display:none}' +
         'p{display:flex;align-items:center;gap:.9rem;margin:0;font-size:1.1rem}p+p{margin-top:.85rem}p span{flex:none;display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:.9rem;background:#EFEFEF;font-size:1.5rem;font-weight:900}p svg{width:1.35rem;height:1.35rem}</style>' +
         '<div class="how" role="status" hidden><p><span>' + (ios ? icon('share') : '\u22ee') + '</span>' + (ios ? 'Tap Share' : 'Open your browser\u2019s menu') + '</p><p><span>' + icon('add') + '</span>' + (ios ? 'Add to Home Screen' : 'Add to Home screen') + '</p></div>' +
-        '<div class="bar"><img src="/static/grug/app/grug-192.png" alt="" width="28" height="28"><b>Grug Store</b><button type="button" class="fs"></button><button type="button" class="get" aria-label="Install Grug Store">Install</button></div>';
+        '<div class="bar"><button type="button" class="step prev" aria-label="Previous page" disabled>' + icon('arrow_left') + '</button><button type="button" class="step next" aria-label="Next page" disabled>' + icon('arrow_right') + '</button><span class="gap"></span><button type="button" class="fs"></button><img src="/static/grug/app/grug-192.png" alt="" width="28" height="28"><b>Grug Store</b><button type="button" class="get" aria-label="Install Grug Store">Install</button></div>';
       var how = r.querySelector('.how');
       r.querySelector('.fs').addEventListener('click', function () { if (full()) exit(); else enter(); });
       r.querySelector('.get').addEventListener('click', function () {
-        if (!offer && !how.hidden) { how.hidden = true; return check(); }
+        if (!offer && !how.hidden) { how.hidden = true; return; }
         how.hidden = true; install();
       });
+      r.querySelector('.prev').addEventListener('click', function () { turn(-1); }); r.querySelector('.next').addEventListener('click', function () { turn(1); });
       strip.close = function () { how.hidden = true; };
       strip.busy = function () { return !how.hidden; };
       H.appendChild(strip);
@@ -533,10 +480,9 @@
     adopt(W);
     try { now = W.GrugApp ? W.GrugApp.tool : null; } catch (e) {}
     bottom(path);
-    if (can && !installed && !left && !full()) box();
     return {
       feel: feel, again: again, haptics: haptics, go: go, full: full, adopt: adopt, sync: sync, active: active, installed: installed, install: install, offered: function () { return !!offer; },
-      ask: ask, tab: tab, swipeStart: swipeStart, swipeMove: swipeMove, swipeEnd: swipeEnd,
+      ask: ask, tab: tab, moved: function () { if (strip) arrows(); }, swipeStart: swipeStart, swipeMove: swipeMove, swipeEnd: swipeEnd,
       ready: function (w) { [view, drag && drag.view].forEach(function (v) { if (v && v.win() === w) v.ready(); }); },
       back: function () {
         if (idx > 0) history.back();
@@ -546,7 +492,7 @@
     };
   }
 
-  var app = W.GrugPhone = framed && shell ? shell : framed ? { go: function (u) { location.href = u; }, back: function () { history.back(); }, full: function () { return true; }, ask: function () {}, tab: function (k) { location.href = URLS[k] || '/'; }, swipeStart: function () { return false; }, feel: function () {}, again: function () {}, haptics: function () { return 0; }, ready: function () {}, sync: function () {}, adopt: function () {} } : Shell();
+  var app = W.GrugPhone = framed && shell ? shell : framed ? { go: function (u) { location.href = u; }, back: function () { history.back(); }, moved: function () {}, full: function () { return true; }, ask: function () {}, tab: function (k) { location.href = URLS[k] || '/'; }, swipeStart: function () { return false; }, feel: function () {}, again: function () {}, haptics: function () { return 0; }, ready: function () {}, sync: function () {}, adopt: function () {} } : Shell();
   if (framed) app.adopt(W);
 
   /* ---------- what is touched, and how it feels ---------- */
@@ -577,7 +523,7 @@
     var path = e.composedPath(), t = path[0]; if (!t.closest) return;
     if (t.matches('input[type=range]')) { slide = { el: t, at: null }; return; }
     var b = path.find(function (n) { return n.matches && n.matches(PRESS); }); if (!b) return;
-    var k = kind(b); if (!FEEL[k] || path.some(function (n) { return n.id === 'pa-gate'; })) return;
+    var k = kind(b); if (!FEEL[k]) return;
     fixed = false;
     if (scrolls(path)) wait = { k: k, x: e.clientX, y: e.clientY }; else app.feel(k);
   }, true);
@@ -646,7 +592,7 @@
     function close(quiet) {
       if (!up) return; up = false; if (watch) { try { watch.destroy(); } catch (e) {} watch = null; }
       if (!quiet) { var x = D.querySelector('.gm:not([hidden]) .gm-close'); if (x) x.click(); }
-      H.classList.remove('pa-pulled'); light(ui, root);
+      H.classList.remove('pa-pulled'); light(ui, root); app.moved();
     }
     function sheet() { return D.querySelector('.gm:not([hidden])'); }
     function fill() {
@@ -660,7 +606,7 @@
       var paint = function () { [].forEach.call(buzz.querySelectorAll('button'), function (n) { n.setAttribute('aria-checked', String(+n.dataset.n === app.haptics())); }); }; paint();
       buzz.addEventListener('click', function (e) { var n = e.target.closest('button'); if (!n) return; app.haptics(+n.dataset.n); paint(); app.feel('firm'); });   // each one plays itself
     }
-    function landed() { if (W.CloseWatcher) try { watch = new CloseWatcher(); watch.onclose = function () { watch = null; close(); }; } catch (e) {} }   // the phone's own Back closes it
+    function landed() { app.moved(); if (W.CloseWatcher) try { watch = new CloseWatcher(); watch.onclose = function () { watch = null; close(); }; } catch (e) {} }   // the phone's own Back closes it
     W.__paPage = { root: root, path: path.replace(/index\.html$/, ''), menu: {
       need: need, up: function () { return up; }, el: sheet, close: function () { close(); }, landed: landed,
       open: function (pulled) {   // pulled: it comes in under a finger, and is there at once or not at all

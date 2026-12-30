@@ -11,7 +11,7 @@ async function run(t, phone, state) {
   const x = await b.newContext(phone ? { viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 810 } }), g = await x.newPage(), files = [], errors = [];
   g.on('download', d => files.push(d.suggestedFilename())); g.on('pageerror', e => errors.push(e.message.slice(0, 100)));
   if (state) await g.addInitScript(s => localStorage.setItem('grug.apps.v1', JSON.stringify({ [s]: 1 })), state);
-  await g.goto(HOME + t.path + (t.id === 'skyboxes' ? '#sky-2' : ''), { waitUntil: 'domcontentloaded' }); await g.waitForTimeout(7000); if (phone) { await g.tap('#pa-gate .yes'); await g.waitForTimeout(800); }
+  await g.goto(HOME + t.path + (t.id === 'skyboxes' ? '#sky-2' : ''), { waitUntil: 'domcontentloaded' }); await g.waitForTimeout(7000); if (phone) { await g.tap('#pa-install .fs'); await g.waitForTimeout(800); }
   const steps = PRESS[t.id] || ['.mk-act[aria-label*=Download i], .mk-act:has(.g-icon[data-g-icon*=download])'];
   for (const s of steps) { const l = g.locator(s).locator('visible=true').first(); try { phone ? await l.tap({ timeout: 90000 }) : await l.click({ timeout: 90000 }); } catch (e) { errors.push('could not press ' + s); break; } await g.waitForTimeout(3000); }
   await g.waitForTimeout(9000);
