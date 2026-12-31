@@ -78,6 +78,8 @@
       ['Roblox skyboxes', '/roblox-skyboxes/', '/static/grug/experimental/roblox-skyboxes.webp'],
       ['Level editor', '/level-editor/', '/static/grug/experimental/level-editor.webp'],
       ['Roblox faces', '/roblox-classic-clothing/?kind=faces&view=browse', '/static/grug/experimental/roblox-faces.webp'],
+      ['Roblox 3D Shirt Maker', '/roblox-3d-shirt-maker/', '/static/grug/experimental/roblox-3d-shirt-maker.webp'],
+      ['Roblox 3D Pants Maker', '/roblox-3d-pants-maker/', '/static/grug/experimental/roblox-3d-pants-maker.webp'],
       ['Living wallpaper', '/living-wallpaper/', '/static/grug/experimental/living-wallpaper.webp'],
       ['Roblox Custom Belt Maker · WIP', '/roblox-custom-belt-maker/', '/static/grug/experimental/roblox-custom-belt-maker.webp'],
       ['GRÜG FLATPACK · Experimental', '/grug-flatpack/', '/static/grug/experimental/grug-flatpack.webp'],

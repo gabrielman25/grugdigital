@@ -11,3 +11,8 @@ src/n64/*/*.z64
 # The phone check (docs/MOBILE.md)
 src/phone/out/
 src/phone/package-lock.json
+
+# Made from Roblox's own fitting files: never in this public repo
+static/wear/ugc.json
+*_With-Cages.fbx
+*Cage_Template.fbx

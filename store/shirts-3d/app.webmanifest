@@ -1,0 +1,42 @@
+{
+ "id": "/app/shirts-3d",
+ "name": "3D Shirt Maker",
+ "short_name": "3D Shirt Maker",
+ "description": "Pick a shape, swap its sleeves, collar, skirt and trims, choose the cloth and the colors, put your own words or picture on it, and see it on a character. Shuffle gives you a new one every time.",
+ "start_url": "/roblox-3d-shirt-maker/?app=shirts-3d",
+ "scope": "/roblox-3d-shirt-maker/",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#EFEFEF",
+ "theme_color": "#EFEFEF",
+ "icons": [
+  {
+   "src": "/store/shirts-3d/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/store/shirts-3d/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/store/shirts-3d/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "related_applications": [
+  {
+   "platform": "webapp",
+   "url": "https://grugdigital.com/store/shirts-3d/app.webmanifest"
+  },
+  {
+   "platform": "webapp",
+   "url": "https://grugdigital.com/static/grug/app.webmanifest"
+  }
+ ]
+}

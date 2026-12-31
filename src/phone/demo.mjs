@@ -6,7 +6,7 @@ import { chromium } from 'playwright-core'; import Chromium from '@sparticuz/chr
 const server = await serve(0), HOME = 'http://localhost:' + server.address().port, want = process.argv.slice(2);
 const b = await chromium.launch({ executablePath: process.env.CHROME || await Chromium.executablePath(), args: [...Chromium.args, '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--window-size=1500,1100'], headless: true });
 // what to press until a file comes, when the round Download button alone isn't enough
-const PRESS = { chains: ['#export', '.mk-btn:has-text("Save GLB")'], lanyards: ['#export', '.mk-btn:has-text("Save GLB")'], cursors: ['.mk-act[aria-label*=Download i]', 'button:has-text("Save for Studio")'], skyboxes: ['#go', 'button:has-text("Save all six")'], papercraft: ['button:has-text("Get my PDF")'] };
+const PRESS = { 'shirts-3d': ['#export', '#get-zip'], 'pants-3d': ['#export', '#get-zip'], chains: ['#export', '.mk-btn:has-text("Save GLB")'], lanyards: ['#export', '.mk-btn:has-text("Save GLB")'], cursors: ['.mk-act[aria-label*=Download i]', 'button:has-text("Save for Studio")'], skyboxes: ['#go', 'button:has-text("Save all six")'], papercraft: ['button:has-text("Get my PDF")'] };
 let wrong = 0;
 async function run(t, phone, state) {
   const x = await b.newContext(phone ? { viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 810 } }), g = await x.newPage(), files = [], errors = [];

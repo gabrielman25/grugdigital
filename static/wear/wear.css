@@ -1,0 +1,66 @@
+/* The 3D shirt and pants makers' own pieces, over the shared look in /static/grug/maker.css */
+body[data-wear=shirt]{--stage:var(--g-pink)}body[data-wear=pants]{--stage:var(--g-teal)}
+.mk-stage{touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
+#view{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;outline-offset:-8px!important;border-radius:var(--r)}
+#view:focus:not(:focus-visible),#view.pointer-focus{outline:0}.held #view{cursor:grabbing}
+#style{position:absolute;z-index:3;left:16px;top:76px}
+.mk-wait{background:color-mix(in srgb,var(--stage) 48%,var(--g-white))}
+#stage{cursor:grab}
+#groups,#spots{margin-bottom:14px}
+#ideas,#arts,#shapes,#sets{--cols:3}#patterns{--cols:4}
+.mk #ideas .thumb,.mk #shapes .thumb{aspect-ratio:1}.mk #patterns .thumb{aspect-ratio:1;border-radius:14px}
+.mk #patterns .caption{font-size:12px}
+#more{display:block;height:1px}
+.mk .thumb.dark{background:var(--g-ink)}.mk #arts .thumb canvas{inset:12%;width:76%;height:76%}
+.mk .thumb .none{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;color:var(--g-muted)}
+/* two or three colours side by side */
+.mk .thumb.split{background:linear-gradient(90deg,var(--a) 0 46%,var(--b) 0 76%,var(--c) 0)}
+.mk #sets .thumb{aspect-ratio:1.9;border-radius:14px}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slots button{border:0;border-radius:18px;background:transparent;padding:8px 12px 10px;display:grid;justify-items:center;gap:8px;font:750 13px/1 var(--g-font);color:var(--g-muted);min-width:76px;flex:1}
+.slots button i{width:44px;height:44px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--g-surface)}
+.slots button[aria-pressed=true]{background:var(--g-surface);color:var(--g-text)}.slots button[aria-pressed=true] i{box-shadow:0 0 0 3px var(--g-surface),0 0 0 6px var(--g-ink)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:10px 6px;justify-items:center}
+.swatches>*{width:38px;height:38px;border-radius:50%;border:0;padding:0;background:var(--c);box-shadow:0 0 0 2px var(--g-surface);position:relative;transition:transform .16s}
+.swatches>:hover{transform:scale(1.08)}.swatches [aria-pressed=true]{box-shadow:0 0 0 3px var(--g-surface),0 0 0 6px var(--g-ink)}
+.swatches label{display:grid;place-items:center;background:var(--g-surface);font-size:20px;cursor:pointer}.swatches label input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#sliders{margin-top:20px}#place{margin:0 0 16px}
+.mk-slide output{font:700 14px/1 var(--g-font);color:var(--g-muted);font-variant-numeric:tabular-nums}
+.own{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.own .mk-btn{padding:0 8px}
+.wide{width:100%}.mk-sheet .soft{background:var(--soft);min-height:52px;margin-top:12px}
+#words[open]{display:grid;gap:14px}#words .dialog-head{margin:0}
+.proof{border-radius:20px;overflow:hidden;background:var(--fabric,var(--soft))}.proof canvas{display:block;width:100%;height:auto;max-height:26dvh;object-fit:contain}
+#words .mk-input,#words .mk-fonts button{background:var(--soft)}
+@media(min-width:901px){#files{width:520px}}
+.shots{display:grid;grid-template-columns:1fr 1fr;border-radius:22px;overflow:hidden;background:color-mix(in srgb,var(--stage) 48%,var(--g-white));margin-bottom:16px}.shots canvas{display:block;width:100%;height:auto}
+#files .note{text-align:center}
+@media(max-width:760px){
+ #style{left:10px;top:62px}#style button{padding:8px 11px}
+ body.mk{--split:1.12fr}.mk-act{flex:none}
+ #groups button,#spots button{padding-inline:2px;font-size:12.5px}
+ .shots canvas{max-height:30dvh;object-fit:contain}
+}
+.mk-seg.wrap{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px;border-radius:22px;height:auto}.mk-seg.wrap button{flex:1 0 auto;padding-inline:12px}
+#partlist{--cols:3}#cloths{--cols:4}#partslide{margin:0 0 16px}.mk #partlist .thumb,.mk #cloths .thumb{aspect-ratio:1}.mk #cloths .thumb{border-radius:14px}.mk #cloths .caption{font-size:12px}
+.fitting{display:grid;gap:8px;padding:14px;border-radius:22px;background:var(--soft)}.fitting[hidden]{display:none}.fitting strong{font:800 16px/1.2 var(--g-font);text-align:center;margin-bottom:2px}.fitting .mk-btn{justify-content:flex-start;gap:12px;padding-left:12px}.fitting .mk-btn b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,currentColor 14%,transparent);font-size:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pair .mk-btn{padding-inline:8px}
+/* Loading. The ring turns, nothing blinks */
+.ring{display:block;width:26px;height:26px;color:var(--g-ink)}.ring svg{display:block;width:100%;height:100%;overflow:visible;animation:ring 1.1s linear infinite}
+.ring circle{fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round;opacity:.14}.ring circle+circle{opacity:1;stroke-dasharray:28 100}
+@keyframes ring{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.ring svg{animation-duration:4s}}
+.mk-wait{transition:opacity .2s}.mk-wait.gone{opacity:0;pointer-events:none}
+.mk-wait .ring{width:84px;height:84px}.mk-wait .ring circle{stroke-width:5}.mk-wait .ring circle+circle{stroke-dasharray:calc(8 + 84*var(--at,.06)) 100;transition:stroke-dasharray .5s ease-out}
+/* while the page starts: grey boxes where the pictures come */
+.bones{display:none}.bones i{display:block;aspect-ratio:1;border-radius:18px;background:color-mix(in srgb,var(--g-ink) 9%,transparent)}
+body.mk.starting #scroll{visibility:visible;overflow:hidden}.starting .bones{display:grid}.starting .mk-scroll>section{display:none}
+.starting .mk-tabs>button{background:none;color:var(--g-muted)}.mk.starting .mk-tabs .thumb{background:color-mix(in srgb,var(--g-ink) 9%,transparent)}.starting .mk-tabs canvas{visibility:hidden}
+.starting :is(.mk-top,#style,.mk-acts){opacity:.45}:is(.mk-top,#style,.mk-acts){transition:opacity .2s}
+/* a choice that isn't ready, and one that was pressed and is being made */
+.mk-tiles .tile{position:relative}.thumb>.ring{position:absolute;inset:0;margin:auto;opacity:0;pointer-events:none;transition:opacity .15s}
+.mk-tiles .tile .thumb canvas{transition:opacity .2s}
+.mk .mk-tiles .tile:disabled .thumb{background:color-mix(in srgb,var(--g-ink) 9%,transparent);transform:none}.mk .mk-tiles .tile:disabled .thumb canvas{opacity:0}.mk .mk-tiles .tile:disabled .caption{color:var(--g-muted)}
+.tile:disabled .ring{opacity:.55}.tile:not(:disabled):not(.working) .ring{visibility:hidden}
+.tile.working .ring{opacity:1;transition-delay:.15s}.mk .mk-tiles .tile.working .thumb canvas{opacity:.4;transition-delay:.15s}
+.spin{position:absolute;z-index:3;left:0;right:0;bottom:128px;margin:auto;width:52px;height:52px;padding:10px;border-radius:50%;background:var(--g-surface);opacity:0;pointer-events:none;transition:opacity .2s}.spin .ring{width:32px;height:32px}.busy .spin{opacity:1}
+@media(max-width:760px){.spin{bottom:88px;width:46px;height:46px}.spin .ring{width:26px;height:26px}}
