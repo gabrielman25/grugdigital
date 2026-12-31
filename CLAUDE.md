@@ -410,6 +410,8 @@ sliders, add it to the cart, and get everything as one zip of `.glb` files. No s
   file on itch.io. The cart checks it with `static/pack-shack/codes.js` and `license-table.js`. Those two are shared
   with other pages, so keep them byte for byte as they are and at that address. The table holds only fingerprints of the
   codes, through December 31, 2027: never put the key file or its secret in this repo.
+- **Cats** (December 2026) are added on top of the build, from `src/cats/`: 11 breeds made in code, 10 free designs like the other groups. After a new
+  build of this folder, run the two commands in `src/cats/site/README.md` to put them back.
 - The page fills the window (`overflow: hidden`), so the middleware's "Site directory" bar stays off it.
 
 ## Search and Google Images (`src/seo/`)

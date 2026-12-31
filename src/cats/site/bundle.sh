@@ -1,0 +1,4 @@
+#!/bin/sh
+# builds the pack's own files into site/files
+cd "$(dirname "$0")/.." && mkdir -p site/files && npx esbuild site/gen.js --bundle --minify --format=iife --target=es2022 --outfile=site/files/cats.js --log-level=error && node -e '
+const fs=require("fs"),A=fs.readFileSync("site/adapter.js","utf8");import("./site/adapter.js").then(M=>{const L=["cage.js","face.js","fur.js","coat.js","rig.js"].flatMap(f=>fs.readFileSync("src/"+f,"utf8").split("\n").map(s=>s.trim()).filter(s=>s.length>20&&s.length<150&&!s.startsWith("//")&&!s.startsWith("import")).slice(0,14));const props=Object.fromEntries(M.ids.map(i=>[M.prop(i),0]));fs.writeFileSync("site/files/cats.code.json",JSON.stringify({of:props,lines:[L]}));fs.writeFileSync("site/files/cats-code.json",JSON.stringify({texts:[["cat.js",A]],props,steps:{shape:0,paint:0,shadow:0}}))})'

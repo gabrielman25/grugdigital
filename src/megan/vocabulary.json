@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "categories": {
-    "category:animal": {"sense":"animal.1","groups":["Roblox Pets"],"pages":["/roblox-pet-maker/"]},
+    "category:animal": {"sense":"animal.1","groups":["Roblox Pets","Cats"],"pages":["/roblox-pet-maker/"]},
     "category:fish": {"sense":"fish.1","parent":"category:animal","facets":["habitat:aquatic"],"assets":["robloxpetfish"],"pages":["/aquarium-studio/"],"suggest":"robloxpetfish"},
     "category:shark": {"sense":"shark.1","parent":"category:fish","facets":["habitat:marine"]},
     "category:mammal": {"sense":"mammal.1","parent":"category:animal","assets":["robloxpetdog","robloxpetcat","robloxpetfox","robloxpetbunny","robloxpetlion","robloxpetmonkey","robloxpetelephant","robloxpetpig","robloxpetpanda","robloxpetbeaver","robloxpetdeer","robloxpetkoala","robloxpethog","robloxpettiger","robloxpetcow","robloxpetgiraffe","robloxpetpolar"]},
@@ -154,7 +154,7 @@
     "object:sushi": {"names":["sushi"],"sense":"sushi.1","asset":"msushi","depth":1},
     "object:cheese": {"names":["cheese"],"sense":"cheese.1","asset":"mcheese","depth":2},
     "object:dog": {"names":["dog","puppy","dog pet"],"sense":"dog.1","asset":"robloxpetdog","depth":4},
-    "object:cat": {"names":["cat","kitten","cat pet"],"sense":"cat.1","asset":"robloxpetcat","depth":3},
+    "object:cat": {"names":["cat","kitten","cat pet"],"sense":"cat.1","asset":"cathouse","depth":3},
     "object:fox": {"names":["fox","fox pet"],"sense":"fox.1","asset":"robloxpetfox","depth":2},
     "object:rabbit": {"names":["rabbit","bunny","bunny pet"],"sense":"rabbit.1","asset":"robloxpetbunny","depth":2},
     "object:toad": {"names":["toad"],"sense":"toad.1","asset":"monstertoad","depth":2,"closest":true},
