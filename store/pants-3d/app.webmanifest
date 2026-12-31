@@ -1,0 +1,42 @@
+{
+ "id": "/app/pants-3d",
+ "name": "3D Pants Maker",
+ "short_name": "3D Pants Maker",
+ "description": "Pick a shape, change the colors and the pattern, add patches, and see it on a character. Shuffle gives you a new pair every time.",
+ "start_url": "/roblox-3d-pants-maker/?app=pants-3d",
+ "scope": "/roblox-3d-pants-maker/",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#EFEFEF",
+ "theme_color": "#EFEFEF",
+ "icons": [
+  {
+   "src": "/store/pants-3d/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/store/pants-3d/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/store/pants-3d/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "related_applications": [
+  {
+   "platform": "webapp",
+   "url": "https://grugdigital.com/store/pants-3d/app.webmanifest"
+  },
+  {
+   "platform": "webapp",
+   "url": "https://grugdigital.com/static/grug/app.webmanifest"
+  }
+ ]
+}

@@ -213,6 +213,11 @@ the mark's link home, and put those back when a new build comes. `CREDITS.txt` h
 (`skins/kit/papercraft-*.js`) and pictures are all built from `src/minecraft/papercraft/` (read its README). It uses the sword and tool maker and the
 shield maker as they are in the repo: after a change to one of them, build it again.
 
+**The 3D shirt maker and the 3D pants maker** (`/roblox-3d-shirt-maker/`, `/roblox-3d-pants-maker/`, December 31, 2026, the owner's call: two single-purpose
+tools out of the Avatar Maker) are one app with two pages. Both are written by `src/roblox/wear-maker/build.py`; the code is `static/wear/`. The garments, the
+painter and the rig are read from `/avatar-maker/`, never copied, so a new garment goes there first, then `bake.mjs`. **A download is not a Marketplace layered
+clothing item** (it has no cages): say so, and don't claim it was tried in Roblox Studio until someone has. No KimiLAND here. Read `src/roblox/wear-maker/README.md`.
+
 **The people maker's name** (`/asset-studio/characters/`) is set in one place: `python3 src/brand/creator_name.py "<Name>"`
 writes it into the menu, the home page card and its picture words, `/directory/` and the page's own title. Run it with no
 name after copying in a new build of that page, to put the name back.
