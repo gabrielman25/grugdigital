@@ -71,6 +71,8 @@ export function fit(C, g, bones) {
   const outer = envelope(C, p, reach, g.idx, g.skirt);
   // the last few points still outside the cage go just inside it
   for (let r = 0, NO = normals(outer.P, C.T, C.weld); r < 2; r++) { const mv = new Map(); for (let i = 0; i < n; i++) { if (id[i] !== i) continue; const x = [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]]; if (around(outer.P, C.T, x) > .5) continue; const o = spot(C, outer.P, NO, x, reach.subarray(i * 5, i * 5 + 5)); if (o.h > -.01 && o.h < .08) mv.set(i, o.n.map(v => -v * (Math.max(o.h, 0) + .006))); } if (!mv.size) break; for (let i = 0; i < n; i++) { const q = mv.get(id[i]); if (q) for (let c = 0; c < 3; c++) p[i * 3 + c] += q[c]; } }
+  // two points that landed on the same spot by chance are moved apart by a hair, or their edges would count as one
+  for (let r = 0; r < 3; r++) { const at = new Map(), mv = new Set(); for (let i = 0; i < n; i++) { if (id[i] !== i) continue; const k = [0, 1, 2].map(c => Math.round(p[i * 3 + c] * 1e4)).join(); at.has(k) ? mv.add(i) : at.set(k, i); } if (!mv.size) break; for (let i = 0; i < n; i++) if (mv.has(id[i])) for (let c = 0; c < 3; c++) p[i * 3 + c] += N[id[i] * 3 + c] * 4e-4 * (lining[id[i]] ? -1 : 1); }
   const item = { ...g, p, n: N, bones, W, lining }; return { item, outer };
 }
 // points sewn together bend together, or a seam opens

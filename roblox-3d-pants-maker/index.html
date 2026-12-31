@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="/static/grug/grug.css?v=b6716381dd">
 <link rel="stylesheet" href="/static/grug/menu.css?v=665080db03">
 <link rel="stylesheet" href="/static/grug/maker.css?v=a19646f127">
-<link rel="stylesheet" href="/static/wear/wear.css?v=bd64950ae5">
+<link rel="stylesheet" href="/static/wear/wear.css?v=31528befa0">
 <link rel="preload" href="/avatar-maker/engines/painter.js" as="fetch" crossorigin>
 <script src="/static/grug/grug.js?v=376864da68" defer></script>
 <script src="/static/grug/menu.js?v=69e77dd90a" defer></script>
@@ -129,6 +129,6 @@
 (function(){var w=document.getElementById('wait'),said;function no(e){if(window.WEAR||said)return;said=1;var three=/No 3D|WebGL/i.test(String(e&&(e.reason||e.message||e.error)||''));w.hidden=false;w.innerHTML='<span>'+(three?"This browser can't show 3D":"This didn't load")+'</span><button class="mk-btn ink" type="button">Try again</button>';w.lastChild.onclick=function(){location.reload()}}
 addEventListener('error',function(e){if(!e.target||e.target===window||(e.target.src||'').indexOf('/static/wear/')>0)no(e)},true);addEventListener('unhandledrejection',no)})()
 </script>
-<script type="module" src="/static/wear/wear.js?v=bd64950ae5"></script>
+<script type="module" src="/static/wear/wear.js?v=31528befa0"></script>
 </body>
 </html>
