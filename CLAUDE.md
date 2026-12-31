@@ -218,7 +218,7 @@ tools out of the Avatar Maker) are one app with two pages. Both are written by `
 the 22 painted ones are read from `/avatar-maker/`, never copied; everything else (dresses, armor, coats, flares, skirts and any mix of parts) is made on the spot by
 `make.js` and `cloth.js` from the lists in `recipes.js`. **The UGC download is Roblox layered clothing with both cages, but nothing of Roblox's may be on this site or
 in this repo**: the visitor drops in Roblox's own mannequin file once. Never commit `static/wear/ugc.json`, a cage or a mannequin. Don't claim a file was tried in
-Roblox Studio, or that Roblox will accept it, until someone has done it. No KimiLAND here. Read `src/roblox/wear-maker/README.md`.
+Roblox Studio, or that Roblox will accept it, until someone has done it. No KimiLAND here. **No faces on the people, and nothing can be pressed before it works** (the owner's calls). Read `src/roblox/wear-maker/README.md`.
 
 **The people maker's name** (`/asset-studio/characters/`) is set in one place: `python3 src/brand/creator_name.py "<Name>"`
 writes it into the menu, the home page card and its picture words, `/directory/` and the page's own title. Run it with no

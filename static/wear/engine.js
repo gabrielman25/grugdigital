@@ -7,7 +7,7 @@ import { Model, tangents } from '/avatar-maker/creator/binary.mjs';
 import { assemble } from '/avatar-maker/creator/rig.mjs';
 import { sceneKit, loadBytes, T } from '/avatar-maker/creator/scene.mjs';
 import { zipSync, strToU8 } from '/avatar-maker/engines/tools.mjs';
-const { search } = new URL(import.meta.url), { build, fill } = await import('./make.js' + search);
+const { search } = new URL(import.meta.url), { fill } = await import('./make.js' + search);
 export { Kit3D, sceneKit, T };
 
 const ENG = '/avatar-maker/engines/', once = {};
@@ -20,8 +20,12 @@ export { fill };
 /* a garment made from parts goes by its recipe. The mesh only depends on some of it, so two that differ in cloth share one */
 export const nameOf = d => d.p.make ? 'Made:' + JSON.stringify(d.p.make) : d.name;
 const recipe = name => name.startsWith('Made:') ? JSON.parse(name.slice(5)) : null, cutOf = name => { const m = recipe(name); if (!m) return name; const { mat, pocket, id, ...o } = fill(m); o.extra = o.extra.filter(e => e !== 'trim' && e !== 'stripe').sort(); return 'Made:' + JSON.stringify(o); };
-const cuts = new Map(); export function cut(name) { name = cutOf(name); if (!cuts.has(name)) { cuts.set(name, build(recipe(name))); if (cuts.size > 40) cuts.delete(cuts.keys().next().value); } return cuts.get(name); }
-const made = new Map(); function madeBytes(name) { name = cutOf(name); if (!made.has(name)) { made.set(name, get(ENG + 'garments/Hoodie.glb').then(buf => { const m = new Model(new Uint8Array(buf)), g = cut(name), bones = m.j.skins[0].joints.map(i => m.j.nodes[i].name), of = g.bones.map(b => bones.indexOf(b)); for (const k of ['images', 'textures', 'materials', 'samplers']) m.j[k] = []; m.writeGeometry(0, { p: g.p, n: g.n, uv: g.uv, idx: g.idx, joints: g.joints.map(b => of[b]), weights: g.weights }); return m.finish(); })); if (made.size > 40) made.delete(made.keys().next().value); } return made.get(name); }
+// The cutting happens in a worker (below); the meshes that came back are kept here
+const cuts = new Map(), coming = new Map(), shelve = (key, g) => { cuts.set(key, g); if (cuts.size > 60) cuts.delete(cuts.keys().next().value); return g; };
+export function shape(name, hand = front) {
+  const key = cutOf(name); if (cuts.has(key)) return Promise.resolve(cuts.get(key)); if (hand === front || !coming.has(key)) { const job = { make: recipe(name), key, geo: true }, c = hand.ask(job).catch(() => rest(400).then(() => hand.ask(job))).then(r => shelve(key, r.g)).finally(() => { if (coming.get(key) === c) coming.delete(key); }); coming.set(key, c); } return coming.get(key);
+}
+const made = new Map(); function madeBytes(name) { name = cutOf(name); if (!made.has(name)) { made.set(name, Promise.all([get(ENG + 'garments/Hoodie.glb'), shape(name)]).then(([buf, g]) => { const m = new Model(new Uint8Array(buf)), bones = m.j.skins[0].joints.map(i => m.j.nodes[i].name), of = g.bones.map(b => bones.indexOf(b)); for (const k of ['images', 'textures', 'materials', 'samplers']) m.j[k] = []; m.writeGeometry(0, { p: g.p, n: g.n, uv: g.uv, idx: g.idx, joints: g.joints.map(b => of[b]), weights: g.weights }); return m.finish(); })); if (made.size > 40) made.delete(made.keys().next().value); } return made.get(name); }
 // Below the armpit the side of a shirt must follow the body and the sleeve the arm. Some points there held on to both, and a moving arm pulled the side open.
 function hang(d, bones) {
   const n = d.p.length / 3, X = i => d.p[i * 3], Y = i => d.p[i * 3 + 1], body = bones.map(b => /Torso/.test(b)), chest = bones.indexOf('UpperTorso'); 
@@ -66,61 +70,68 @@ export async function printPicture(id) {
   const b = await createImageBitmap(new Blob([from64(all[id])], { type: 'image/png' })), c = canvas(b.width, b.height); c.getContext('2d').drawImage(b, 0, 0); b.close(); return c;
 }
 
-/* ---------- the painter: one worker, one job at a time, the garment on show before any thumbnail ---------- */
-// The painter only takes the settings it was given as "free". Wrinkles, rips and stripes work just as well on the finished meshes, so they are let through.
-const LOCK = 'for(let h of a)h in L&&(n[h]=L[h]);', OPEN = 'for(let h of[...a,"folds","bfolds","rips","stripe"])h in L&&(n[h]=L[h]);';
+/* ---------- the painters. A visitor's click never stands behind a thumbnail ---------- */
+// The old painter is read as it is, with three changes made on the way in. 1: it only takes the settings it was given as "free"; wrinkles, rips and stripes work just as well on
+// the finished meshes, so they are let through. 2: it builds fifteen graphics programs at its start and uses three of them here. Building one can take a graphics card seconds,
+// and all 3D on the page stands still meanwhile, so the others wait until something asks for them. 3: it looks whether the three are built instead of standing in line for them.
+const PATCH = [['for(let h of a)h in L&&(n[h]=L[h]);', 'for(let h of[...a,"folds","bfolds","rips","stripe"])h in L&&(n[h]=L[h]);'],
+  ['prog(L,e,o){', 'prog(L,e,o){let t=this.g,r,q;const go=()=>{if(r)return;r=t.createProgram();for(const[s,i]of[[t.VERTEX_SHADER,L],[t.FRAGMENT_SHADER,e]]){const l=t.createShader(s);t.shaderSource(l,i);t.compileShader(l);t.attachShader(r,l)}t.linkProgram(r)},end=()=>{if(q)return q;go();if(!t.getProgramParameter(r,t.LINK_STATUS))throw new Error(o+": "+t.getProgramInfoLog(r));const a={},n=t.getProgramParameter(r,t.ACTIVE_UNIFORMS);for(let s=0;s<n;s++){const i=t.getActiveUniform(r,s);a[i.name.replace("[0]","")]=t.getUniformLocation(r,i.name)}return q={p:r,u:a}};if(/^(pattern|ao15|normal15)$/.test(o)){go();(self.BUILT||=[]).push([t,r])}return{get p(){return end().p},get u(){return end().u}}}prog9(L,e,o){'],
+  ['try{let L=lr(', 'try{wL();for(const[t,r]of self.BUILT||[]){const x=t.getExtension("KHR_parallel_shader_compile");while(x&&!t.isContextLost()&&!t.getProgramParameter(r,x.COMPLETION_STATUS_KHR))await new Promise(k=>setTimeout(k,40))}self.BUILT=[];let L=lr(']];
 let worker = null, source = null, done = 0, turn = 0, frames = new Set(), pics = new Set();
 async function start() {
-  source ??= get(ENG + 'painter.js').then(b => { const s = new TextDecoder().decode(b); return s.includes(LOCK) ? URL.createObjectURL(new Blob([s.replace(LOCK, OPEN)], { type: 'text/javascript' })) : ENG + 'painter.js'; });
+  source ??= get(ENG + 'painter.js').then(b => { let s = new TextDecoder().decode(b), n = 0; for (const [from, to] of PATCH) if (s.includes(from)) { s = s.replace(from, () => to); n++; } return n ? URL.createObjectURL(new Blob([s], { type: 'text/javascript' })) : ENG + 'painter.js'; });
   worker = new Worker(await source); frames = new Set(); pics = new Set(); done = 0;
 }
 function stop() { worker?.terminate(); worker = null; }
-let maker = null, asked = 0; const wants = new Map(), sent = new Set();
-function hands() { if (maker) return maker; maker = new Worker(new URL('./cloth-worker.js' + search, import.meta.url), { type: 'module' }); sent.clear(); maker.onmessage = ({ data }) => { const w = wants.get(data.id); if (!w) return; wants.delete(data.id); clearTimeout(w.t); data.err ? w.no(Error(data.err)) : w.ok(data); }; maker.onerror = e => { for (const w of wants.values()) w.no(Error(e.message || 'The painter stopped')); wants.clear(); maker?.terminate(); maker = null; }; return maker; }
-const ask = (o, ms = 90000) => new Promise((ok, no) => { const id = ++asked, w = hands(); wants.set(id, { ok, no, t: setTimeout(() => { wants.delete(id); no(Error('That took too long')); }, ms) }); w.postMessage({ id, ...o }); });
-const rgb = c => { const h = Kit3D.COLORS[c] || c; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); };
-async function paintMade({ name, p, size }) {
-  const top = recipe(name).kind === 'top', prints = []; hands(); for (const { img } of p.pics || []) if (!sent.has(img)) { const c = await printPicture(img), k = Math.min(1, 640 / Math.max(c.width, c.height)), s = canvas(Math.round(c.width * k), Math.round(c.height * k)), x = s.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, s.width, s.height); prints.push({ id: img, w: s.width, h: s.height, d: x.getImageData(0, 0, s.width, s.height).data }); sent.add(img); }
-  return ask({ make: recipe(name), size, prints, look: { c: { main: rgb(top ? p.t1 : p.b1), trim: rgb(top ? p.t2 : p.b2), soft: rgb(p.t3), metal: rgb(p.t4 || '#cfd5dd') }, pat: top ? p.pat : p.bpat, size: p.size || 1, folds: (top ? p.folds : p.bfolds) ?? 1, pics: p.pics || [] } });
+// a worker for the clothes made from parts. One that doesn't answer is replaced
+let asked = 0; const rest = ms => new Promise(r => setTimeout(r, ms));
+class Hand {
+  wants = new Map(); sent = new Set(); w = null;
+  open() {
+    if (this.w) return; const w = this.w = new Worker(new URL('./cloth-worker.js' + search, import.meta.url), { type: 'module' }); this.sent.clear();
+    w.onmessage = ({ data }) => { const j = this.wants.get(data.id); if (!j) return; this.wants.delete(data.id); clearTimeout(j.t); data.err ? j.no(Error(data.err)) : j.ok(data); if (data.dead && this.w === w) this.shut(data.err); }; w.onerror = e => { if (this.w === w) this.shut(e.message || 'The painter stopped'); };
+  }
+  shut(why) { this.w?.terminate(); this.w = null; const l = [...this.wants.values()]; this.wants.clear(); for (const j of l) { clearTimeout(j.t); j.no(Error(why)); } }
+  ask(o, ms = 40000) { this.open(); return new Promise((ok, no) => { const id = ++asked; this.wants.set(id, { ok, no, t: setTimeout(() => this.shut('That took too long'), ms) }); this.w.postMessage({ id, ...o }); }); }
 }
-async function paint({ name, p, size }) {
-  if (name.startsWith('Made:')) return paintMade({ name, p, size });
+const front = new Hand(), fitter = new Hand(), backs = Array.from({ length: (navigator.hardwareConcurrency || 4) > 5 ? 2 : 1 }, () => new Hand());      // the front one only does what is on show
+front.open();
+const rgb = c => { const h = Kit3D.COLORS[c] || c; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); };
+async function paintMade({ name, p, size }, hand) {
+  const top = recipe(name).kind === 'top', prints = []; hand.open(); for (const { img } of p.pics || []) if (!hand.sent.has(img)) { const c = await printPicture(img), k = Math.min(1, 640 / Math.max(c.width, c.height)), s = canvas(Math.round(c.width * k), Math.round(c.height * k)), x = s.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, s.width, s.height); prints.push({ id: img, w: s.width, h: s.height, d: x.getImageData(0, 0, s.width, s.height).data }); hand.sent.add(img); }
+  const key = cutOf(name), m = await hand.ask({ make: recipe(name), key, geo: !cuts.has(key), size, prints, look: { c: { main: rgb(top ? p.t1 : p.b1), trim: rgb(top ? p.t2 : p.b2), soft: rgb(p.t3), metal: rgb(p.t4 || '#cfd5dd') }, pat: top ? p.pat : p.bpat, size: p.size || 1, folds: (top ? p.folds : p.bfolds) ?? 1, pics: p.pics || [] } });
+  if (m.g) shelve(key, m.g); return m;
+}
+async function paintOld({ name, p, size }) {
   if (worker && done >= 60) stop();                       // a fresh start now and then gives the graphics memory back
   if (!worker) await start();
   if (!frames.has(name)) { const buf = (await get(ENG + 'garments/' + name + '.bin')).slice(0); worker.postMessage({ frame: name, buf }, [buf]); frames.add(name); }
   for (const { img } of p.pics || []) if (!pics.has(img)) { const c = await createImageBitmap(await printPicture(img)); worker.postMessage({ pic: img, c }, [c]); pics.add(img); }
   const id = ++turn, w = worker;
   const m = await new Promise((ok, no) => {
-    const t = setTimeout(() => no(Error('The painter took too long')), 90000), end = f => v => { clearTimeout(t); f(v); };
+    const t = setTimeout(() => no(Error('The painter took too long')), done ? 60000 : 240000), end = f => v => { clearTimeout(t); f(v); };      // its first picture builds the programs: starting over would only build them again
     w.onerror = e => end(no)(Error(e.message || 'The painter stopped'));
     w.onmessage = ({ data }) => data.id === id && (data.err ? end(no)(Error(data.err)) : end(ok)(data));
     w.postMessage({ id, name, look: p, opt: { size } });
   });
-  done++;
-  return m;
+  done++; if (blank(m.normal)) throw Error('Empty picture'); return m;
 }
 // A lost graphics context still answers, with an empty picture. Every garment has seams, so a flat normal map means: start over.
 function blank(bitmap) {
   const c = canvas(48), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = false; x.drawImage(bitmap, 0, 0, 48, 48);
   const d = x.getImageData(0, 0, 48, 48).data; for (let i = 4; i < d.length; i += 4) if (d[i] !== d[0] || d[i + 1] !== d[1]) return false; return true;
 }
-// Two lanes, because the painted garments and the ones made from parts have a worker each: neither waits for the other.
-const lanes = { old: { main: null, queue: [], busy: false }, made: { main: null, queue: [], busy: false } }, laneOf = name => name.startsWith('Made:') ? lanes.made : lanes.old;
-async function pump(L) {
-  if (L.busy) return; L.busy = true;
-  while (L.main || L.queue.length) {
-    const job = L.main || L.queue.shift(); if (job === L.main) L.main = null;
-    if (job.gone?.()) { job.ok(null); continue; }
-    for (let go = 0; go < 2; go++) {
-      try { const m = await paint(job); if (L === lanes.old && blank(m.normal)) throw Error('Empty picture'); job.ok(m); break; }
-      catch (e) { if (L === lanes.old) stop(); if (go) job.no(e); }
-    }
-  }
-  L.busy = false;
-}
-export const paintNow = (name, p, size) => new Promise((ok, no) => { for (const l of Object.values(lanes)) { l.main?.ok(null); l.main = null; } const L = laneOf(name); L.main = { name, p, size, ok, no }; pump(L); });          // the newest wins, an older one that hasn't begun is dropped
-export const paintLater = (name, p, size, gone) => new Promise((ok, no) => { const L = laneOf(name); L.queue.push({ name, p, size, gone, ok, no }); pump(L); });
-export const paintBusy = () => !!(lanes.old.main || lanes.made.main);
+// What waits, for each kind: what is on show, the same one sharp, and the thumbnails. While the page is busy with a click (hurry) no thumbnail begins.
+const lane = () => ({ main: null, fine: null, queue: [] }), lanes = { old: lane(), made: lane() }, laneOf = name => name.startsWith('Made:') ? lanes.made : lanes.old; let rush = false;
+const small = L => { while (!rush && L.queue.length) { const j = L.queue.shift(); if (!j.gone?.()) return j; j.ok(null); } return null; }, take = (L, k) => { const j = L[k]; L[k] = null; return j; };
+const crew = [{ next: () => take(lanes.made, 'main'), paint: j => paintMade(j, front) }, ...backs.map(h => ({ next: () => take(lanes.made, 'fine') || small(lanes.made), paint: j => paintMade(j, h) })),
+  { next: () => take(lanes.old, 'main') || take(lanes.old, 'fine') || small(lanes.old), paint: paintOld, fail: stop }];
+async function run(c) { if (c.busy) return; c.busy = true; for (let j; j = c.next();) for (let go = 0; go < 2; go++) try { j.ok(await c.paint(j)); break; } catch (e) { c.fail?.(); if (go) j.no(e); else await rest(400); } c.busy = false; }
+const pump = () => crew.forEach(run);
+const put = (k, name, p, size) => new Promise((ok, no) => { for (const l of Object.values(lanes)) { l[k]?.ok(null); l[k] = null; } laneOf(name)[k] = { name, p, size, ok, no }; pump(); });      // the newest wins, an older one that hasn't begun is dropped
+export const paintNow = (name, p, size) => put('main', name, p, size), paintFine = (name, p, size) => put('fine', name, p, size);
+export const paintLater = (name, p, size, gone) => new Promise((ok, no) => { laneOf(name).queue.push({ name, p, size, gone, ok, no }); pump(); });
+export const hurry = on => { rush = on; if (!on) pump(); };
 
 /* ---------- from the painter's three pictures to what a material wears ---------- */
 const still = b => { const c = canvas(b.width, b.height); c.getContext('2d').drawImage(b, 0, 0); b.close(); return c; };
@@ -153,7 +164,7 @@ const DOT = from64('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8
 function shoes(scene) { scene.updateMatrixWorld(true); scene.traverse(b => { const s = b.isBone && /^(Right|Left)[ _]?Leg$/.exec(b.name); if (!s) return; const at = b.getWorldPosition(new T.Vector3()), side = Math.sign(at.x) || (s[1] === 'Right' ? 1 : -1); for (const [lo, hi, w, c] of [[-3, -2.88, .53, '#f4f1ea'], [-2.9, -2.6, .515, '#26242b']]) { const p = [], n = [], y = [lo, hi]; for (const [a, d] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) { const u = (a + 1) % 3, v = (a + 2) % 3, q = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]; if (d < 0) q.reverse(); for (const [e, f] of q) { const t = [0, 0, 0]; t[a] = d; t[u] = e; t[v] = f; p.push(side * .5 + t[0] * w, y[(t[1] + 1) / 2], t[2] * w); const z = [0, 0, 0]; z[a] = d; n.push(...z); } }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); const m = new T.Mesh(g, new T.MeshStandardMaterial({ color: c, roughness: .7 })); m.name = 'Body_Shoe'; scene.add(m); m.updateMatrixWorld(true); b.attach(m); } }); }
 export async function onBody(person, kind, name) {
-  const [raw, model] = await Promise.all([get('/static/wear/bodies/' + person + '-' + kind + '.glb'), shapeBytes(name)]);
+  const [raw, model] = await Promise.all([get('/static/wear/bodies/' + person + '-' + kind + '.glb' + search), shapeBytes(name)]);
   const part = { name, model, tex: { color: DOT, normal: DOT } };
   const out = assemble(new Uint8Array(raw), { rig: 'R6', top: kind === 'shirt' ? part : null, bottom: kind === 'pants' ? part : null });
   const glb = await loadBytes(out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength));
@@ -168,7 +179,8 @@ export async function onBody(person, kind, name) {
   if (kind === 'shirt' && m0 && ((m0.skirt || 'none') !== 'none' || m0.chest === 'plate')) shoes(glb.scene);
   // hair goes under a hood that is up
   if (m0?.collar === 'hoodup') for (const m of body) if (/^Body_Head/.test(m.name)) { const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const r = Math.hypot(x, z), k = r > .64 ? (.64 + Math.min(.03, (r - .64) * .1)) / r : 1; if (y > 2.1) y = 2.1 + Math.min(.06, (y - 2.1) * .12); if (y < 1.14 && r > .6) y = 1.14; p.setXYZ(i, x * k, y, z * k); } p.needsUpdate = true; m.geometry.computeVertexNormals(); }
-  sort(); return { glb, cloth, body };
+  let box = null; if (m0) { const g = await shape(name); box = [[9, 9, 9], [-9, -9, -9]]; for (let i = 0; i < g.p.length; i++) { box[0][i % 3] = Math.min(box[0][i % 3], g.p[i]); box[1][i % 3] = Math.max(box[1][i % 3], g.p[i]); } }
+  sort(); return { glb, cloth, body, box };
 }
 
 /* ---------- small pictures of a garment by itself ---------- */
@@ -186,8 +198,8 @@ function stride(d, bones) {
 async function stand(name) {
   name = cutOf(name); if (stands.has(name)) return stands.get(name); if (stands.size > 60) { const k = stands.keys().next().value; stands.get(k).mesh.geometry.dispose(); stands.delete(k); }
   const legs = recipe(name);
-  const m = new Model(await shapeBytes(name)), d = m.geometry(0), g = new T.BufferGeometry();
-  if (legs ? legs.kind === 'bottom' && legs.leg !== 'skirt' : /Pants|Jeans|Chinos|Joggers|Shorts/.test(name)) stride(d, m.j.skins[0].joints.map(i => m.j.nodes[i].name));
+  let d, bones; if (legs) { const c = await shape(name, backs[0]); d = { ...c }; bones = c.bones; } else { const m = new Model(await shapeBytes(name)); d = m.geometry(0); bones = m.j.skins[0].joints.map(i => m.j.nodes[i].name); } if (stands.has(name)) return stands.get(name); const g = new T.BufferGeometry();
+  if (legs ? legs.kind === 'bottom' && legs.leg !== 'skirt' : /Pants|Jeans|Chinos|Joggers|Shorts/.test(name)) stride(d, bones);
   g.setAttribute('position', new T.Float32BufferAttribute(d.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(d.n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(d.uv, 2)); g.setIndex(new T.Uint32BufferAttribute(d.idx, 1)); g.computeBoundingBox();
   const mesh = new T.Mesh(g, new T.MeshStandardMaterial()), box = g.boundingBox, s = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
   mesh.rotation.y = Math.PI; mesh.position.set(c.x, 0, c.z);
@@ -324,6 +336,6 @@ export async function haveCage() { if (cage) return true; try { cage = await sto
 export async function addCage(file) { const { readFile } = await import('./cage.js' + search); cage = await readFile(await file.arrayBuffer()); told = null; try { await store('readwrite', s => s.put(cage, 'cage')); } catch {} }
 export const wearAs = name => { const m = recipe(name); if (!m) return Kit3D.garment(name).kind === 'top' ? (/Jacket|Blazer/.test(name) ? 'Jacket' : /Hoodie|Sweater/.test(name) ? 'Sweater' : name === 'TShirt' ? 'T-Shirt' : 'Shirt') : /Skirt/.test(name) ? 'Dress Skirt' : /Shorts/.test(name) ? 'Shorts' : 'Pants'; const f = fill(m); return f.kind === 'bottom' ? (f.leg === 'skirt' ? 'Dress Skirt' : f.long < .45 ? 'Shorts' : 'Pants') : !['none', 'lames'].includes(f.skirt) && f.mat !== 'chainmail' ? 'Dress Skirt' : f.front === 'open' || f.front === 'double' || f.chest !== 'plain' || f.long > .75 || ['lapel', 'shawl'].includes(f.collar) || ['metal', 'chainmail', 'scales'].includes(f.mat) ? 'Jacket' : f.collar === 'hood' || f.collar === 'hoodup' || f.mat === 'knit' ? 'Sweater' : f.sleeve === 'short' || f.sleeve === 'none' || f.sleeve === 'cap' ? 'T-Shirt' : 'Shirt'; };
 export async function ugc(name, title, set, ps1) {
-  if (!await haveCage()) throw Error('No cage'); const g = name.startsWith('Made:') ? cut(name) : null, m = new Model(g ? await shapeBytes(name) : new Uint8Array(await get(ENG + 'garments/' + name + '.glb'))), d = m.geometry(0), bones = m.j.skins[0].joints.map(i => m.j.nodes[i].name), tex = await textures(set, ps1), id = title.replace(/\W/g, '');
-  const w = hands(), r = await ask({ fit: true, cage: told === w ? null : cage, name: id, bones, tex, g: { p: Float32Array.from(d.p), n: Float32Array.from(d.n), uv: Float32Array.from(d.uv), idx: Uint16Array.from(d.idx), joints: Uint8Array.from(d.joints), weights: Float32Array.from(d.weights), lining: g?.lining, skirt: g ? g.skirt : name === 'Skirt' } }, 240000); told = w; return { blob: new Blob([r.bytes], { type: 'model/gltf-binary' }), test: r.test, as: wearAs(name), id };
+  if (!await haveCage()) throw Error('No cage'); const g = name.startsWith('Made:') ? await shape(name) : null, m = new Model(g ? await shapeBytes(name) : new Uint8Array(await get(ENG + 'garments/' + name + '.glb'))), d = m.geometry(0), bones = m.j.skins[0].joints.map(i => m.j.nodes[i].name), tex = await textures(set, ps1), id = title.replace(/\W/g, '');
+  const w = fitter; w.open(); const r = await w.ask({ fit: true, cage: told === w.w ? null : cage, name: id, bones, tex, g: { p: Float32Array.from(d.p), n: Float32Array.from(d.n), uv: Float32Array.from(d.uv), idx: Uint16Array.from(d.idx), joints: Uint8Array.from(d.joints), weights: Float32Array.from(d.weights), lining: g?.lining, skirt: g ? g.skirt : name === 'Skirt' } }, 240000); told = w.w; return { blob: new Blob([r.bytes], { type: 'model/gltf-binary' }), test: r.test, as: wearAs(name), id };
 }

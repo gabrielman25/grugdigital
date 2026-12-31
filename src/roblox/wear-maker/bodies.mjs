@@ -28,6 +28,8 @@ for(const [name,skin,head,hair,color] of people)for(const kind of ['shirt','pant
   const m=new Model(pre.raw),j=m.j;
   j.animations=(j.animations||[]).filter(a=>['Idle_Loop','Walk_Loop','Dance_Loop'].includes(a.name));
   for(const im of j.images){const raw=m.parts[im.bufferView],bmp=await createImageBitmap(new Blob([raw],{type:im.mimeType}));const c=S.canvas(bmp.width,bmp.height);c.getContext('2d').drawImage(bmp,0,0);
+   // no faces on these pages (the owner's call, December 31, 2026): the skin and the hair's color square stay, the drawing goes
+   if(/Face/.test(im.name)){const x=c.getContext('2d'),at=(u,v)=>`rgb(${[...x.getImageData(u,v,1,1).data].slice(0,3)})`,w=c.width,h=c.height,skin=at(w>>1,h*3>>2),hair=at(4,h-5);x.fillStyle=skin;x.fillRect(0,0,w,h);x.fillStyle=hair;x.fillRect(0,h-64,64,64);im.name='Blank'}
    const b=new Uint8Array(await(await new Promise(ok=>c.toBlob(ok,'image/webp',.92))).arrayBuffer());m.parts[im.bufferView]=b;im.mimeType='image/webp';im.name=(im.name||'')+' '+bmp.width+'x'+bmp.height}
   const u=m.finish();let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));
   return {b:btoa(s),im:j.images.map(i=>i.name),n:j.nodes.map(n=>n.name),clips:j.animations.map(a=>a.name)}},[name,skin,head,hair,color,kind]);

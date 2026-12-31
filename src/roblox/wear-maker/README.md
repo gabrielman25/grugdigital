@@ -52,4 +52,19 @@ licence. So the visitor gets the Classic mannequin from create.roblox.com/docs/a
 Not known yet, because nobody has tried it: whether Studio's importer and Accessory Fitting Tool take the file, and how it sits on other bodies. Say so on the page
 until someone has. Armor has no accessory type of its own: tops go in as Jacket, legs as Pants, dresses and skirts as Dress Skirt.
 
+## How it stays quick (December 31, 2026)
+
+The owner's test found clicks that did nothing for minutes. A thumbnail's job reached the worker while its files were still loading, was lost, and everything behind it waited
+90 seconds for the answer. So:
+
+- **A worker sets `onmessage` before it waits for anything.** A worker that doesn't answer or misses a file is replaced and asked again.
+- **What the visitor pressed has its own worker** (`front` in `engine.js`). Thumbnails and the sharp picture go to other ones, and no thumbnail begins while a click is being made (`hurry`).
+- **The page opens on a garment made from parts** (`first` in `facts.json`), which needs no graphics programs. The painter of the older garments comes up afterwards and builds
+  only the three programs it needs.
+- **The start shapes' pictures are baked** (`pics/*-made.webp`): bake them again (`node bake.mjs shirt-made pants-made`) after a change to a shape, its paint or its place in the list.
+- **Nothing can be pressed before it works** (the owner's rule): `body.starting` and `inert` until the garment stands there, then each tile stays a grey box with a ring and
+  `disabled` until its picture is drawn. A press that takes a moment shows the ring on the tile and on the stage.
+
+The six people have no faces (the owner's call): `bodies.mjs` leaves the drawing out.
+
 After a change: `python3 src/roblox/wear-maker/build.py && python3 src/brand/stamp.py`, then the check in docs/MOBILE.md.

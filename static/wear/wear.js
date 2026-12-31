@@ -2,10 +2,12 @@
    painted garment (what a control changes on it) and the baked thumbnails in facts.json, written by src/roblox/wear-maker/bake.mjs. A design is { name, p }: a painted
    garment by its name, or name 'Made' with its parts in p.make, which recipes.js lists. */
 const { search } = new URL(import.meta.url); { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) throw Error('No 3D'); g.getExtension('WEBGL_lose_context')?.loseContext(); }
+const at = v => document.getElementById('wait').style.setProperty('--at', v); at(.12);          // how far the loading ring is
 const E = await import('./engine.js' + search), RC = await import('./recipes.js' + search), [facts, pieces] = await Promise.all(['/static/wear/facts.json' + search, '/avatar-maker/engines/pieces.json'].map(u => fetch(u).then(r => r.json())));
+at(.4);
 const { Kit3D, T } = E, $ = id => document.getElementById(id), all = (q, el = document) => [...el.querySelectorAll(q)], icon = n => `<i data-g-icon="${n}" aria-hidden="true"></i>`;
 const KIND = document.body.dataset.wear, SHIRT = KIND === 'shirt', PAT = SHIRT ? 'pat' : 'bpat', MAIN = SHIRT ? 't1' : 'b1', KEY = 'grug.wear.' + KIND + '.v1';
-const LIST = E.garments(KIND), SHAPES = RC.SHAPES[KIND], plainTitle = n => ({ SportShorts: 'Sport shorts' })[n] || LIST.find(g => g.name === n)?.title, title = d => { d = typeof d === 'string' ? { name: d } : d; return d.p?.make ? RC.title(KIND, d.p.make.id) || plainTitle(d.p.make.id) || 'Design' : plainTitle(d.name); };
+const LIST = E.garments(KIND), SHAPES = RC.SHAPES[KIND], IDS = Object.keys(SHAPES), plainTitle = n => ({ SportShorts: 'Sport shorts' })[n] || LIST.find(g => g.name === n)?.title, title = d => { d = typeof d === 'string' ? { name: d } : d; return d.p?.make ? RC.title(KIND, d.p.make.id) || plainTitle(d.p.make.id) || 'Design' : plainTitle(d.name); };
 facts.ideas = { [KIND]: pieces.filter(d => LIST.some(g => g.name === d.name)) };           // the Avatar Maker's own finished designs
 const JACKETS = ['DenimJacket', 'BomberJacket', 'VarsityJacket', 'BikerJacket', 'PufferJacket', 'TrackJacket', 'Blazer'], KINDS = { SportShorts: 'Shorts', Shorts: 'Shorts', Skirt: 'Skirts' }, groupOf = n => SHIRT ? (JACKETS.includes(n) ? 'Jackets' : 'Shirts') : KINDS[n] || 'Long';
 const GROUPS = Object.fromEntries((SHIRT ? ['All', 'Shirts', 'Jackets', 'Dresses', 'Armor'] : ['All', 'Long', 'Shorts', 'Skirts', 'Armor']).map(g => [g, { made: Object.keys(SHAPES).filter(k => g === 'All' || RC.group(KIND, k) === g), painted: LIST.map(l => l.name).filter(n => g === 'All' || groupOf(n) === g) }]));
@@ -44,15 +46,15 @@ const save = idle(() => {
 const load = async src => { const i = new Image(); i.src = src; await i.decode(); const c = E.canvas(i.naturalWidth, i.naturalHeight); c.getContext('2d').drawImage(i, 0, 0); return c; };
 for (const id in mine) try { E.addPrint(id, await load(mine[id])); } catch { delete mine[id]; }
 if (now) now.p.pics = (now.p.pics || []).filter(x => !x.img.startsWith('my-') || mine[x.img]);
-now ??= idea(facts.first[KIND]);
+now ??= RC.start(KIND, facts.first[KIND]);
 
 /* ---------- the stage ---------- */
 const view = $('view'), stage = $('stage'), kit = E.sceneKit(view), cam = { yaw: -18, pitch: 6, zoom: 1 }, to = { ...cam }; let body = null, shown = '', set = null, raf = 0, last = 0, walking = false;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const FRAME = SHIRT ? { worn: [.6, 4.7, 5], alone: [.12, 2.9, 5.4] } : { worn: [-1.62, 3.5, 3.6], alone: [-1.62, 2.7, 3] };
 function resize() { const w = view.clientWidth, h = view.clientHeight; if (w && h) { kit.size(w, h, Math.min(devicePixelRatio || 1, 2)); draw(); } }
-let frames = { of: '' }; function frame() { const of = shown + alone; if (frames.of === of) return frames; frames = { of, box: FRAME[alone ? 'alone' : 'worn'], ground: !SHIRT && !alone }; if (!now.p.make) return frames;
-  const g = E.cut(E.nameOf(now)), lo = [9, 9, 9], hi = [-9, -9, -9]; for (let i = 0; i < g.p.length; i += 3) for (const a of [0, 1, 2]) { lo[a] = Math.min(lo[a], g.p[i + a]); hi[a] = Math.max(hi[a], g.p[i + a]); }
+let frames = { of: '' }; function frame() { const of = shown + alone; if (frames.of === of) return frames; frames = { of, box: FRAME[alone ? 'alone' : 'worn'], ground: !SHIRT && !alone }; if (!body?.box) return frames;
+  const [lo, hi] = body.box;
   if (alone) frames.box = [(lo[1] + hi[1]) / 2, (hi[1] - lo[1]) * 1.12 + .2, (hi[0] - lo[0]) * 1.14]; else { const low = SHIRT ? (lo[1] < -1.25 ? Math.min(-2.2, lo[1] - .12 - hi[2] * .24) : -1.75) : Math.min(-3.37, -3.02 - hi[2] * .24), high = SHIRT ? 2.95 : Math.max(.13, hi[1] + .4); frames.box = [(low + high) / 2, high - low, Math.max(SHIRT ? 5 : 3.6, (hi[0] - lo[0]) * 1.15)]; frames.ground ||= SHIRT && lo[1] < -2.6; } return frames; }
 function look() {
   const H = view.clientHeight || 1, W = view.clientWidth || 1, small = innerWidth <= 760, low = small ? 82 : 128, high = small ? 26 : 34, room = Math.max(.4, 1 - (low + high) / H), { box: [mid, tall, wide], ground } = frame();
@@ -91,24 +93,30 @@ new ResizeObserver(resize).observe(view); document.addEventListener('visibilityc
 
 /* ---------- painting what is on show ---------- */
 const shapeKey = m => { const { mat, pocket, id, ...o } = m; return JSON.stringify({ ...o, extra: (o.extra || []).filter(e => e !== 'trim' && e !== 'stripe') }); };
-let round = 0, live = 512; const wait = $('wait');
-const fine = idle(async () => { const at = round, { name, p } = clone(now), m = await E.paintNow(E.nameOf({ name, p }), p, 1024).catch(() => null); if (m && at === round) { set = E.keep(m); set.of = JSON.stringify(now); dressed(); } }, 550);
+let round = 0, live = 512, begun = false; const wait = $('wait'), ring = wait.firstElementChild.outerHTML, LOADING = wait.innerHTML;
+let sharpen = 0; function fine() { clearTimeout(sharpen); sharpen = setTimeout(async () => { const mine = round, { name, p } = clone(now), m = await E.paintFine(E.nameOf({ name, p }), p, 1024).catch(() => null); if (m && mine === round) { set = E.keep(m); set.of = JSON.stringify(now); dressed(); } }, now.p.make ? 450 : 1300); }
+// a click that takes a moment says so: a ring on the choice that was pressed and one on the stage
+let hit = null, hitAt = 0, work = 0; const spin = document.createElement('span'); spin.className = 'spin'; spin.innerHTML = ring; stage.append(spin);
+$('scroll').addEventListener('click', e => { hit = e.target.closest('.tile,.swatches>*,.slots button'); hitAt = performance.now(); }, true);
+function working(on) { clearTimeout(work); if (on) { all('.working').forEach(b => b.classList.remove('working')); if (hit && performance.now() - hitAt < 400) hit.classList.add('working'); hit = null; if (!stage.classList.contains('busy')) work = setTimeout(() => stage.classList.add('busy'), 220); } else { stage.classList.remove('busy'); all('.working').forEach(b => b.classList.remove('working')); } }
 let running = false, again = false;
 async function render() {
-  const at = ++round; save(); marks(); if (running) { again = true; return; } running = true; try { await renderNow(at); } finally { running = false; if (again) { again = false; render(); } }
+  round++; save(); marks(); clearTimeout(sharpen); if (begun) working(true); if (running) { again = true; return; } running = true; E.hurry(true);
+  try { do { again = false; await renderNow(round); } while (again); } finally { running = false; working(false); E.hurry(false); }
 }
-async function renderNow(at) {
+async function renderNow(mine) {
   const { name, p } = clone(now), id = E.nameOf({ name, p }), want = PEOPLE[person] + (p.make ? shapeKey(p.make) : name);
   try {
     const [m, b] = await Promise.all([E.paintNow(id, p, live), want === shown ? null : E.onBody(PEOPLE[person], KIND, id)]);
-    if (at !== round && (!m || b)) return;                 // something newer is on its way
+    if (mine !== round && b) return;                       // something newer is on its way
     if (m) { set = E.keep(m); set.of = JSON.stringify({ name, p }); }
     if (b) { kit.show(b.glb); body = b; shown = want; b.body.forEach(o => { o.castShadow = !SHIRT; }); clip(); parts(); }
-    dressed(); tabs(); wait.hidden = true; $('export').disabled = $('photo').disabled = false; if (at === round) fine();
+    dressed(); tabs(); if (begun) wait.hidden = true; $('export').disabled = $('photo').disabled = false; if (mine === round) fine();
   } catch (e) {
-    console.error(e); if (at !== round) return; wait.hidden = false; wait.innerHTML = '<span>This needs 3D graphics</span><button class="mk-btn ink" type="button">Try again</button>'; wait.lastChild.onclick = () => { wait.innerHTML = '<span>Loading</span>'; setTimeout(render); };
+    console.error(e); if (mine !== round) return; wait.hidden = false; wait.innerHTML = '<span>This didn\'t load</span><button class="mk-btn ink" type="button">Try again</button>'; wait.lastChild.onclick = () => { wait.innerHTML = LOADING; setTimeout(async () => { await render(); if (set) begin(); }); };
   }
 }
+function begin() { begun = true; document.body.classList.remove('starting'); all('[inert]').forEach(e => { e.inert = false; }); wait.classList.add('gone'); setTimeout(() => { wait.hidden = true; wait.classList.remove('gone'); }, 220); resize(); }
 function change(next, { quiet } = {}) { if (!quiet) { past.push(clone(now)); if (past.length > 60) past.shift(); } now = next; $('undo').disabled = !past.length; render(); }
 const edit = (f, o) => { const n = clone(now); f(n.p, n); change(n, o); };
 $('undo').onclick = () => { if (!past.length) return; now = past.pop(); $('undo').disabled = !past.length; panels(); render(); };
@@ -118,8 +126,13 @@ const sheets = {}; const sheet = n => sheets[n] ??= load('/static/wear/pics/' + 
 async function cell(name, i, c) { const s = await sheet(name), n = facts.cell; c.width = c.height = n; c.getContext('2d').drawImage(s, i % 8 * n, Math.floor(i / 8) * n, n, n, 0, 0, n, n); }
 function tile(box, label, bg, onclick, words = true) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'tile'; b.title = label; if (!words) b.setAttribute('aria-label', label);
-  b.innerHTML = '<span class="thumb"><canvas width="1" height="1" aria-hidden="true"></canvas></span>' + (words ? '<span class="caption"></span>' : ''); if (words) b.lastChild.textContent = label;
-  b.style.setProperty('--bg', bg); press(b, false); b.onclick = onclick; box.append(b); return b;
+  b.innerHTML = '<span class="thumb"><canvas width="1" height="1" aria-hidden="true"></canvas></span>' + (words ? '<span class="caption"></span>' : ''); if (words) b.querySelector('.caption').textContent = label;
+  b.firstChild.insertAdjacentHTML('beforeend', ring); b.style.setProperty('--bg', bg); press(b, false); b.onclick = onclick; b.disabled = true; box.append(b); return b;
+}
+// A choice can't be pressed before it works: it stays an empty tile with a ring until its picture is there and, for a painted garment (b.old), until the painter is up
+let warm = false; const open = b => { b.drawn = true; if (!b.old || warm) b.disabled = false; };
+async function fill(b, f) {
+  if (b.filling) return; b.filling = true; try { for (let t = 0; t < 3; t++) try { if (await f() === false) return false; open(b); return true; } catch (e) { if (t === 2) { console.warn(e); open(b); return true; } await new Promise(r => setTimeout(r, 500 * (t + 1))); } } finally { b.filling = false; }
 }
 const pic = b => b.querySelector('canvas');
 
@@ -129,18 +142,20 @@ const seen = new IntersectionObserver(l => l.forEach(e => { e.target.near = e.is
 // the finished designs first, a new kind and an old kind in turn, then ones nobody has seen
 function suggest(at) {
   const { made, painted } = GROUPS[group], old = order.filter(k => painted.includes(facts.ideas[KIND][k].name)), firsts = made.length + Math.min(old.length, group === 'All' ? 18 : 40), slotOf = old.length && made.length ? 2 : old.length ? 0 : 1;
-  if (at < firsts) { let m = 0, o = 0; for (let i = 0; ; i++) { const isMade = slotOf === 1 || (slotOf === 2 && (i % 3 !== 0 || o >= old.length) && m < made.length); if (i === at) { if (isMade) return RC.start(KIND, made[m]); const d = idea(old[o]); Object.defineProperty(d, 'baked', { value: old[o] }); return d; } isMade ? m++ : o++; } }
+  if (at < firsts) { let m = 0, o = 0; for (let i = 0; ; i++) { const isMade = slotOf === 1 || (slotOf === 2 && (i % 3 !== 2 || o >= old.length) && m < made.length); if (i === at) { const d = isMade ? RC.start(KIND, made[m]) : idea(old[o]); Object.defineProperty(d, 'baked', { value: isMade ? ['-made', IDS.indexOf(made[m])] : ['-ideas', old[o]] }); return d; } isMade ? m++ : o++; } }
   const names = [...made, ...(at % 3 ? [] : painted)]; return roll((names.length ? names : painted)[(at * 7 + base0) % (names.length || painted.length)], (base0 + at * 2719) % 1e9);
 }
 // a small picture of a design, made when it comes into view
 const album = new Map(); async function mini(d, to, b, size = 256) {
-  const id = JSON.stringify([d.name, d.p, size]); if (album.has(id)) { copy(album.get(id), to); return; } b.setAttribute('aria-busy', 'true');
-  try { const name = E.nameOf(d), m = await E.paintLater(name, d.p, size, () => !b.near || !b.isConnected || document.hidden || (b.want && b.want !== id)); if (!m) return false; const c = await E.picture(name, E.keep(m), false); album.set(id, c); if (album.size > 160) album.delete(album.keys().next().value); if (!b.want || b.want === id) copy(c, to); } catch { return false; } finally { b.removeAttribute('aria-busy'); }
+  const id = JSON.stringify([d.name, d.p, size]); if (album.has(id)) { copy(album.get(id), to); return; }
+  const name = E.nameOf(d), m = await E.paintLater(name, d.p, size, () => !b.near || !b.isConnected || document.hidden || (b.want && b.want !== id)); if (!m) return false;
+  while (running) await new Promise(r => setTimeout(r, 40)); const c = await E.picture(name, E.keep(m), false); album.set(id, c); if (album.size > 160) album.delete(album.keys().next().value); if (b.want && b.want !== id) return false; copy(c, to);
 }
+const lazy = f => async function () { if (this.done) return; this.done = true; if (await fill(this, () => f(this)) === false) this.done = false; };
 function grow(n = 18) {
   for (let i = 0; i < n; i++) {
     const at = ideas.length, d = suggest(at), b = tile($('ideas'), title(d), SOFT[(at * 3 + Math.floor(at / 3)) % SOFT.length], () => { change(clone(d)); panels(); }, false); b.design = JSON.stringify(d.p); ideas.push(b);
-    b.fill = async () => { if (b.done) return; b.done = true; if (d.baked != null) return cell(KIND + '-ideas', d.baked, pic(b)); if (await mini(d, pic(b), b) === false) b.done = false; };
+    b.old = !d.p.make; b.fill = lazy(() => d.baked ? cell(KIND + d.baked[0], d.baked[1], pic(b)) : mini(d, pic(b), b));
     seen.observe(b);
   }
 }
@@ -149,9 +164,9 @@ function showGroup(g) { group = g; all('#groups button').forEach(b => press(b, b
 for (const g in GROUPS) { const b = document.createElement('button'); b.type = 'button'; b.textContent = g; b.onclick = () => showGroup(g); $('groups').append(b); }
 
 /* shape */
-Object.keys(SHAPES).forEach((id, i) => { const d = RC.start(KIND, id), b = tile($('shapes'), SHAPES[id][0], SOFT[(i + 2) % SOFT.length], () => { setKeep(true); const o = now.p; change(RC.start(KIND, id)); const own = (o.pics || []).filter(x => x.img.startsWith('my-')); if (own.length) edit(p => { p.pics = clone(own); }, { quiet: true }); panels(); }); b.name = id; b.fill = async () => { if (!b.done) { b.done = true; if (await mini(d, pic(b), b) === false) b.done = false; } }; seen.observe(b); });
+IDS.forEach((id, i) => { const b = tile($('shapes'), SHAPES[id][0], SOFT[(i + 2) % SOFT.length], () => { setKeep(true); const o = now.p; change(RC.start(KIND, id)); const own = (o.pics || []).filter(x => x.img.startsWith('my-')); if (own.length) edit(p => { p.pics = clone(own); }, { quiet: true }); panels(); }); b.name = id; fill(b, () => cell(KIND + '-made', i, pic(b))); });
 LIST.forEach((g, i) => { const b = tile($('shapes'), plainTitle(g.name), SOFT[i % SOFT.length], () => { setKeep(true); if (g.name === now.name) return; const o = now.p, p = base(g.name);
-  for (const k of ['t1', 't2', 't3', 't4', 'b1', 'b2', 'pics', 'size']) p[k] = clone(o[k]); p[PAT] = facts.does[g.name].pats.includes(o[PAT]) ? o[PAT] : 'plain'; change({ name: g.name, p }); panels(); }); b.name = g.name; cell(KIND + '-ideas', facts.ideas[KIND].findIndex(d => d.name === g.name), pic(b)); });
+  for (const k of ['t1', 't2', 't3', 't4', 'b1', 'b2', 'pics', 'size']) p[k] = clone(o[k]); p[PAT] = facts.does[g.name].pats.includes(o[PAT]) ? o[PAT] : 'plain'; change({ name: g.name, p }); panels(); }); b.name = g.name; b.old = true; fill(b, () => cell(KIND + '-ideas', facts.ideas[KIND].findIndex(d => d.name === g.name), pic(b))); });
 
 /* colours */
 const NAMES = SHIRT ? { t1: 'Main', t2: 'Second', t3: 'Third', t4: 'Fourth' } : { b1: 'Main', b2: 'Second', t3: 'Third' };
@@ -171,10 +186,10 @@ function drawSlots() {
 }
 const ALL4 = SHIRT ? ['t1', 't2', 't3', 't4'] : ['b1', 'b2', 't3'], KEYS = SHIRT ? ['t1', 't2', 't3'] : ['b1', 'b2', 't3'], keys = () => now.p.make ? KEYS : ALL4;
 { const had = new Set(); for (let s = 1; had.size < 18 && s < 300; s++) { const p = Kit3D.randomLook('BomberJacket', s, {}, { art: false }), c = [p.t1, p.t2, p.t3, p.t4], id = c.join(); if (had.has(id)) continue; had.add(id);
-  const b = tile($('sets'), c.slice(0, 3).join(', '), '', () => { edit(p => keys().forEach((k, i) => { p[k] = c[i]; })); drawSlots(); markSwatches(); }, false), t = b.firstChild; t.classList.add('split'); ['--a', '--b', '--c'].forEach((v, i) => t.style.setProperty(v, hex(c[i]))); t.replaceChildren(); b.colors = c; } }
+  const b = tile($('sets'), c.slice(0, 3).join(', '), '', () => { edit(p => keys().forEach((k, i) => { p[k] = c[i]; })); drawSlots(); markSwatches(); }, false), t = b.firstChild; t.classList.add('split'); ['--a', '--b', '--c'].forEach((v, i) => t.style.setProperty(v, hex(c[i]))); t.replaceChildren(); b.colors = c; open(b); } }
 
 /* pattern and cloth */
-Object.keys(PATTERN).forEach((n, i) => { const b = tile($('patterns'), PATTERN[n], SOFT[(i + 2) % SOFT.length], () => { edit(p => { p[PAT] = n; }); sliders(); }); b.value = n; cell(KIND + '-patterns', i, pic(b)); });
+Object.keys(PATTERN).forEach((n, i) => { const b = tile($('patterns'), PATTERN[n], SOFT[(i + 2) % SOFT.length], () => { edit(p => { p[PAT] = n; }); sliders(); }); b.value = n; fill(b, () => cell(KIND + '-patterns', i, pic(b))); });
 function range(box, label, min, max, step, get, put, say) {
   const d = document.createElement('div'), id = 'r-' + label.replace(/\W/g, ''); d.className = 'mk-slide'; d.innerHTML = `<label for="${id}">${label}</label><output for="${id}"></output><input id="${id}" type="range" min="${min}" max="${max}" step="${step}">`;
   const i = d.lastChild, o = d.children[1], show = () => { o.textContent = say(+i.value); }; i.value = get(); show(); i.oninput = () => { show(); drag((p, n) => put(p, +i.value, n), true); }; i.onchange = () => drag((p, n) => put(p, +i.value, n)); box.append(d);
@@ -205,16 +220,16 @@ function drawParts() {
 function partSliders() { const P = parts2[part], box = $('partslide'), m = full(); box.replaceChildren(); for (const [k, l, when, a, z] of P.slide || []) if (when(m)) range(box, l, a, z, .02, () => m[k], (p, v, n) => { made(n).make[k] = v; }, pct); box.hidden = !box.children.length; }
 function markParts() { const m = full(), P = parts2[part]; all('#partlist .tile').forEach(b => press(b, P.many ? m.extra.includes(b.value) : m[P.key] === b.value && (!P.with || Object.entries(P.with).every(([k, v]) => m[k] === v)))); all('#cloths .tile').forEach(b => press(b, now.p.make ? m.mat === b.value : false)); }
 // the pictures follow the design, a moment after it stops changing
-const freshen = idle(() => all('#partlist .tile, #cloths .tile').forEach(b => { const d = b.try(clone(now)); b.want = JSON.stringify([d.name, d.p, 192]); if (b.had === b.want) return; b.fill = async () => { if (b.had === b.want) return; const w = b.had = b.want; if (await mini(d, pic(b), b, 192) === false && b.had === w) b.had = ''; }; if (b.near) b.fill(); }), 260);
+const freshen = idle(() => all('#partlist .tile, #cloths .tile').forEach(b => { const d = b.try(clone(now)); b.want = JSON.stringify([d.name, d.p, 192]); if (b.had === b.want) return; b.fill = async () => { if (b.had === b.want || b.filling) return; const w = b.had = b.want; if (await fill(b, () => mini(d, pic(b), b, 192)) === false && b.had === w) b.had = ''; if (b.want !== w && b.near && !document.hidden) b.fill(); }; if (b.near) b.fill(); }), 260);
 
 /* prints */
 const on = () => (now.p.pics || []).find(x => x.spots.includes(spot));
 const put = id => { edit(p => { const old = on(), many = (p.pics || []).flatMap(x => x.spots.map(s => ({ ...x, spots: [s] }))).filter(x => x.spots[0] !== spot); p.pics = id ? [...many, { img: id, spots: [spot], kind: /^(patch-|bug|logo-tile)/.test(id) ? 'patch' : 'print', size: old?.size || 1, dy: old?.dy || 0 }] : many; }); prints(); };
 const label = id => id.startsWith('my-') ? 'Yours' : id.replace(/^(patch|back|logo)-/, '').replace(/-/g, ' ');
 async function arts() {
-  const box = $('arts'); box.replaceChildren(); const none = tile(box, 'None', SOFT[1], () => put(''), false); none.value = ''; none.firstChild.innerHTML = `<span class="none">${icon('cross')}</span>`;
+  const box = $('arts'); box.replaceChildren(); const none = tile(box, 'None', SOFT[1], () => put(''), false); none.value = ''; open(none); none.firstChild.innerHTML = `<span class="none">${icon('cross')}</span>`;
   const list = [...Object.keys(mine).reverse(), ...facts.prints];
-  list.forEach((id, i) => { const b = tile(box, label(id), SOFT[(i + 3) % SOFT.length], () => put(id), false), a = Kit3D.ART[id]; b.value = id; if (a && !a.light) b.firstChild.classList.add('dark'); b.fill = async () => { if (!b.done) { b.done = true; try { copy(await E.printPicture(id), pic(b)); } catch { b.done = false; } } }; seen.observe(b); });
+  list.forEach((id, i) => { const b = tile(box, label(id), SOFT[(i + 3) % SOFT.length], () => put(id), false), a = Kit3D.ART[id]; b.value = id; if (a && !a.light) b.firstChild.classList.add('dark'); b.fill = lazy(async () => copy(await E.printPicture(id), pic(b))); seen.observe(b); });
   GRUG.hydrate?.(box); prints();
 }
 function prints() {
@@ -270,7 +285,7 @@ function panels() { drawSlots(); sliders(); prints(); partSliders(); marks(); }
 function setKeep(v) { keep = v; const b = $('keep'); press(b, v); b.innerHTML = icon(v ? 'lock' : 'unlock'); GRUG.hydrate?.(b); save(); }
 $('keep').onclick = () => setKeep(!keep);
 $('shuffle').onclick = () => {
-  const { made: M, painted } = GROUPS[group], names = [...M, ...(rnd(3) && M.length ? [] : painted)]; let d;
+  const { made: M, painted } = GROUPS[group], names = [...M, ...(M.length && (rnd(3) || !warm) ? [] : painted)]; let d;
   if (keep && now.p.make) { const id = SHAPES[now.p.make.id] ? now.p.make.id : Object.keys(SHAPES)[rnd(Object.keys(SHAPES).length)]; d = roll(id); d.p.make = { ...clone(now.p.make), mat: d.p.make.mat, seed: d.p.make.seed }; } else if (keep) d = roll(now.name); else { const last = now.p.make ? now.p.make.id : now.name, l = names.filter(n => n !== last); d = roll((l.length ? l : names)[rnd(l.length || names.length)]); }
   change(d); panels();
 };
@@ -301,5 +316,15 @@ $('cage').onchange = () => { fitting($('cage').files[0]); $('cage').value = ''; 
 files.addEventListener('dragover', e => e.preventDefault()); files.addEventListener('drop', e => { e.preventDefault(); fitting(e.dataTransfer.files[0]); });
 for (const d of [words, files]) { d.querySelector('.close').onclick = () => d.close(); d.addEventListener('click', e => { if (e.target === d) d.close(); }); }
 
-GRUG.hydrate?.(document.body); setKeep(keep); setStyle(ps1); showGroup('All'); arts(); drawParts(); panels(); resize(); render();
+GRUG.hydrate?.(document.body); setKeep(keep); setStyle(ps1); showGroup('All'); arts(); drawParts(); panels(); resize(); at(.6);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) all('.tile').forEach(b => b.near && b.fill?.()); });
+{ // nothing on the page can be pressed until the garment stands there and the first pictures are in
+  const first = render().then(() => at(.9)); await Promise.all([first, ...['-made', '-ideas', '-patterns'].map(n => sheet(KIND + n).catch(() => 0))]); at(1);
+  if (set) begin();
+}
 window.WEAR = { RC, get now() { return now; }, get set() { return set; }, change, roll, E, facts, title };
+
+/* the painter of the older garments comes up after the page works. Until it has painted once their tiles stay closed; if it can't, they go */
+for (const t = performance.now(); now.p.make && performance.now() - t < 6000 && (running || performance.now() - hitAt < 900 || performance.now() - t < 500);) await new Promise(r => setTimeout(r, 100));      // not in the middle of a click
+const up2 = facts.ideas[KIND].find(d => d.name === (SHIRT ? 'TShirt' : 'Joggers')) || facts.ideas[KIND][0];
+(now.p.make ? E.paintLater(up2.name, { ...base(up2.name), pics: [] }, 256) : Promise.resolve()).then(() => { warm = true; all('.tile').forEach(b => b.old && b.drawn && open(b)); }, e => { console.warn(e); all('.tile').forEach(b => b.old && b.remove()); });
