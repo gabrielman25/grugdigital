@@ -25,6 +25,7 @@
       ['Find a 3D model', '/asset-studio/', '/static/grug/menu-previews/find.webp'],
       ['Characters', '/asset-studio/#search-everything&type=people', '/static/grug/menu-previews/featured-people.webp'],
       ['Monsters', '/asset-studio/#search-everything&type=monsters', '/static/grug/menu-previews/featured-monsters.webp'],
+      ['Cats', '/asset-studio/#search-everything&type=cats', '/static/grug/menu-previews/featured-cats.webp'],
       ['Landscapes', '/asset-studio/#search-everything&type=landscapes', '/static/grug/menu-previews/featured-landscapes.webp'],
       ['Roblox Wearables', '/roblox-classic-clothing/', '/avatar-maker/engines/classic-shirt.webp']] },
     { name: 'Characters', icon: 'people', accent: 'pink', links: [
@@ -160,7 +161,8 @@
       ['Fruit trees', 'fruit-trees', 22],
       ['Leafy plants', 'leafy-plants', 23],
       ['Vegetable garden', 'vegetable-garden', 24],
-      ['Farm crops', 'farm-crops', 25]
+      ['Farm crops', 'farm-crops', 25],
+      ['Cats', 'cats', 'cats']
     ],
     [
       ['Weapons and tools', 'weapons-and-tools', 26],

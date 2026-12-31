@@ -1,7 +1,11 @@
 """Give the maker pages' css and js a ?v= made from what is in the file, so a browser never pairs a new page with an old copy.
 The phone app's two files (static/grug/phone-app.*) get theirs in functions/_middleware.js.
 Run after any change to a maker page, to the brand kit or to the phone app: python3 src/brand/stamp.py"""
-import glob, hashlib, os, re
+import glob, hashlib, os, re, subprocess, sys
+
+# Membership and capabilities in Megan must follow the same public catalog.
+# Refuse a release stamp with newly added models/routes but old knowledge.
+subprocess.run([sys.executable, 'src/megan/sync.py', '--check'], check=True)
 
 for page in ['index.html'] + sorted(glob.glob('*/index.html')):
     text = open(page).read()

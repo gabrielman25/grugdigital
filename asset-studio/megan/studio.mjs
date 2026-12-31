@@ -9,42 +9,15 @@ import {licenseURL} from './dictionary.mjs';
 const own = (obj,key) => obj && Object.hasOwn(obj,key) ? obj[key] : undefined;
 const short = id=>id.split(':')[1], cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const display = (arr,limit=5)=>[...new Set(arr.filter(Boolean))].slice(0,limit).join(' · ');
-const ignore = new Set(['theme:medieval','theme:royal','theme:fantasy','theme:pirate','style:retro','style:classic']);
-
-// Native search also indexes incidental scene words. A scene-only keyword
-// is too weak to authorize an unrelated family of object cards.
-const incidental = new WeakMap();
-function nativeWord(S,word) {
-  if (word.includes(' ') || !S.isWord(word)) return false;
-  if (!incidental.has(S)) {
-    const scenes=new Set(), objects=new Set();
-    for (const k of Object.values(S.by)) {
-      if (!k.ready) continue;
-      const bucket=k.scene?scenes:objects;
-      for (const token of (k.words||'').toString().toLowerCase().split(/[^a-z0-9]+/)) bucket.add(token);
-      for (const token of (k.name||'').split(' ')) objects.add(token);
-    }
-    incidental.set(S,new Set([...scenes].filter(w=>!objects.has(w))));
-  }
-  return !incidental.get(S).has(word);
-}
-
 export function plan(studio,text,history,legacy) {
   if (!studio?.S?.by || studio.o?.onPick) return null;
   const input = studio.host.querySelector('.chat textarea');
   if (!input || /^(?:Who do you need|What kind of place)/.test(input.placeholder)) return null;
-  // Preserve the native wardrobe follow-up exactly.
-  if (legacy && history?.at(-1)?.catalog?.request && !/\b(?:satchels?|outfit|anime|maker|convert|without|except|not)\b/i.test(text)) return null;
-  const c=classify(text,history,word=>nativeWord(studio.S,word));
+  // Wardrobe, scenes and people retain their native composition handlers.
+  const c=classify(text,history);
   if (!c) return legacy ? null : missedObject(text,studio) || null;
-  if (legacy && c.kind==='word' && !c.define && !c.omit.length && !['object:satchel','object:outfit','object:anime'].includes(c.key)) return null;
-  if (c.kind==='word' && !c.define && !c.omit.length && !c.again) {
-    const key = c.asset || own(R.concepts,c.key)?.asset;
-    // The native scene/person, credited collections and plain unmodified
-    // matches already know how to deliver these. Preserve those handlers.
-    if (key && !own(R.models,key)?.[4]) return null;
-    if (key && !c.key && c.ids.every(id=>id.startsWith('action:'))) return null;
-  }
+  const adapter=own(R.concepts,c.key)?.wear;
+  if (legacy && c.kind==='word' && !c.define && !c.omit.length && !adapter) return null;
   return c;
 }
 
@@ -78,42 +51,48 @@ function binding(k,id) {
 
 function details(c,k) {
   const look=c.look;
-  const locks={...own(R.concepts,c.selection?.target||c.key)?.locks,...look?.locks}, applied=[],missing=[];
-  if(c.serving) locks.flavour=c.serving;
-  const provided=new Set();
+  const locks={...c.recipeLocks,...look?.locks}, applied=[],missing=[],derived=[];
+  const styling=[];
+  const provided=new Set(), fixed=new Set(Object.keys(c.recipeLocks||{}));
   const colors=c.ids.filter(id=>id.startsWith('color:'));
-  if (look && colors.length>1) return null;
-  if ((c.serving || k.id==='sproduceberries') && colors.length)
-    return {problem:voice.colorUnavailable(c.word,describeTag(colors[0]),k.name)};
+  if (colors.length>1) return null;
   const fieldFor=field=>[k.ctl[field].label||field,String(locks[field])];
+  // A single positive color in a definition is a suggestion. It must bind
+  // to the correct field, be possible on this model and yield to the user.
+  if (!colors.length) for (const id of c.hints||[]) {
+    if (!id.startsWith('color:') || c.omit.includes(id)) continue;
+    const change=binding(k,id),field=look?.color||k.color?.[0];
+    if (!field || !change?.[field] || fixed.has(field) || look?.accents?.length) continue;
+    if (!supports(k,field,change[field])) continue;
+    locks[field]=change[field];
+    derived.push(id);
+  }
   for (const id of c.ids) {
     if (!/^(?:theme|style|color|material):/.test(id)) continue;
     if (look?.signals?.includes(id) || look?.accents?.includes(id)) {
-      applied.push(id);
+      styling.push(id);
       continue;
     }
-    // Fruit color is a separate control. Never substitute the color of the
-    // leaves when the berry setting does not offer the requested choice.
     const value=short(id);
-    const change=look?.color==='fruitColor' && id.startsWith('color:') && supports(k,'fruitColor',value)
-      ? {fruitColor:value} : binding(k,id);
-    // Color must bind to the intended part (petals, not leaves). A second
-    // explicit choice may not undo an earlier one or a defining shape.
+    const change=look && id.startsWith('color:') && supports(k,look.color,value)
+      ? {[look.color]:value} : binding(k,id);
+    // A secondary field must never masquerade as a recolored subject.
     if (look && id.startsWith('color:') && !change?.[look.color]) {
-      return {problem:voice.colorUnavailable(c.word,describeTag(id),k.name)};
+      missing.push(id);continue;
     }
     if (change) {
       for (const [field,value] of Object.entries(change)) {
         if (provided.has(field) && locks[field]!==value) return null;
+        if (fixed.has(field) && locks[field]!==value) return null;
         if (look && field==='style' && locks.style!==value) return null;
         locks[field]=value;
         provided.add(field);
       }
       applied.push(id);
-    } else if (!ignore.has(id)) missing.push(id);
+    } else if (id==='style:packaged' && locks.flavour || id==='style:loose' && locks.served==='loose') applied.push(id);
+    else missing.push(id);
   }
-  if (look?.color==='fruitColor' && locks.season!=='summer') return null;
-  if (look && missing.some(id=>['style:dormant','style:erupting','style:glowing','material:lava'].includes(id))) return null;
+  if (look?.keep?.some(field=>locks[field]!==look.locks[field])) return null;
   for (const id of c.omit) {
     if (id.startsWith('object:') || id.startsWith('model:') || c.without?.includes(id)) continue;
     const forbidden=binding(k,id);
@@ -129,7 +108,7 @@ function details(c,k) {
   }
   if (!Object.entries(locks).every(([field,value])=>supports(k,field,value))) return null;
   const fields=Object.keys(locks);
-  return {locks, applied, missing, explicit:fields.filter(field=>provided.has(field)).map(fieldFor),
+  return {locks, applied, missing, derived, styling, explicit:fields.filter(field=>provided.has(field)).map(fieldFor),
     inferred:fields.filter(field=>!provided.has(field)).map(fieldFor)};
 }
 
@@ -137,8 +116,9 @@ const unavailable = ()=>({say:voice.retry,mood:expression({tone:'retry'}),picks:
 async function models(studio,c,request) {
   const S=studio.S,k=own(S.by,c.asset), row=own(R.models,c.asset);
   if (!k || !row || !k.ready || k.name!==row[0] || k.group!==R.groups[row[1]]) return unavailable();
-  if (!row[4] || k.scene || !studio.can3d()) {
-    c.closest=!!(c.closest||c.selection);
+  // The native browser owns generation and licensing, including credited
+  // packs with no corresponding remote generator. Scenes stay native.
+  if (!R.live.includes(k.id) || k.scene || !studio.can3d()) {
     c.say=voice.shelf(c,k.name);
     c.kind='near';
     c.suggest=k.id;
@@ -153,9 +133,9 @@ async function models(studio,c,request) {
     return response(c);
   }
   const {locks}=spec;
-  const {key,word,asset,ids,omit,again,grammar,context,compound}=request;
+  const {key,word,asset,ids,omit,again,grammar,context,compound,head,sense,create}=request;
   const seedKey=[k.id,word,JSON.stringify(locks),again||0].join('/');
-  const requestText = k.id==='wpawnclutter' ? locks.kind||k.name : k.id==='wpawnguitar' && locks.kind==='bass'?'bass guitar':k.name;
+  const requestText=k.name;
   const base=S.parse(requestText);
   const match={k,s:1,rules:[]};
   const fresh=S.fresh({...base,kinds:[match]}, 'megan/1/'+seedKey, 3);
@@ -168,11 +148,11 @@ async function models(studio,c,request) {
   const shelf=bound ? [] : (await studio.library(k.id)).slice(0,4);
   const result=response(c);
   const m=result.catalog.meaning;
-  m.recipe={kind:'word',key,asset,word,ids,omit,again:again||0,grammar,context,compound};
+  m.recipe={kind:'word',key,asset,word,ids,omit,again:again||0,grammar,context,compound,head,sense,create};
   m.model=k.id;
   m.bound=bound;
   m.settings=Object.entries(locks).map(([name,value])=>[k.ctl[name].label||name,String(value)]);
-  Object.assign(m.match,{explicit:spec.explicit,inferred:spec.inferred,applied:spec.applied,missing:spec.missing});
+  Object.assign(m.match,{explicit:spec.explicit,inferred:spec.inferred,applied:spec.applied,missing:spec.missing,derived:spec.derived,styling:spec.styling});
   result.say=modelLine(c,k,spec,describeTag);
   result.picks=[...fresh,...shelf];
   result.q=[requestText];
@@ -242,6 +222,7 @@ function receipt(more,info) {
   const head=describeTag(m.id||'') || m.word;
   if (m.id || m.generator || m.direct) line('Direct',display([head,describeTag(m.direct||'')]));
   line('Broader',m.inherited?.map(describeTag).join(' → '));
+  line('Match',m.tier);
   line('Reading',m.chosenFor);
   if (m.via) line('Related through',describeTag(m.via));
   line('Properties',list(m.facets));
@@ -251,6 +232,7 @@ function receipt(more,info) {
   if (backed) {
     const choice=m.nearby?'Closest model':'Catalog match';
     line(choice,target);
+    line('Model tags',list(m.output));
     const context=display([list(m.from),m.without?.length?'without '+list(m.without):'',m.name?m.word:'']);
     if (m.reason) line('Why this one',m.reason);
     else if (m.nearby) line('Why this one','The catalog pairs '+head+' with this substitute. There is no exact model here.');
@@ -260,7 +242,9 @@ function receipt(more,info) {
     if (context) line('Selected by',context);
     const fmt=(values,n)=>display((values||[]).map(([key,val])=>key+' '+val),n);
     line('Applied request',display([list(m.applied),fmt(m.explicit,6)]));
-    line('Defaults used',fmt(m.inferred,4));
+      line('Appearance cues',list(m.styling));
+      line('From the definition',list(m.derived));
+      line('Defaults used',fmt(m.inferred,4));
     line('Unavailable',list(m.missing));
     if (info.settings?.length>4) {
       const full=el('details','mg-settings');
@@ -301,7 +285,7 @@ export function mount(host,record,studio) {
   if (info.match || tags.length || info.grammar?.length || info.pos || word) {
     const more=el('details','mg-reason'), title=el('summary');
     const m=info.match;
-    const term=m?.word||tags[0], target=info.model && own(R.models,info.model)?.[0];
+    const term=m?.word||tags[0], target=info.model && (m?.label||own(R.models,info.model)?.[0]);
     const caption=term && target && term!==target ? cap(term)+' → '+target :
       display(tags.length?tags:[term||'Word meanings'],3);
     title.append(el('span','',caption),el('b','','Why this result?'));

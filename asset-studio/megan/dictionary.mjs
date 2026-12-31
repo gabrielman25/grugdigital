@@ -32,7 +32,7 @@ async function unpack(key, version) {
     }
     const body = blob.stream().pipeThrough(new DecompressionStream('gzip'));
     const packet = await new Response(body).json();
-    if (packet.schema !== registry.schema || packet.license !== registry.license)
+    if (packet.schema !== (key[0] === 'g' ? registry.schema : registry.searchSchema) || packet.license !== registry.license)
       throw Error('Mismatched dictionary release');
     return packet.data;
   } finally { clearTimeout(timer); }
@@ -75,7 +75,7 @@ export async function lookup(input) {
     const groups = Array.isArray(items) ? {n:items} : items;
     const parts = Object.entries(groups).map(([pos,refs]) => ({
       pos, senses:refs.map(value => Array.isArray(value)
-        ? {id:value[0], category:registry.categoryKeys[value[1]], root:value[2], depth:value[3]}
+        ? {id:value[0], category:registry.categoryKeys[value[1]], nodes:[].concat(value[2]), depth:value[3], domain:value[4]}
         : {id:value})
     }));
     return {word, parts};
@@ -88,3 +88,6 @@ export async function definition(id) {
   const table = await block('g', Math.floor(id/registry.span));
   return table[id % registry.span] || null;
 }
+
+// Same hashed, size-limited and license-checked transport as the dictionary.
+export const inventory = () => block('m',0);

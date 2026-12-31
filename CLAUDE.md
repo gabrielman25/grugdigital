@@ -14,6 +14,10 @@ Shared files do that (`static/grug/phone-app.*`, put in by `functions/_middlewar
 5. A new tool also gets its place in the phone store: a line in `static/grug/store.mjs` and `store-pages.mjs`, then `python3 src/phone/tools.py` (docs/MOBILE.md, "The store").
 6. Before a push: `python3 src/brand/stamp.py`, then `cd src/phone && node check.mjs /the-page/`, and **look at the picture it makes**.
 
+## Megan knows about new assets and tools
+
+Megan's knowledge is generated from the canonical Asset Studio catalog and the shared public menu, finder and phone store. For every addition, rename, removal or metadata change, complete the normal asset/tool release (including its genuine name, description, aliases, real controls, menu/finder/store entry and existing index/receipt updates). Then **run `python3 src/megan/sync.py`** and commit the generated files in `asset-studio/megan/` with that release. It uses the original, hash-verified WordNet archive in a local cache, not an AI service. Add extra aliases or semantic facets in `src/megan/vocabulary.json` only when useful; never assign an arbitrary stand-in. The required brand stamp checks for stale Megan data and refuses to stamp an incomplete release. For exact instructions see [Megan's shared registry guide](src/megan/README.md). Test that the new item/tool is discoverable in signed-out Ask Megan on computer and phone and that actual capabilities/checkout are unchanged.
+
 ## The storefront (live on `main` since December 8, 2026)
 
 The site's front, in the brand kit v3 catalog look (`src/brand/GrugDigital-BrandKit-v3.html`: read the brief in the
@@ -417,6 +421,8 @@ sliders, add it to the cart, and get everything as one zip of `.glb` files. No s
   file on itch.io. The cart checks it with `static/pack-shack/codes.js` and `license-table.js`. Those two are shared
   with other pages, so keep them byte for byte as they are and at that address. The table holds only fingerprints of the
   codes, through December 31, 2027: never put the key file or its secret in this repo.
+- **Cats** (December 2026) are added on top of the build, from `src/cats/`: 11 breeds made in code, 10 free designs like the other groups. After a new
+  build of this folder, run the two commands in `src/cats/site/README.md` to put them back.
 - The page fills the window (`overflow: hidden`), so the middleware's "Site directory" bar stays off it.
 
 ## Search and Google Images (`src/seo/`)
