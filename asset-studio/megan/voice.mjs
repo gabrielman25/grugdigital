@@ -18,7 +18,7 @@ const vary=(n,lines)=>lines[(n||0)%lines.length];
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const wordOf=c=>String(c.word || '').slice(0,65);
 const quotes=s=>'“'+s+'”';
-const ideas=['Make a strawberry','Make a volcano','Define a satchel'];
+const ideas=['Make a treasure chest','Find a lamp','Define a satchel'];
 export function dialogue(text,turn) {
   const t=text.replace(/^(?:hi |hey |hello )?megan /,'').replace(/ megan$/,'');
   const tell=(tone,say,chips=[])=>({kind:'social',tone,say,chips,links:[],tags:[]});
@@ -56,13 +56,13 @@ export const voice = {
     'A new Earth word for me! I can’t match '+quotes(word)+' to a model yet. Could you give me a similar object to start from?',
     'I’ve turned '+quotes(word)+' every which way and still can’t picture it. What would be a good stand-in?'
   ]),
-  unavailable:word=>'I found '+quotes(word)+' in my dictionary, but my model shelf came up empty. What Earth object has a similar shape?',
-  near:(word,category)=>'I can follow '+quotes(word)+' as far as '+category+'. I’m sorry, I don’t have a close enough model yet. Is there a similar shape we could borrow?',
-  relative:(word,other)=>'My dictionary led me from '+quotes(word)+' to '+quotes(other)+'. I don’t have that exact kind yet. Shall we try its relative?',
-  fish:(word,group)=>'I followed '+quotes(word)+' to '+group+'. Fish come in so many shapes! My fish pet is a general one. Shall we try it, or design a tank?',
-  bass:'Do we need strings or gills? Earth uses “bass” for an instrument and a fish. Which one did you have in mind?',
-  bat:'One Earth word, three possible shapes! Does your bat fly, hit a baseball, or go on a potter’s wheel?',
-  modifier:(word,extra)=>'I recognize '+quotes(word)+', but '+quotes(extra)+' has me tilting my head. Could we start with the shape or a color?',
+  unavailable:word=>'I found '+quotes(word)+' in my Earth dictionary. I’m still missing a shape I can honestly connect to it. Could you name a part or something it resembles?',
+  near:(word,category)=>'My Earth notes connect '+quotes(word)+' to '+category+'. I haven’t got the right shape yet. Could one of these tools help?',
+  intent:'A small question from a curious visitor. Would you like a definition, a model, or a tool?',
+  chip:(word,family)=>cap(word)+' ('+family+')',
+  senses:(word,names)=>'Earth uses '+quotes(word)+' for such different things! Did you mean '+names.map(quotes).join(' or ')+'?',
+  context:words=>'The clues '+words.slice(0,3).map(quotes).join(' and ')+' fit this meaning.',
+  reading:family=>'I used the meaning connected with '+family+'.',
   colorUnavailable:(word,color,model)=>'I tried to fit your '+color+' into '+quotes(word)+'. I’m sorry, the '+model+' model can’t use that color there. Shall we try its usual colors?',
   mismatch:(word,model)=>'I’ve found a shape for '+quotes(word)+', but the '+model+' won’t take all those details together. Which one matters most?',
   conflict:'My little sketch has two instructions pulling in different directions. I’ve held off making it. Which detail should I keep?',
@@ -79,8 +79,6 @@ export const voice = {
       'That word has escaped my Earth dictionary. Could you try another spelling or tell me what it resembles?';
     const word=quotes(c.definition.word);
     const s=c.definition.more?'I found more than one meaning for '+word+'. ':'';
-    if (c.reading && c.chosenFor && c.path?.includes('category:berry'))
-      return 'Earth gives one name to a plant and its fruit! I’ve opened the berry meaning of '+word+'.';
     return s+vary(c.turn,[
       'Here’s what my Earth dictionary says about '+(s?'this '+pos:word+' as '+(/^[aeiou]/.test(pos)?'an ':'a ')+pos)+'.',
       'I’ve opened my word book to '+(s?'this '+pos:word)+'. Have a look!'
@@ -92,131 +90,90 @@ export const voice = {
   satchel:color=>'A tiny home for your belongings! I’ll use the satchel shape from Roblox bags'+(color?' with '+color+' in the palette.':'.'),
   finderCustom:(c,name)=>{
     const term=quotes(wordOf(c));
-    if (c.profile==='red-berry' && !c.ids.some(tag=>tag.startsWith('color:')) && !c.omit.length)
-      return 'Tiny red planets! I can borrow a strawberry plant for '+term+'. The berries are a little pointier. Ask me for '+term+' in Asset Studio to make them red.';
     return (c.closest?'I can borrow the '+name+' for '+term+'! ':'I found the '+name+'! ')+
       'This little finder only has presets. Ask me again in Asset Studio so I can use the model’s settings.';
   },
   finder:(c,name)=>'Here’s the '+name+' I spotted on the Studio shelf. Shall we take a closer look?',
-  greetings: {
-    'object:volcano':'Earth builds mountains out of molten rock! I can’t make a whole volcano yet.',
-    'object:crater':'A bowl in the ground! I don’t have a crater model, but a ring hill has just such a hollow.',
-    'object:caldera':'A caldera is a great volcanic hollow. My nearest shape is a ring hill.',
-    'object:glacier':'A river of very slow ice! I have no whole glacier yet.',
-    'object:iceberg':'An iceberg floats. My closest model keeps its feet on land.',
-    'object:mountain':'A mountain is rather a lot of Earth! I can make the peak as a stand-in.',
-    'object:desert':'Some deserts are rocky, some sandy. I can borrow a dune for a little piece of the sandy sort.',
-    'object:magma':'Magma is molten rock below the surface. I can offer a solid rock in its place.',
-    'object:lava':'Lava is molten rock at the surface. My little boulders can only imitate the look.'
-  },
-  defaults: {
-    'hot-rock':'I’ll use dark boulders with orange-red lava cracks.',
-    'crater-rim':'I’ll use an ash-colored ring hill for the crater, with no lava glow.',
-    'volcanic-stone':'I’ll use dark volcanic boulders without glowing cracks.',
-    'basalt-stone':'I’ve found the dark basalt finish. Quite a handsome coat for a boulder!',
-    'ice-stone':'I’ll use ice boulders with snow on top.',
-    'rocky-summit':'I’ll use tall granite spires for the peak.',
-    'snowy-ridge':'I’ll use snow-covered rock spires for the peak.',
-    'sand-ridge':'I’ll use the sand finish for the dune.',
-    'sunflower-bloom':'A flower named for your star! I’ll make ripe sunflowers with yellow petals.',
-    'rose-bloom':'Roses! I’ll give these bushes red summer blooms. I wish I could send the scent too.',
-    'lavender-bloom':'A flower that has its very own color name! I’ll give the lavender violet flowers.',
-    'autumn-maple':'Your maple trees change color before dropping their leaves. I’ll use orange for autumn.',
-    mana:'A little bottled magic! I’ll use a blue potion for mana. Its magic is decorative.',
-    healing:'I’ll put a little red into this health potion. It’s a prop with no healing effect.'
-  }
 };
 
 export function finderLine(c,title) {
-  return (c.closest?'I can’t make a whole '+wordOf(c)+' yet. ':'')+'Look what I found on the shelf! Try this '+title.toLowerCase()+' preset.';
+  return (c.closest?'I found a related shape for '+quotes(wordOf(c))+'. ':'Aha! ')+
+    'Here’s the shelf version, '+title+'. Ask in Studio for fresh variations.';
 }
 
-function berries(c,k,locks,color) {
-  const fruit=locks.fruitColor, word=wordOf(c);
-  const tint=color?'your '+fruit:fruit;
-  const shape=k.id==='plraspberry'?'bumpy':k.id==='plstrawberry'?'pointed':'round';
-  if (c.again && color)
-    return 'A change of color! I’ll keep the '+k.name+(c.closest?' as our stand-in':'')+' and give its berries your '+fruit+' finish.';
-  if(c.closest) {
-    if (c.key==='object:lingonberry' && k.id==='plstrawberry' && !color && fruit==='red')
-      return vary(c.turn,[
-        'Lingonberries look like tiny red planets! I don’t have their exact shape yet. I’ll make you some strawberries in lingonberry red. They’re a little pointier.',
-        'A tart little Earth berry! I can’t make a true lingonberry yet, so I’ll borrow the strawberry plant and give its pointier fruit a ripe red tint.'
-      ]);
-    if (k.id==='plstrawberry') return cap(word)+'! I don’t have that exact berry yet. I’ll borrow the strawberry plant, give its fruit a '+fruit+' tint'+(color?' as you asked':'')+' and keep its little pointed tips.';
-    if (k.id==='plblueberry' && fruit==='red') return 'A shrub full of tiny planets! I don’t have an exact '+word+' bush. I’ll use a blueberry bush for its round berries. Its red tint looks soft and rosy.';
-    const choice=color?'You chose '+fruit+', so I’ll use it on the fruit.':'I’ll keep the '+fruit+' berries of that model.';
-    return cap(word)+'! I don’t have that exact model yet. I’ll borrow the '+k.name+' for its '+shape+' fruit. '+
-      (c.selection?choice:'I’ll make just the berries '+fruit+(color?', as you asked.':'.'));
+// Text is derived from the winning evidence, never from a list of nouns.
+// The receipt quotes the matched token or the actual shared WordNet node.
+export function explain(pick,word) {
+  const cue=quotes(pick.clue), target=pick.label;
+  switch(pick.rule) {
+    case 'name': return 'The catalog name matches '+quotes(word)+'.';
+    case 'alias': return 'The catalog describes '+target+' with this name.';
+    case 'sense': return 'This dictionary meaning is also listed for '+target+'.';
+    case 'ancestor': return 'The dictionary places '+quotes(word)+' under '+cue+'. The model represents that broader object.';
+    case 'kin': return 'The two shapes share the WordNet family '+cue+'. The shared family gives me a related shape.';
+    case 'gloss': return 'The definition mentions '+cue+'. That clue matches '+target+' in the catalog.';
+    case 'option': return 'I matched '+cue+' to a native option on '+target+'.';
+    case 'keyword': return 'The model description includes a related term for '+cue+'.';
+    case 'group': return 'I used a member of the '+cue+' shelf.';
+    case 'category': return 'Only a broad family matched. Both are tagged '+cue+'.';
   }
-  if(k.id==='plstrawberry')
-    return 'Strawberries wear their little specks on the outside! I’ll make a strawberry plant with '+tint+' fruit.';
-  if(k.id==='plraspberry')
-    return 'So many little bumps in one berry! I’ll make a raspberry bush with '+tint+' fruit.';
-  return 'A blueberry bush, coming right up! I’ll give its little round berries a '+fruit+' finish.'+
-    (color && fruit!=='blue'?' I suppose we’ll have to reconsider the name!':'');
 }
 
 export function modelLine(c,k,spec,label) {
-  const {locks,applied,missing,explicit,inferred}=spec;
-  const key=c.key, name=c.label||k.name, word=wordOf(c);
-  const messages=[];
-  const append = text=>{ if (text) messages.push(text); };
-  const color=applied.find(id=>id.startsWith('color:'));
-  if (c.serving) {
-    append((c.closest?'I don’t have '+quotes(word)+' in a pack yet. ':'I found the produce shelf! ')+
-      'I’ll use a pack of '+c.serving.toLowerCase()+'. A little easier to carry than a whole bush!');
-  } else if (c.look?.color==='fruitColor' && locks.fruitColor && locks.fruit>0) {
-    append(berries(c,k,locks,color));
-  } else if (c.selection) {
-    const target=locks.served==='loose'?'loose '+locks.kind:
-      c.profile==='leafy-shrub'?'a leafy bush without fruit':(/^[aeiou]/.test(name)?'an ':'a ')+name;
-    append('I followed '+quotes(word)+' to the '+label(c.selection.via)+' family. I can’t make that exact kind yet, so I’ll borrow '+target+' for the shape.');
-    if (color && c.look) append('I’ll use '+label(color)+' for the '+(c.look.color==='leafColor'?'leaves':'finish')+'.');
-  } else if (c.look) {
-    const hello=voice.greetings[key];
-    if (!c.again) append(hello || (c.closest?'I haven’t learned that exact shape yet.':''));
-    if (c.look.accents?.includes(color)) {
-      append('I can use the orange-red lava cracks for your '+label(color)+' accent. The stone itself stays dark.');
-    } else if (color) {
-      const part=({tone:'stone',flowerColor:'petals',leafColor:'leaves',liquid:'liquid',groundColor:'ground'})[c.look.color];
-      if (c.profile==='volcanic-stone' && color==='color:blue') append('I’ll use the blue stone setting. It makes a muted blue-gray.');
-      else append((!hello||c.again?'A little color experiment! ':'')+'I’ll use the '+label(color)+' setting for the '+(part||'finish')+'.');
-      if (c.profile==='volcanic-stone' && c.closest) append('I’ve left out the orange glow.');
-    } else if (c.profile==='leafy-shrub') {
-      append('I’ll ask the blueberry bush to be a plain little shrub. I’ve turned off its berries.');
-    } else if (Object.entries(c.look.locks).every(([field,value])=>locks[field]===value)) {
-      append(voice.defaults[c.profile] || 'I found it! I’ll make the '+k.name+'.');
-    } else {
-      append('Let’s try the '+k.name+' with '+[...explicit,...inferred].slice(0,3).map(pair=>pair.join(' ')).join(', ')+'.');
-    }
-  } else if (key==='object:throne') {
-    const look=c.ids.includes('theme:medieval')?'For a medieval seat I’ll':'I’ll';
-    append('A seat for Earth royalty! I don’t have a throne. '+look+' use a tall '+(locks.hard?locks.hard+' ':'')+'chair with a ladder back.');
-  } else if (key==='object:dagger') {
-    append('A very small sword would almost do! I have no dagger yet, so I’ll use the shortest arming sword as a stand-in.');
-  } else if (key==='object:watch') {
-    append('Time on your wrist! I can make a wristwatch prop from Pawn shop. There’s no dedicated wearable watch maker here.');
-  } else if (key==='object:bass-instrument') {
-    append('Strings it is! I’ll use the bass setting on the guitar model.');
-  } else if (locks.served==='loose') {
-    append('I found the fruit bowl! I’ll take '+locks.kind+' out for you as loose fruit.');
+  const {locks,applied,missing,derived}=spec;
+  const selection=c.selection||{}, clue=quotes(selection.clue), name=c.label||k.name, term=quotes(wordOf(c));
+  const turn=(c.turn||0)+[...wordOf(c)].reduce((n,ch)=>(n*31+ch.charCodeAt(0))>>>0,0);
+  const phrases=[];
+  const option=selection.option;
+  if (c.closest && selection.rule==='option' && option && locks[option[0]]===option[1]) {
+    const field=k.ctl[option[0]].label || option[0];
+    phrases.push('Aha! I found '+term+' tucked inside the settings for '+name+'.');
+    phrases.push('I used the '+name+' model and set '+field.toLowerCase()+' to '+quotes(String(option[1]))+'.');
   } else if (c.closest) {
-    append('I haven’t learned the exact shape of '+quotes(word)+' yet. Could we borrow the '+name+'? Here’s how it looks.');
+    const offer=vary(turn,[
+      'I don’t have an exact model for '+term+' yet. I’ll borrow the '+name+'.',
+      'I can’t quite make '+term+' yet. Here’s my closest shape, '+name+'.',
+      'I haven’t got an exact model for '+term+' yet. I borrowed the '+name+' for you.'
+    ]);
+    if (selection.rule==='gloss') phrases.push(vary(turn,[
+      'Oh! I found '+clue+' in my Earth dictionary.',
+      'I spotted '+clue+' in the definition!',
+      'My Earth notes mention '+clue+'. That gave me an idea!'
+    ]));
+    else if (['ancestor','kin','category'].includes(selection.rule)) phrases.push(vary(turn,[
+      'I followed the family tree to '+clue+'!',
+      'Aha! My Earth notes put this in the '+clue+' family.',
+      'Oh, a family resemblance! Both belong to '+clue+'.'
+    ]));
+    else if (selection.rule==='option') phrases.push('I found '+clue+' among the model settings!');
+    else phrases.push('I spotted a related shape on the shelf!');
+    phrases.push(offer);
   } else {
-    const related=c.definition && c.definition.word!==name && !c.ids.includes('action:define');
-    append(related ? 'I followed '+quotes(c.definition.word)+' to the '+name+' in '+k.group+'. Shall we see how it looks?' :
-      vary(c.turn,[
-        'Aha! I found the '+name+' in '+k.group+'. I’ll make a few so you can pick a favorite.',
-        'I know this one! Let’s see a few versions of the '+name+' from '+k.group+'.',
-        'The '+name+' is on my '+k.group+' shelf. Let’s find out which little variation you like best!'
-      ]));
+    phrases.push(vary(turn,[
+      'I found the '+name+'! How many tiny differences can you spot?',
+      'Aha, '+name+'! I’m trying out a few shapes for you.',
+      'I know this Earth object! Here are a few variations on the '+name+'.'
+    ]));
   }
-  const parts=applied.filter(id=>!c.look && (id.startsWith('color:') || id.startsWith('material:')&&key!=='object:throne'));
-  if (parts.length) append('I’ll use '+parts.map(label).join(' and ')+'.');
-  if (c.omit.length && !c.look) append('I’ve left '+c.omit.map(label).join(' and ')+' out of the main choices.');
-  if (missing.length) append('I couldn’t apply '+missing.map(label).join(' or ')+' here.');
-  return messages.join(' ');
+  const color=applied.find(id=>id.startsWith('color:'));
+  if (color) {
+    const field=c.look?.color;
+    const target=field && spec.explicit.find(([key])=>key===k.ctl[field]?.label);
+    phrases.push(target?'I set the '+target[0].toLowerCase()+' to '+target[1]+', as you asked.':'I used your '+label(color)+' color choice.');
+  } else if (derived?.length) {
+    const field=c.look?.color||k.color?.[0];
+    const part=k.ctl[field]?.label?.toLowerCase();
+    phrases.push('The definition gave me '+derived.map(label).join(' and ')+(part?' for the '+part:'')+'.');
+  } else if (c.look?.accents?.length) {
+    phrases.push('The finish adds '+c.look.accents.map(label).join(' and ')+' accents.');
+  } else if (c.look && locks[c.look.color]!=null && c.look.color!=='liquid') {
+    const part=k.ctl[c.look.color].label || c.look.color;
+    phrases.push('I set '+part.toLowerCase()+' to '+locks[c.look.color]+'.');
+  }
+  if (spec.styling?.length && c.look?.accents?.length) phrases.push('It’s a still model.');
+  if (c.without?.length) phrases.push('I left out '+c.without.map(label).join(' and ')+'.');
+  if (missing.length) phrases.push('I couldn’t apply '+missing.map(label).join(' or ')+' here.');
+  return phrases.join(' ');
 }
 
 // The original bundle still owns people, scenes, multi-part and conversational

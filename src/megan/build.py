@@ -2,6 +2,7 @@
 No network, credentials, asset code or commercial decisions in the compiler.
 """
 import argparse
+from search import compile_graph
 from collections import defaultdict
 from hashlib import sha256
 import gzip
@@ -60,7 +61,7 @@ def wordnet(path):
 
         notice = "\n".join(s.rstrip() for s in text("LICENSE")).strip() + "\n"
         gloss, parents, senses, exceptions = {}, {}, {}, defaultdict(list)
-        stats = {}
+        stats, lex = {}, {}
         for i, (code, suffix) in enumerate(PARTS.items()):
             start = i * 100000000
             part = senses[code] = {}
@@ -75,6 +76,7 @@ def wordnet(path):
                 # Keep the definition, excluding quoted usage examples.
                 gloss[offset] = re.split(r';\s+"', definition, 1)[0].strip()
                 if code == "n":
+                    lex[offset] = int(cols[1])
                     parents[offset] = [int(cols[j+1]) for j in range(pos+1, pos+1+int(cols[pos])*4, 4)
                                        if cols[j] in ("@", "@i") and cols[j+2] == "n"]
             for line in text("dict/index." + suffix):
@@ -93,7 +95,7 @@ def wordnet(path):
                     exceptions[word.replace("_", " ")].append(root.replace("_", " "))
     check(stats == dict(n=[117798,82115,146312], v=[11529,13767,25047], a=[21479,18156,30002],
                         r=[4481,3621,5580]), "Unexpected WordNet counts")
-    return notice, gloss, parents, senses, exceptions, stats
+    return notice, gloss, parents, senses, exceptions, stats, lex
 
 
 def sources():
@@ -150,10 +152,26 @@ def sources():
     return (studio, kinds, models, groups, count, api["release"], pages)
 
 
+# Canonical inputs: any model/catalog metadata or public tool routing change
+# must make the generated knowledge visibly stale, even when no aliases change.
+# Hash the actual page records rather than unrelated menu styling.
+INPUT_FILES = (
+    "asset-studio/catalog.json", "asset-studio/stock.json",
+    "src/asset-agent/search-index.json", "src/asset-agent/shelf.json",
+    "static/grug/store/models.json", "src/megan/vocabulary.json",
+    "src/megan/build.py", "src/megan/search.py",
+)
+
+
+def fingerprints(src):
+    return {**{name: sha256((ROOT / name).read_bytes()).hexdigest() for name in INPUT_FILES},
+            "public tool records": sha256(compact(src[-1])).hexdigest()}
+
+
 def registry(raw, src, senses):
     studio, kinds, models, groups, count, release, pages = src
     check(raw["schema"] == SCHEMA, "Unknown tag schema")
-    check(set(raw) == {"schema", "concepts", "tags", "pages", "controls", "categories", "profiles"}, "Unknown registry section")
+    check(set(raw) == {"schema", "concepts", "tags", "pages", "controls", "categories", "profiles", "conflicts"}, "Unknown registry section")
     routes = {p["url"]: p for p in pages}
     for url, phrases in raw["pages"].items():
         check(url in routes, f"No known tool at {url}")
@@ -187,12 +205,17 @@ def registry(raw, src, senses):
     parents = {}
     for key, cat in categories.items():
         check(re.fullmatch(r"category:[a-z0-9-]+", key), f"Unknown category {key}")
-        check(set(cat) <= {"sense", "parent", "assets", "groups", "facets", "suggest", "pages",
-                           "branches", "fallback", "reason", "packaged"},
+        check(set(cat) <= {"sense", "parent", "assets", "groups", "facets", "pages", "branches"},
               f"Unknown category field {key}")
+        for branch in cat.get("branches", []):
+            term, rank = branch.rsplit(".", 1)
+            check(term in senses and 1 <= int(rank) <= len(senses[term]), f"Bad root {branch}")
+            ref = senses[term][int(rank)-1]
+            check(ref not in parents, f"Repeated category branch {branch}")
+            parents[ref] = key
         for name in cat.get("groups", []):
             check(name in groups, f"Unknown group {name}")
-        for model in cat.get("assets", []) + ([cat["suggest"]] if "suggest" in cat else []):
+        for model in cat.get("assets", []):
             check(model in models, f"Unknown category asset {model}")
         for page in cat.get("pages", []):
             check(page in routes, f"Unknown category destination {page}")
@@ -215,11 +238,13 @@ def registry(raw, src, senses):
         asset = spec["asset"]
         check(re.fullmatch("[a-z][a-z0-9-]*", code) and asset in models and models[asset][4]
               and not kinds[asset].get("scene"), f"No procedural model for {code}")
-        check(set(spec) <= {"asset", "locks", "color", "reason", "signals", "accents", "stock"}
+        check(set(spec) <= {"asset", "locks", "color", "reason", "signals", "accents", "stock",
+                         "words", "default", "excludes", "avoid", "keep"}
               and spec["reason"].strip() and spec["color"] in spec["locks"], f"Incomplete profile {code}")
         choices(asset, spec["locks"])
+        check(set(spec.get("keep", [])) <= set(spec["locks"]), f"Bad invariant on {code}")
         check(spec["color"] in kinds[asset]["color"], f"Unsupported color field {code}")
-        for tag in spec.get("signals", []):
+        for tag in spec.get("signals", []) + spec.get("excludes", []) + spec.get("avoid", []):
             check(tag in tags and tag.split(":")[0] in {"style", "theme", "material"}, f"Unknown trait {tag}")
         for tag in spec.get("accents", []):
             check(tag in tags and tag.startswith("color:"), f"Unknown accent {tag}")
@@ -234,12 +259,15 @@ def registry(raw, src, senses):
             # Share the actual preset tile instead of an unrelated family icon.
             check(not kinds[asset].get("tile"), f"Nonstandard stock tile for {code}")
             spec["stock"] = [seed, fields["~name"], shelf["rows"].index(item)]
-    used = set()
+    defaults = [p["asset"] for p in profiles.values() if p.get("default")]
+    check(len(defaults) == len(set(defaults)), "Multiple defaults on one output")
+    for pair in raw["conflicts"]:
+        check(len(set(pair)) == len(pair) == 2 and all(t in tags for t in pair), "Bad opposing traits")
     names = {}
     for key, entry in concepts.items():
         check(key.startswith("object:"), "Use an object ID for a lexical root")
-        check(set(entry) <= {"names", "sense", "depth", "asset", "closest", "pages", "wear",
-                             "locks", "label", "related", "note", "hint", "facets", "category", "looks", "readings"}, f"Unknown field in {key}")
+        check(set(entry) <= {"names", "sense", "asset", "pages", "wear", "locks",
+                            "label", "related", "note", "facets", "category"}, f"Unknown field in {key}")
         check(entry.get("names"), f"Empty concept {key}")
         for name in entry["names"]:
             word = norm(name)
@@ -249,10 +277,10 @@ def registry(raw, src, senses):
             lemma, rank = entry["sense"].rsplit(".", 1)
             check(lemma in senses and 1 <= int(rank) <= len(senses[lemma]), f"Invalid WordNet sense {entry['sense']}")
             syn = senses[lemma][int(rank)-1]
-            check(syn not in roots and 0 <= entry.get("depth", 0) <= 5, f"Duplicate sense / unsafe depth {key}")
+            check(syn not in roots, f"Duplicate sense {key}")
             entry["sense"] = syn
             entry["reading"] = [lemma, int(rank), len(senses[lemma])]
-            roots[syn] = (key, entry.get("depth", 0))
+            roots[syn] = key
         if "asset" in entry:
             check(entry["asset"] in models, f"Missing asset for {key}")
             if "locks" in entry:
@@ -264,27 +292,10 @@ def registry(raw, src, senses):
             check(tag in tags, f"Unknown facet {key}/{tag}")
         if "category" in entry:
             check(entry["category"] in categories, f"Unknown category for {key}")
-        looks = entry.get("looks", [])
-        for i, rule in enumerate(looks):
-            code = rule["use"]
-            check(entry.get("asset") and code in profiles and set(rule) <= {"use", "when", "without", "names", "context"},
-                  f"Invalid profile rule for {key}")
-            check(len(rule) > 1 or (i == len(looks)-1 and profiles[code]["asset"] == entry["asset"]),
-                  f"Put the default last and use the default asset for {key}")
-            if "context" in rule:
-                check(rule["context"] in entry.get("readings", {}), f"Missing alternate meaning for {key}")
-            for tag in rule.get("when", []) + rule.get("without", []):
-                check(tag in tags or tag in concepts, f"Unknown context {key}/{tag}")
-            for term in rule.get("names", []):
-                check(term in entry["names"], f"Unrecognized alias {key}/{term}")
-            if profiles[code]["asset"] != entry["asset"]:
-                check(not entry.get("locks") and entry.get("closest"), f"Invalid alternate for {key}")
-            used.add(code)
         for ref in entry.get("related", []):
             check(ref in concepts and ref != key, f"Broken relation on {key}")
         for url in entry.get("pages", []):
             check(url in routes, f"Missing page for {key}")
-    check(used == set(profiles), "Unused appearance profile")
     for asset, rules in raw["controls"].items():
         check(asset in models and models[asset][4], f"No generator for {asset}")
         for mod, locks in rules.items():
@@ -292,78 +303,8 @@ def registry(raw, src, senses):
             choices(asset, locks)
     return dict(schema=SCHEMA, buckets=BUCKETS, release=release, models=models, groups=groups,
                 pages=pages, concepts=concepts, tags=tags, controls=raw["controls"],
-                categories=categories, profiles=profiles), roots, parents
-
-
-def relatives(r, parents, nouns, numbers):
-    """Small reviewed subtrees alongside the unchanged, cached dictionary blocks.
-    Class numbers are local to the registry. A WordNet sense, never a suffix
-    or the mere occurrence of a color in a definition, grants a match.
-    """
-    def reading(raw):
-        term, rank = raw.rsplit(".", 1)
-        check(term in nouns and rank.isdigit() and 0 < int(rank) <= len(nouns[term]),
-              f"Invalid WordNet reading {raw}")
-        rank = int(rank)
-        syn = nouns[term][rank-1]
-        return syn, [term, rank, len(nouns[term]), numbers[syn]]
-
-    children = defaultdict(set)
-    for syn, refs in parents.items():
-        for parent in refs:
-            children[parent].add(syn)
-    nearest = {}
-    registered = set()
-    shapes = r["concepts"]
-    for key, category in r["categories"].items():
-        target = category.get("fallback")
-        if target:
-            obj = shapes.get(target, {})
-            asset = obj.get("asset")
-            check(asset in r["models"] and r["models"][asset][4] and not obj.get("closest")
-                  and category.get("reason", "").strip(), f"Unreviewed fallback on {key}")
-            serving = category.get("packaged")
-            if serving:
-                check(serving in shapes and shapes[serving].get("asset") in r["models"],
-                      f"Invalid packaged option for {key}")
-        roots = category.get("branches", [])
-        if not roots:
-            continue
-        check(target and isinstance(roots, list), f"Missing fallback for {key}")
-        for raw in roots:
-            syn, _ = reading(raw)
-            check(syn not in registered, f"Duplicate branch {raw}")
-            registered.add(syn)
-            layer, seen = {syn}, set()
-            for depth in range(7):
-                if not layer:
-                    break
-                for item in sorted(layer):
-                    index = numbers[item]
-                    prev = nearest.get(index)
-                    if prev is None or depth < prev[1]:
-                        nearest[index] = [key, depth]
-                    elif prev[1] == depth and prev[0] != key:
-                        nearest[index] = [None, depth]  # tied branches are inconclusive
-                seen.update(layer)
-                layer = {child for node in layer for child in children[node] if child not in seen}
-
-    r["branches"] = {i: [r["categoryKeys"].index(k), depth]
-                     for i, (k, depth) in sorted(nearest.items()) if k}
-    choices = {}
-    for key, obj in shapes.items():
-        if "readings" not in obj:
-            continue
-        check(obj["readings"] and not obj.get("sense") and
-              set(obj["readings"]) <= {"plant", "fruit"}, f"Invalid alternate readings for {key}")
-        for role, raw in obj["readings"].items():
-            syn, value = reading(raw)
-            check(syn not in choices, f"Duplicate alternate sense {raw}")
-            choices[syn] = key
-            obj["readings"][role] = value
-            if role == "fruit":
-                check(numbers[syn] in r["branches"], f"Unclassified fruit {key}")
-        obj["reading"] = next(iter(obj["readings"].values()))[:3]
+                categories=categories, profiles=profiles, conflicts=raw["conflicts"],
+                searchSchema=2), roots, parents
 
 
 def bucket(text):
@@ -375,30 +316,27 @@ def bucket(text):
 
 
 def build(archive):
-    notice, gloss, parents, senses, exceptions, stats = wordnet(archive)
+    notice, gloss, parents, senses, exceptions, stats, lex = wordnet(archive)
     src = sources()
+    input_hashes = fingerprints(src)
     r, roots, classes = registry(read("src/megan/vocabulary.json"), src, senses["n"])
+    r["inputs"] = input_hashes
     files = {"WordNet-LICENSE.txt": notice.encode()}
     ids = sorted(gloss)
     numbers = {syn: i for i, syn in enumerate(ids)}
-    nearest, classes_by_id = {}, {}
-    # A distant ancestor can give a category, never a direct model match.
+    graph, nearest, coverage = compile_graph(r, src, senses, parents, numbers, lex, gloss,
+                                              exceptions, classes, norm)
+    check(len(nearest) == len(parents), "A noun is missing from the graph")
+    classes_by_id = {}
     for syn in sorted(parents):
         layer, seen = {syn}, set()
-        model_done, depth = False, 0
-        while layer and (not model_done or syn not in classes_by_id):
-            if not model_done:
-                marks = [x for x in layer if x in roots and roots[x][1] >= depth]
-                if len(marks) == 1:
-                    nearest[syn] = [marks[0], depth]
-                model_done = bool(marks) or depth >= 5
-            if syn not in classes_by_id:
-                hits = sorted(classes[x] for x in layer if x in classes)
-                if hits:
-                    classes_by_id[syn] = hits[0]
+        while layer:
+            hits = sorted(classes[x] for x in layer if x in classes)
+            if hits:
+                classes_by_id[syn] = hits[0]
+                break
             seen.update(layer)
             layer = {p for ref in layer for p in parents[ref] if p not in seen}
-            depth += 1
     r["rootIds"] = {syn: numbers[syn] for syn in roots}
     r["classes"] = {syn: classes_by_id[syn] for syn in roots if syn in classes_by_id}
     r["posCounts"] = stats
@@ -407,12 +345,12 @@ def build(archive):
     labels.update(row[0] for row in r["models"].values())
     r["pos"] = {word: "".join(code for code in PARTS if word in senses[code]) for word in sorted(labels)}
     r["categoryKeys"] = list(r["categories"])
-    relatives(r, parents, senses["n"], numbers)
+    r["live"] = list(graph["models"])
     words = [dict() for _ in range(BUCKETS)]
     definitions = [[] for _ in range(BUCKETS)]
     span = (len(ids) + BUCKETS - 1) // BUCKETS
     r["span"] = span
-    exact, related, classified = 0, 0, 0
+    classified = 0
     for i, syn in enumerate(ids):
         definitions[i//span].append(gloss[syn])
     vocabulary = set().union(*senses.values())
@@ -428,28 +366,25 @@ def build(archive):
             parts[code] = []
             for x in refs:
                 cls = r["categoryKeys"].index(classes_by_id[x]) if x in classes_by_id else -1
-                parts[code].append([numbers[x], cls, *nearest.get(x, [])] if cls >= 0 or x in nearest else numbers[x])
-            if any(x in roots for x in refs):
-                exact += 1
-            elif any(x in nearest for x in refs):
-                related += 1
+                parts[code].append([numbers[x], cls, *nearest[x], lex[x]])
             if any(x in classes_by_id for x in refs):
                 classified += 1
         words[bucket(word)][word] = parts["n"] if list(parts) == ["n"] else parts
     r["coverage"] = dict(words=len(vocabulary), synsets=len(ids), sensePairs=sum(a[2] for a in stats.values()),
                          classifiedNouns=classified, categorizedSenses=len(classes_by_id),
-                         directLemmas=exact, extendedLemmas=related, seededCatalog=src[4])
+                         seededCatalog=src[4], **coverage)
     # Each independently distributable derivative carries the full notice.
-    r["coverage"]["specificSenses"] = len(r["branches"])
     raw_size = 0
     r["versions"] = {}
-    for label, parts in (("n", words), ("g", definitions)):
+    for label, parts in (("n", words), ("g", definitions), ("m", [graph])):
         for index, data in enumerate(parts):
-            raw = compact({"schema": SCHEMA, "license": notice, "data": data})
+            schema = SCHEMA if label == "g" else r["searchSchema"]
+            raw = compact({"schema": schema, "license": notice, "data": data})
             name = f"{label}{index:02d}"
             blob = gzip.compress(raw, compresslevel=9, mtime=0)
             blob = blob[:9] + b"\xff" + blob[10:]  # gzip OS byte independent of host
             check(gzip.decompress(blob) == raw, "Round trip failed")
+            check(len(blob) <= 180000, f"Split {name}: {len(blob)} bytes")
             raw_size += len(raw)
             files[f"data/{name}.bin"] = blob
             r["versions"][name] = sha256(blob).hexdigest()[:12]
@@ -461,7 +396,7 @@ def build(archive):
     stats = dict(posCounts=stats, coverage=r["coverage"],
                  assets=len(r["models"]), groups=len(r["groups"]), stock=src[4], release=src[5],
                  pages=len(r["pages"]), concepts=len(r["concepts"]), roots=len(roots),
-                 relatedSynsets=len(nearest)-len(roots), directLemmas=exact, extendedLemmas=related,
+                 searchGzip=len(files["data/m00.bin"]),
                  profiles=len(r["profiles"]), tags=len(r["tags"]), spellings=sum(map(len, r["tags"].values())),
                  exceptionForms=len(r["exceptions"]), dictionaryRaw=raw_size,
                  dictionaryGzip=sum(len(v) for k, v in files.items() if k.endswith(".bin")),
