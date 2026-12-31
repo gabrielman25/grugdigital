@@ -41,3 +41,7 @@ body[data-wear=shirt]{--stage:var(--g-pink)}body[data-wear=pants]{--stage:var(--
  #groups button,#spots button{padding-inline:2px;font-size:12.5px}
  .shots canvas{max-height:30dvh;object-fit:contain}
 }
+.mk-seg.wrap{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px;border-radius:22px;height:auto}.mk-seg.wrap button{flex:1 0 auto;padding-inline:12px}
+#partlist{--cols:3}#cloths{--cols:4}#partslide{margin:0 0 16px}.mk #partlist .thumb,.mk #cloths .thumb{aspect-ratio:1}.mk #cloths .thumb{border-radius:14px}.mk #cloths .caption{font-size:12px}
+.fitting{display:grid;gap:8px;padding:14px;border-radius:22px;background:var(--soft)}.fitting[hidden]{display:none}.fitting strong{font:800 16px/1.2 var(--g-font);text-align:center;margin-bottom:2px}.fitting .mk-btn{justify-content:flex-start;gap:12px;padding-left:12px}.fitting .mk-btn b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,currentColor 14%,transparent);font-size:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pair .mk-btn{padding-inline:8px}

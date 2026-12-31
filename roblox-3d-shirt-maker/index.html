@@ -19,14 +19,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Roblox 3D Shirt Maker","description":"Make a 3D shirt for your Roblox character. Start from a T-shirt, long sleeve, hoodie or jacket, pick the colors and pattern, add your own words or picture, and save it for Roblox Studio.","url":"https://grugdigital.com/roblox-3d-shirt-maker/","applicationCategory":"DesignApplication","browserRequirements":"Requires WebGL 2 and JavaScript","publisher":{"@type":"Organization","name":"Grug Digital","url":"https://grugdigital.com/"}}</script>
 <!-- Written by src/roblox/wear-maker/build.py from page.html. Change that, not this. -->
-<link rel="stylesheet" href="/static/grug/grug.css?v=b6716381dd">
-<link rel="stylesheet" href="/static/grug/menu.css?v=665080db03">
-<link rel="stylesheet" href="/static/grug/maker.css?v=a19646f127">
-<link rel="stylesheet" href="/static/wear/wear.css?v=9689b9d4a1">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="/static/grug/maker.css">
+<link rel="stylesheet" href="/static/wear/wear.css?v=2071bd7845">
 <link rel="preload" href="/avatar-maker/engines/painter.js" as="fetch" crossorigin>
-<script src="/static/grug/grug.js?v=376864da68" defer></script>
-<script src="/static/grug/menu.js?v=69e77dd90a" defer></script>
-<script src="/static/grug/maker.js?v=21d769b71f" defer></script>
+<script src="/static/grug/grug.js" defer></script>
+<script src="/static/grug/menu.js" defer></script>
+<script src="/static/grug/maker.js" defer></script>
 </head>
 <body class="g-root mk" data-wear="shirt">
 <header class="mk-bar">
@@ -66,8 +66,9 @@
     <nav class="mk-tabs" aria-label="What to change">
       <button type="button" data-panel="looks" aria-pressed="true"><span class="tile"><span class="thumb" style="--bg:var(--g-yellow-glow)"><canvas id="t-looks" width="1" height="1"></canvas></span></span>Ideas</button>
       <button type="button" data-panel="shape" aria-pressed="false"><span class="tile"><span class="thumb" style="--bg:var(--g-pink-glow)"><canvas id="t-shape" width="1" height="1"></canvas></span></span>Shape</button>
+      <button type="button" data-panel="parts" aria-pressed="false"><span class="tile"><span class="thumb" style="--bg:var(--g-blue-glow)"><canvas id="t-parts" width="1" height="1"></canvas></span></span>Parts</button>
       <button type="button" data-panel="colors" aria-pressed="false"><span class="tile"><span class="thumb split" id="t-colors"></span></span>Colors</button>
-      <button type="button" data-panel="pattern" aria-pressed="false"><span class="tile"><span class="thumb" style="--bg:var(--g-teal-glow)"><canvas id="t-pattern" width="1" height="1"></canvas></span></span>Pattern</button>
+      <button type="button" data-panel="pattern" aria-pressed="false"><span class="tile"><span class="thumb" style="--bg:var(--g-teal-glow)"><canvas id="t-pattern" width="1" height="1"></canvas></span></span>Cloth</button>
       <button type="button" data-panel="prints" aria-pressed="false"><span class="tile"><span class="thumb" id="t-prints" style="--bg:var(--g-purple-glow)"><canvas width="1" height="1"></canvas></span></span>Prints</button>
     </nav>
     <div class="mk-scroll" id="scroll">
@@ -77,14 +78,20 @@
         <i id="more" aria-hidden="true"></i>
       </section>
       <section id="shape" aria-label="Shape" hidden><div class="mk-tiles" id="shapes" role="group" aria-label="Shape"></div></section>
+      <section id="parts" aria-label="Parts" hidden>
+        <div class="mk-seg wrap" id="partpick" role="group" aria-label="Which part"></div>
+        <div class="mk-stack" id="partslide" hidden></div>
+        <div class="mk-tiles" id="partlist" role="group" aria-label="Choices"></div>
+      </section>
       <section id="colors" aria-label="Colors" hidden>
         <div class="field slots" id="slots" role="group" aria-label="Part"></div>
         <div class="field swatches" id="swatches" role="group" aria-label="Color"></div>
         <div class="field"><div class="fieldhead"><h3>Color sets</h3></div><div class="mk-tiles sets" id="sets" role="group" aria-label="Color sets"></div></div>
       </section>
-      <section id="pattern" aria-label="Pattern" hidden>
+      <section id="pattern" aria-label="Cloth" hidden>
         <div class="mk-tiles" id="patterns" role="group" aria-label="Pattern"></div>
         <div class="mk-stack" id="sliders"></div>
+        <div class="field"><div class="fieldhead"><h3>Made of</h3></div><div class="mk-tiles" id="cloths" role="group" aria-label="Made of"></div></div>
       </section>
       <section id="prints" aria-label="Prints" hidden>
         <div class="mk-seg fill" id="spots" role="group" aria-label="Where"></div>
@@ -106,10 +113,22 @@
 <dialog class="mk-sheet" id="files" aria-label="Download">
   <div class="dialog-head"><h2 id="files-title">Download</h2><button type="button" class="mk-round close" aria-label="Close"><i data-g-icon="cross"></i></button></div>
   <div class="shots"><canvas id="shot-a" width="420" height="420"></canvas><canvas id="shot-b" width="420" height="420"></canvas></div>
-  <button type="button" class="mk-btn lip go wide" id="get-zip"><i data-g-icon="arrow_down_to_bracket"></i>For Roblox Studio (.zip)</button>
-  <button type="button" class="mk-btn wide soft" id="get-glb"><i data-g-icon="cube"></i>3D model (.glb)</button>
+  <button type="button" class="mk-btn lip go wide" id="get-ugc" hidden><i data-g-icon="arrow_down_to_bracket"></i>Roblox UGC (.glb)</button>
+  <div class="fitting" id="fitting" hidden>
+    <strong>Roblox UGC (.glb)</strong>
+    <a class="mk-btn wide" href="https://create.roblox.com/docs/avatar/resources" target="_blank" rel="noopener"><b>1</b>Get Roblox's Classic mannequin</a>
+    <button type="button" class="mk-btn go wide" id="cage-pick"><b>2</b>Add it here</button>
+    <input type="file" id="cage" accept=".zip,.fbx" hidden>
+  </div>
+  <div class="pair"><button type="button" class="mk-btn soft" id="get-zip"><i data-g-icon="arrow_down_to_bracket"></i>R6 (.zip)</button>
+  <button type="button" class="mk-btn soft" id="get-glb"><i data-g-icon="cube"></i>3D model (.glb)</button></div>
   <p class="note" id="what"></p>
 </dialog>
-<script type="module" src="/static/wear/wear.js?v=9689b9d4a1"></script>
+<script>
+// if 3D can't start or a file is missing, say so instead of loading forever
+(function(){var w=document.getElementById('wait'),said;function no(e){if(window.WEAR||said)return;said=1;var three=/No 3D|WebGL/i.test(String(e&&(e.reason||e.message||e.error)||''));w.hidden=false;w.innerHTML='<span>'+(three?"This browser can't show 3D":"This didn't load")+'</span><button class="mk-btn ink" type="button">Try again</button>';w.lastChild.onclick=function(){location.reload()}}
+addEventListener('error',function(e){if(!e.target||e.target===window||(e.target.src||'').indexOf('/static/wear/')>0)no(e)},true);addEventListener('unhandledrejection',no)})()
+</script>
+<script type="module" src="/static/wear/wear.js?v=2071bd7845"></script>
 </body>
 </html>

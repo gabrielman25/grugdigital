@@ -1,12 +1,13 @@
 /* The 3D shirt maker and the 3D pants maker: everything that isn't a button. src/roblox/wear-maker/README.md says how it fits together.
 
-   Nothing here draws clothes. The garment meshes, their painter and the list of looks are the Avatar Maker's own (avatar-maker/engines/), read from where
-   they are, so a fix there reaches these pages too. This file asks the painter for a texture, puts the garment on a body, takes pictures and writes the files. */
+   Two kinds of garment go through here. The painted ones: meshes, painter and looks are the Avatar Maker's own (avatar-maker/engines/), read from where they are,
+   so a fix there reaches these pages too. And the ones made from parts, named 'Made:' and their recipe: make.js cuts them, cloth.js paints them. This file asks the painter for a texture, puts the garment on a body, takes pictures and writes the files. */
 import { Kit3D } from '/avatar-maker/engines/kit.mjs';
 import { Model, tangents } from '/avatar-maker/creator/binary.mjs';
 import { assemble } from '/avatar-maker/creator/rig.mjs';
 import { sceneKit, loadBytes, T } from '/avatar-maker/creator/scene.mjs';
 import { zipSync, strToU8 } from '/avatar-maker/engines/tools.mjs';
+const { search } = new URL(import.meta.url), { build, fill } = await import('./make.js' + search);
 export { Kit3D, sceneKit, T };
 
 const ENG = '/avatar-maker/engines/', once = {};
@@ -15,6 +16,12 @@ const from64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 export const canvas = (w, h = w) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 export const png = c => new Promise((ok, no) => c.toBlob(b => b ? b.arrayBuffer().then(a => ok(new Uint8Array(a))) : no(Error('No picture')), 'image/png'));
 export const garments = kind => Kit3D.GARMENTS.filter(g => g.kind === (kind === 'pants' ? 'bottom' : 'top'));
+export { fill };
+/* a garment made from parts goes by its recipe. The mesh only depends on some of it, so two that differ in cloth share one */
+export const nameOf = d => d.p.make ? 'Made:' + JSON.stringify(d.p.make) : d.name;
+const recipe = name => name.startsWith('Made:') ? JSON.parse(name.slice(5)) : null, cutOf = name => { const m = recipe(name); if (!m) return name; const { mat, pocket, id, ...o } = fill(m); o.extra = o.extra.filter(e => e !== 'trim' && e !== 'stripe').sort(); return 'Made:' + JSON.stringify(o); };
+const cuts = new Map(); export function cut(name) { name = cutOf(name); if (!cuts.has(name)) { cuts.set(name, build(recipe(name))); if (cuts.size > 40) cuts.delete(cuts.keys().next().value); } return cuts.get(name); }
+const made = new Map(); function madeBytes(name) { name = cutOf(name); if (!made.has(name)) { made.set(name, get(ENG + 'garments/Hoodie.glb').then(buf => { const m = new Model(new Uint8Array(buf)), g = cut(name), bones = m.j.skins[0].joints.map(i => m.j.nodes[i].name), of = g.bones.map(b => bones.indexOf(b)); for (const k of ['images', 'textures', 'materials', 'samplers']) m.j[k] = []; m.writeGeometry(0, { p: g.p, n: g.n, uv: g.uv, idx: g.idx, joints: g.joints.map(b => of[b]), weights: g.weights }); return m.finish(); })); if (made.size > 40) made.delete(made.keys().next().value); } return made.get(name); }
 // Below the armpit the side of a shirt must follow the body and the sleeve the arm. Some points there held on to both, and a moving arm pulled the side open.
 function hang(d, bones) {
   const n = d.p.length / 3, X = i => d.p[i * 3], Y = i => d.p[i * 3 + 1], body = bones.map(b => /Torso/.test(b)), chest = bones.indexOf('UpperTorso'); 
@@ -30,7 +37,7 @@ function hang(d, bones) {
 // The meshes, with one repair to the tops: under the arms and along the sides the lining lies a hair outside the cloth and shows as dark patches once an arm moves. Every lining
 // point that isn't sewn to the outside goes 0.09 studs further in.
 const shapes = {}, CENTRE = b => /Arm|Hand/.test(b) ? [1.5, 0] : /Leg|Foot/.test(b) ? [.5, -2] : [0, 0];
-const shapeBytes = name => shapes[name] ??= get(ENG + 'garments/' + name + '.glb').then(buf => {
+const shapeBytes = name => name.startsWith('Made:') ? madeBytes(name) : shapes[name] ??= get(ENG + 'garments/' + name + '.glb').then(buf => {
   const m = new Model(new Uint8Array(buf)), d = m.geometry(0), bones = m.j.skins[0].joints.map(i => m.j.nodes[i].name), n = d.p.length / 3, inside = new Uint8Array(n), near = new Map(), key = (x, y, z) => x + ',' + y + ',' + z, G = 40;
   d.p = d.p.slice(); d.n = d.n.slice(); d.uv = Float32Array.from(d.uv); d.joints = Uint8Array.from(d.joints); d.weights = Float32Array.from(d.weights);
   for (let i = 0; i < n; i++) {
@@ -68,7 +75,16 @@ async function start() {
   worker = new Worker(await source); frames = new Set(); pics = new Set(); done = 0;
 }
 function stop() { worker?.terminate(); worker = null; }
+let maker = null, asked = 0; const wants = new Map(), sent = new Set();
+function hands() { if (maker) return maker; maker = new Worker(new URL('./cloth-worker.js' + search, import.meta.url), { type: 'module' }); sent.clear(); maker.onmessage = ({ data }) => { const w = wants.get(data.id); if (!w) return; wants.delete(data.id); clearTimeout(w.t); data.err ? w.no(Error(data.err)) : w.ok(data); }; maker.onerror = e => { for (const w of wants.values()) w.no(Error(e.message || 'The painter stopped')); wants.clear(); maker?.terminate(); maker = null; }; return maker; }
+const ask = (o, ms = 90000) => new Promise((ok, no) => { const id = ++asked, w = hands(); wants.set(id, { ok, no, t: setTimeout(() => { wants.delete(id); no(Error('That took too long')); }, ms) }); w.postMessage({ id, ...o }); });
+const rgb = c => { const h = Kit3D.COLORS[c] || c; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); };
+async function paintMade({ name, p, size }) {
+  const top = recipe(name).kind === 'top', prints = []; hands(); for (const { img } of p.pics || []) if (!sent.has(img)) { const c = await printPicture(img), k = Math.min(1, 640 / Math.max(c.width, c.height)), s = canvas(Math.round(c.width * k), Math.round(c.height * k)), x = s.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, s.width, s.height); prints.push({ id: img, w: s.width, h: s.height, d: x.getImageData(0, 0, s.width, s.height).data }); sent.add(img); }
+  return ask({ make: recipe(name), size, prints, look: { c: { main: rgb(top ? p.t1 : p.b1), trim: rgb(top ? p.t2 : p.b2), soft: rgb(p.t3), metal: rgb(p.t4 || '#cfd5dd') }, pat: top ? p.pat : p.bpat, size: p.size || 1, folds: (top ? p.folds : p.bfolds) ?? 1, pics: p.pics || [] } });
+}
 async function paint({ name, p, size }) {
+  if (name.startsWith('Made:')) return paintMade({ name, p, size });
   if (worker && done >= 60) stop();                       // a fresh start now and then gives the graphics memory back
   if (!worker) await start();
   if (!frames.has(name)) { const buf = (await get(ENG + 'garments/' + name + '.bin')).slice(0); worker.postMessage({ frame: name, buf }, [buf]); frames.add(name); }
@@ -124,13 +140,16 @@ export function dress(material, set, ps1) {
   if (ps1) { const t = material.map = tex(retro(set), true); t.magFilter = 1003; t.minFilter = 1003; t.generateMipmaps = false; material.roughness = 1; material.metalness = 0; }
   else {
     material.map = tex(set.color, true); material.normalMap = tex(set.normal); material.roughnessMap = material.metalnessMap = tex(set.orm);
-    material.normalScale.set(.8, .8); material.roughness = 1; material.metalness = 1;
+    material.normalScale.set(.8, -.8);   // the normal maps have up as green, these meshes' texture runs down
+     material.roughness = 1; material.metalness = 1;
   }
   material.side = T.DoubleSide; material.needsUpdate = true;
 }
 
 /* ---------- on a body ---------- */
 const DOT = from64('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==');
+function shoes(scene) { scene.updateMatrixWorld(true); scene.traverse(b => { const s = b.isBone && /^(Right|Left)[ _]?Leg$/.exec(b.name); if (!s) return; const at = b.getWorldPosition(new T.Vector3()), side = Math.sign(at.x) || (s[1] === 'Right' ? 1 : -1); for (const [lo, hi, w, c] of [[-3, -2.88, .53, '#f4f1ea'], [-2.9, -2.6, .515, '#26242b']]) { const p = [], n = [], y = [lo, hi]; for (const [a, d] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]]) { const u = (a + 1) % 3, v = (a + 2) % 3, q = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]; if (d < 0) q.reverse(); for (const [e, f] of q) { const t = [0, 0, 0]; t[a] = d; t[u] = e; t[v] = f; p.push(side * .5 + t[0] * w, y[(t[1] + 1) / 2], t[2] * w); const z = [0, 0, 0]; z[a] = d; n.push(...z); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); const m = new T.Mesh(g, new T.MeshStandardMaterial({ color: c, roughness: .7 })); m.name = 'Body_Shoe'; scene.add(m); m.updateMatrixWorld(true); b.attach(m); } }); }
 export async function onBody(person, kind, name) {
   const [raw, model] = await Promise.all([get('/static/wear/bodies/' + person + '-' + kind + '.glb'), shapeBytes(name)]);
   const part = { name, model, tex: { color: DOT, normal: DOT } };
@@ -140,9 +159,14 @@ export async function onBody(person, kind, name) {
   // the painted shirt is tucked in, so it never shows through a waistband when a leg moves
   if (kind === 'pants') glb.scene.traverse(m => { if (!m.isMesh || !/^Body_Torso/.test(m.name)) return; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const k = Math.min(1, Math.max(0, (-.42 - p.getY(i)) / .12)); p.setX(i, p.getX(i) * (1 - .1 * k)); p.setZ(i, p.getZ(i) * (1 - .16 * k)); } p.needsUpdate = true; });
   // the top of the arm is a little slimmer inside a sleeve, so it never pokes through one when the arm swings
-  if (kind === 'shirt') { const slim = /^(TShirt|Polo)/.test(name) ? .07 : .24; glb.scene.traverse(m => { const s = m.isMesh && /^Body_(Right|Left)Arm/.exec(m.name); if (!s) return; const p = m.geometry.attributes.position, x = s[1] === 'Right' ? 1.5 : -1.5; for (let i = 0; i < p.count; i++) if (p.getY(i) > .9) { p.setX(i, x + (p.getX(i) - x) * (1 - slim)); p.setZ(i, p.getZ(i) * (1 - slim)); } p.needsUpdate = true; }); }
-  glb.scene.traverse(m => { if (!m.isMesh) return; if (m.name.startsWith('Outfit_')) cloth = m; else body.push(m); });
-  return { glb, cloth, body };
+  const m0 = recipe(name); if (kind === 'shirt') { const slim = m0 ? (['none', 'cap'].includes(m0.sleeve) ? 0 : ['short', 'puff'].includes(m0.sleeve) ? .07 : .2) : /^(TShirt|Polo)/.test(name) ? .07 : .24; glb.scene.traverse(m => { const s = m.isMesh && /^Body_(Right|Left)Arm/.exec(m.name); if (!s) return; const p = m.geometry.attributes.position, x = s[1] === 'Right' ? 1.5 : -1.5; for (let i = 0; i < p.count; i++) if (p.getY(i) > .9) { p.setX(i, x + (p.getX(i) - x) * (1 - slim)); p.setZ(i, p.getZ(i) * (1 - slim)); } p.needsUpdate = true; }); }
+  const sort = () => { body.length = 0; glb.scene.traverse(m => { if (!m.isMesh) return; if (m.name.startsWith('Outfit_')) cloth = m; else body.push(m); }); }; sort();
+  // a dress or a long coat goes over plain dark tights, not over somebody's jeans
+  if (kind === 'shirt' && m0 && ((m0.skirt || 'none') !== 'none' || m0.chest === 'plate')) for (const m of body) if (/^Body_(Right|Left)Leg/.test(m.name)) { m.material = m.material.clone(); m.material.map = m.material.normalMap = m.material.roughnessMap = m.material.metalnessMap = null; m.material.color.set('#3a3640'); m.material.roughness = .9; m.material.metalness = 0; }
+  if (kind === 'shirt' && m0 && ((m0.skirt || 'none') !== 'none' || m0.chest === 'plate')) shoes(glb.scene);
+  // hair goes under a hood that is up
+  if (m0?.collar === 'hoodup') for (const m of body) if (/^Body_Head/.test(m.name)) { const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const r = Math.hypot(x, z), k = r > .64 ? (.64 + Math.min(.03, (r - .64) * .1)) / r : 1; if (y > 2.1) y = 2.1 + Math.min(.06, (y - 2.1) * .12); if (y < 1.14 && r > .6) y = 1.14; p.setXYZ(i, x * k, y, z * k); } p.needsUpdate = true; m.geometry.computeVertexNormals(); }
+  sort(); return { glb, cloth, body };
 }
 
 /* ---------- small pictures of a garment by itself ---------- */
@@ -158,13 +182,14 @@ function stride(d, bones) {
   }
 }
 async function stand(name) {
-  if (stands.has(name)) return stands.get(name);
+  name = cutOf(name); if (stands.has(name)) return stands.get(name); if (stands.size > 60) { const k = stands.keys().next().value; stands.get(k).mesh.geometry.dispose(); stands.delete(k); }
+  const legs = recipe(name);
   const m = new Model(await shapeBytes(name)), d = m.geometry(0), g = new T.BufferGeometry();
-  if (/Pants|Jeans|Chinos|Joggers|Shorts/.test(name)) stride(d, m.j.skins[0].joints.map(i => m.j.nodes[i].name));
+  if (legs ? legs.kind === 'bottom' && legs.leg !== 'skirt' : /Pants|Jeans|Chinos|Joggers|Shorts/.test(name)) stride(d, m.j.skins[0].joints.map(i => m.j.nodes[i].name));
   g.setAttribute('position', new T.Float32BufferAttribute(d.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(d.n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(d.uv, 2)); g.setIndex(new T.Uint32BufferAttribute(d.idx, 1)); g.computeBoundingBox();
   const mesh = new T.Mesh(g, new T.MeshStandardMaterial()), box = g.boundingBox, s = box.getSize(new T.Vector3()), c = box.getCenter(new T.Vector3());
   mesh.rotation.y = Math.PI; mesh.position.set(c.x, 0, c.z);
-  const it = { mesh, view: { yaw: -21, pitch: 10, height: Math.max(s.x * 1.12, s.y * 1.2), centre: c.y, ground: false } }; stands.set(name, it); return it;
+  const it = { mesh, view: { yaw: -21, pitch: 10, height: Math.max(s.x * 1.12, s.y * 1.2, legs?.kind === 'top' ? 2.8 : 0), centre: c.y, ground: false } }; stands.set(name, it); return it;
 }
 export async function picture(name, set, ps1, px = 240, back) {
   booth ??= sceneKit(canvas(px), { shadow: false, exporting: true }); booth.size(px, px);
@@ -174,6 +199,7 @@ export async function picture(name, set, ps1, px = 240, back) {
 }
 
 /* ---------- the files ---------- */
+const upright = t => { for (let i = 3; i < t.length; i += 4) t[i] *= -1; return t; };   // glTF wants green as up
 const LIMBS = { Torso: [0, 0, 0], 'Right Arm': [1.5, 0, 0], 'Left Arm': [-1.5, 0, 0], 'Right Leg': [.5, -2, 0], 'Left Leg': [-.5, -2, 0] };
 const limbOf = bone => /Head|Torso/.test(bone) ? 'Torso' : (/^Right/.test(bone) ? 'Right ' : 'Left ') + (/Arm|Hand/.test(bone) ? 'Arm' : 'Leg');
 async function open(name) {
@@ -185,7 +211,8 @@ async function open(name) {
 }
 // R6: the garment in rigid pieces, one for each limb it covers. A triangle on a joint goes with both, so no gap opens when the arm moves.
 export async function rigid(name, title, tex) {
-  const { m, j, d, bones } = await open(name), limbs = bones.map(limbOf), names = [...new Set(limbs)], tris = {}, parts = [];
+  const { m, j, d, bones } = await open(name), r0 = recipe(name), stiff = r0 && (r0.kind === 'top' || r0.leg === 'skirt'), limbs = bones.map(limbOf).map(l => stiff && /Leg/.test(l) ? 'Torso' : l),
+    /* a skirt stays in one piece */ names = [...new Set(limbs)], tris = {}, parts = [];
   const share = (v, limb) => { let s = 0; for (let h = 0; h < 4; h++) if (limbs[d.joints[v * 4 + h]] === limb) s += d.weights[v * 4 + h]; return s; };
   for (let t = 0; t < d.idx.length; t += 3) {
     const f = [d.idx[t], d.idx[t + 1], d.idx[t + 2]], w = names.map(n => (share(f[0], n) + share(f[1], n) + share(f[2], n)) / 3), top = Math.max(...w);
@@ -196,7 +223,7 @@ export async function rigid(name, title, tex) {
   for (const limb of Object.keys(LIMBS)) {
     const list = tris[limb]; if (!list || list.length < 60) continue;
     const at = new Map(), idx = list.map(v => { if (!at.has(v)) at.set(v, at.size); return at.get(v); }), old = [...at.keys()], c = LIMBS[limb], pick = (a, n) => Float32Array.from(old.flatMap(v => [...a.subarray(v * n, v * n + n)]));
-    const g = { p: pick(d.p, 3), n: pick(d.n, 3), uv: pick(d.uv, 2), idx: new Uint16Array(idx), mat }; if (tex.normal) g.tangent = tangents(g);
+    const g = { p: pick(d.p, 3), n: pick(d.n, 3), uv: pick(d.uv, 2), idx: new Uint16Array(idx), mat }; if (tex.normal) g.tangent = upright(tangents(g));
     const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < g.p.length; i++) { g.p[i] -= c[i % 3]; lo[i % 3] = Math.min(lo[i % 3], g.p[i]); hi[i % 3] = Math.max(hi[i % 3], g.p[i]); }
     const label = title.replace(/\W/g, '') + '_' + limb.replace(' ', ''), mesh = j.meshes.push({ name: label, primitives: [] }) - 1; m.writeGeometry(mesh, g);
     j.scenes[0].nodes.push(j.nodes.push({ name: label, mesh, translation: c }) - 1);
@@ -213,7 +240,7 @@ export async function skinned(name, title, tex) {
   j.nodes = nodes; j.meshes = []; j.skins = []; delete j.animations; j.scene = 0; j.scenes = [{ name: title, nodes: [0] }];
   const inv = new Float32Array(bones.length * 16); world.forEach((w, i) => inv.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -w[0], -w[1], -w[2], 1], i * 16));
   j.skins = [{ name: 'R15', joints: bones.map((_, i) => i), skeleton: 0, inverseBindMatrices: m.attr(inv, 'MAT4', false, null) }];
-  d.joints = Uint8Array.from(d.joints); d.weights = Float32Array.from(d.weights); d.uv = Float32Array.from(d.uv); d.mat = m.material(title, tex); if (tex.normal) d.tangent = tangents(d);
+  d.joints = Uint8Array.from(d.joints); d.weights = Float32Array.from(d.weights); d.uv = Float32Array.from(d.uv); d.mat = m.material(title, tex); if (tex.normal) d.tangent = upright(tangents(d));
   m.bindMesh(title.replace(/\W/g, ''), d); return m.finish();
 }
 export async function textures(set, ps1) {
@@ -274,7 +301,7 @@ Textures/          the pictures by themselves${ps1 ? '' : ', ready for a Surface
 GOOD TO KNOW
 1 unit is 1 stud. Y is up and the front faces -Z.
 It is made for blocky characters.
-This is not a Marketplace layered clothing item: it has no cages.
+For R15 characters that wear layered clothing, use the UGC file from the same Download box instead.
 The steps in Roblox Studio are new, so try them in a private place first.
 `;
 export async function pack(name, title, set, ps1) {
@@ -285,3 +312,16 @@ export async function pack(name, title, set, ps1) {
   return { blob: new Blob([zipSync(files, { level: 1, mtime: new Date(2026, 11, 31) })], { type: 'application/zip' }), parts: r6.parts };
 }
 export async function model(name, title, set, ps1) { return new Blob([await skinned(name, title, await textures(set, ps1))], { type: 'model/gltf-binary' }); }
+
+/* ---------- the Roblox UGC file: layered clothing with both cages ---------- */
+// Roblox's cage is Roblox's. The visitor gives us the mannequin file once and it stays in this browser.
+const shelf = () => new Promise((ok, no) => { const r = indexedDB.open('grug-wear', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const store = async (how, f) => { const db = await shelf(); return new Promise((ok, no) => { const t = db.transaction('files', how), r = f(t.objectStore('files')); t.oncomplete = () => { db.close(); ok(r.result); }; t.onerror = () => no(t.error); }); };
+let cage = null, told = null;
+export async function haveCage() { if (cage) return true; try { cage = await store('readonly', s => s.get('cage')) || null; } catch {} return !!cage; }
+export async function addCage(file) { const { readFile } = await import('./cage.js' + search); cage = await readFile(await file.arrayBuffer()); told = null; try { await store('readwrite', s => s.put(cage, 'cage')); } catch {} }
+export const wearAs = name => { const m = recipe(name); if (!m) return Kit3D.garment(name).kind === 'top' ? (/Jacket|Blazer/.test(name) ? 'Jacket' : /Hoodie|Sweater/.test(name) ? 'Sweater' : name === 'TShirt' ? 'T-Shirt' : 'Shirt') : /Skirt/.test(name) ? 'Dress Skirt' : /Shorts/.test(name) ? 'Shorts' : 'Pants'; const f = fill(m); return f.kind === 'bottom' ? (f.leg === 'skirt' ? 'Dress Skirt' : f.long < .45 ? 'Shorts' : 'Pants') : !['none', 'lames'].includes(f.skirt) && f.mat !== 'chainmail' ? 'Dress Skirt' : f.front === 'open' || f.front === 'double' || f.chest !== 'plain' || f.long > .75 || ['lapel', 'shawl'].includes(f.collar) || ['metal', 'chainmail', 'scales'].includes(f.mat) ? 'Jacket' : f.collar === 'hood' || f.collar === 'hoodup' || f.mat === 'knit' ? 'Sweater' : f.sleeve === 'short' || f.sleeve === 'none' || f.sleeve === 'cap' ? 'T-Shirt' : 'Shirt'; };
+export async function ugc(name, title, set, ps1) {
+  if (!await haveCage()) throw Error('No cage'); const m = new Model(await shapeBytes(name)), d = m.geometry(0), bones = m.j.skins[0].joints.map(i => m.j.nodes[i].name), g = name.startsWith('Made:') ? cut(name) : null, tex = await textures(set, ps1), id = title.replace(/\W/g, '');
+  const w = hands(), r = await ask({ fit: true, cage: told === w ? null : cage, name: id, bones, tex, g: { p: Float32Array.from(d.p), n: Float32Array.from(d.n), uv: Float32Array.from(d.uv), idx: Uint16Array.from(d.idx), joints: Uint8Array.from(d.joints), weights: Float32Array.from(d.weights), lining: g?.lining, skirt: g ? g.skirt : name === 'Skirt' } }, 240000); told = w; return { blob: new Blob([r.bytes], { type: 'model/gltf-binary' }), test: r.test, as: wearAs(name), id };
+}

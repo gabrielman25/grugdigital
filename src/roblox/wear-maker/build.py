@@ -8,7 +8,7 @@ import hashlib, json, pathlib
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 WEAR = ROOT / 'static/wear'
-v = hashlib.sha256(b''.join((WEAR / f).read_bytes() for f in ('engine.js', 'wear.js', 'wear.css', 'facts.json'))
+v = hashlib.sha256(b''.join((WEAR / f).read_bytes() for f in ('engine.js', 'wear.js', 'wear.css', 'facts.json', 'make.js', 'cloth.js', 'cloth-worker.js', 'recipes.js', 'cage.js', 'ugc.js'))
                    + b''.join(f.read_bytes() for f in sorted((WEAR / 'pics').glob('*.webp')))).hexdigest()[:10]
 PAGES = {
     'shirt': dict(path='/roblox-3d-shirt-maker/', accent='pink', thing='shirt', Only='Shirt only', h1='Roblox 3D Shirt Maker', short='3D Shirt Maker',
