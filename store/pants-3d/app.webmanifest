@@ -2,7 +2,7 @@
  "id": "/app/pants-3d",
  "name": "3D Pants Maker",
  "short_name": "3D Pants Maker",
- "description": "Pick a shape, change the colors and the pattern, add patches, and see it on a character. Shuffle gives you a new pair every time.",
+ "description": "Pick a shape, change its length, cut, waist and pockets, choose the cloth and the colors, add patches, and see it on a character. Shuffle gives you a new pair every time.",
  "start_url": "/roblox-3d-pants-maker/?app=pants-3d",
  "scope": "/roblox-3d-pants-maker/",
  "display": "fullscreen",

@@ -2,7 +2,7 @@
  "id": "/app/shirts-3d",
  "name": "3D Shirt Maker",
  "short_name": "3D Shirt Maker",
- "description": "Pick a shape, change the colors and the pattern, put your own words or picture on it, and see it on a character. Shuffle gives you a new shirt every time.",
+ "description": "Pick a shape, swap its sleeves, collar, skirt and trims, choose the cloth and the colors, put your own words or picture on it, and see it on a character. Shuffle gives you a new one every time.",
  "start_url": "/roblox-3d-shirt-maker/?app=shirts-3d",
  "scope": "/roblox-3d-shirt-maker/",
  "display": "fullscreen",

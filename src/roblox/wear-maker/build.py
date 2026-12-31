@@ -12,14 +12,14 @@ v = hashlib.sha256(b''.join((WEAR / f).read_bytes() for f in ('engine.js', 'wear
                    + b''.join(f.read_bytes() for f in sorted((WEAR / 'pics').glob('*.webp')))).hexdigest()[:10]
 PAGES = {
     'shirt': dict(path='/roblox-3d-shirt-maker/', accent='pink', thing='shirt', Only='Shirt only', h1='Roblox 3D Shirt Maker', short='3D Shirt Maker',
-                  title='Roblox 3D Shirt Maker – Hoodies, Jackets and T-Shirts | Grug Digital',
-                  desc='Make a 3D shirt for your Roblox character. Start from a T-shirt, long sleeve, hoodie or jacket, pick the colors and pattern, add your own words or picture, and save it for Roblox Studio.',
-                  alt='Four 3D shirts from the shirt maker: a hoodie, a varsity jacket, a plaid shirt and a puffer jacket',
+                  title='Roblox 3D Shirt Maker – Hoodies, Dresses and Armor | Grug Digital',
+                  desc='Make 3D clothing for Roblox: hoodies, jackets, dresses, coats and armor. Swap the sleeves, collar, skirt and trims, pick the cloth and colors, and save a UGC file for Roblox Studio.',
+                  alt='Four 3D tops from the shirt maker: knight armor, a ball gown, a varsity jacket and a wizard robe',
                   other='/roblox-3d-pants-maker/', othername='pants', othericon='pants', cover='/static/grug/experimental/roblox-3d-shirt-maker.webp'),
     'pants': dict(path='/roblox-3d-pants-maker/', accent='teal', thing='pants', Only='Pants only', h1='Roblox 3D Pants Maker', short='3D Pants Maker',
-                  title='Roblox 3D Pants Maker – Jeans, Cargo Pants, Shorts and Skirts | Grug Digital',
-                  desc='Make 3D pants for your Roblox character. Start from jeans, cargo pants, joggers, shorts or a skirt, pick the colors and pattern, add patches, and save them for Roblox Studio.',
-                  alt='Four pairs of 3D bottoms from the pants maker: jeans, cargo pants, joggers and a plaid skirt',
+                  title='Roblox 3D Pants Maker – Jeans, Skirts, Shorts and Armor | Grug Digital',
+                  desc='Make 3D pants for Roblox: jeans, flares, cargo pants, shorts, skirts and leg armor. Change the length, cut, waist and pockets, pick the cloth and colors, and save a UGC file for Roblox Studio.',
+                  alt='Four 3D bottoms from the pants maker: armored legs, a plaid skirt, jeans and bell bottoms',
                   other='/roblox-3d-shirt-maker/', othername='shirt', othericon='shirt', cover='/static/grug/experimental/roblox-3d-pants-maker.webp'),
 }
 for kind, d in PAGES.items():

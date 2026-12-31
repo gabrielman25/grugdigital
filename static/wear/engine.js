@@ -69,7 +69,7 @@ export async function printPicture(id) {
 /* ---------- the painter: one worker, one job at a time, the garment on show before any thumbnail ---------- */
 // The painter only takes the settings it was given as "free". Wrinkles, rips and stripes work just as well on the finished meshes, so they are let through.
 const LOCK = 'for(let h of a)h in L&&(n[h]=L[h]);', OPEN = 'for(let h of[...a,"folds","bfolds","rips","stripe"])h in L&&(n[h]=L[h]);';
-let worker = null, source = null, busy = null, done = 0, turn = 0, frames = new Set(), pics = new Set(), main = null; const queue = [];
+let worker = null, source = null, done = 0, turn = 0, frames = new Set(), pics = new Set();
 async function start() {
   source ??= get(ENG + 'painter.js').then(b => { const s = new TextDecoder().decode(b); return s.includes(LOCK) ? URL.createObjectURL(new Blob([s.replace(LOCK, OPEN)], { type: 'text/javascript' })) : ENG + 'painter.js'; });
   worker = new Worker(await source); frames = new Set(); pics = new Set(); done = 0;
@@ -104,21 +104,23 @@ function blank(bitmap) {
   const c = canvas(48), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = false; x.drawImage(bitmap, 0, 0, 48, 48);
   const d = x.getImageData(0, 0, 48, 48).data; for (let i = 4; i < d.length; i += 4) if (d[i] !== d[0] || d[i + 1] !== d[1]) return false; return true;
 }
-async function pump() {
-  if (busy) return; busy = true;
-  while (main || queue.length) {
-    const job = main || queue.shift(); if (job === main) main = null;
+// Two lanes, because the painted garments and the ones made from parts have a worker each: neither waits for the other.
+const lanes = { old: { main: null, queue: [], busy: false }, made: { main: null, queue: [], busy: false } }, laneOf = name => name.startsWith('Made:') ? lanes.made : lanes.old;
+async function pump(L) {
+  if (L.busy) return; L.busy = true;
+  while (L.main || L.queue.length) {
+    const job = L.main || L.queue.shift(); if (job === L.main) L.main = null;
     if (job.gone?.()) { job.ok(null); continue; }
     for (let go = 0; go < 2; go++) {
-      try { const m = await paint(job); if (blank(m.normal)) throw Error('Empty picture'); job.ok(m); break; }
-      catch (e) { stop(); if (go) job.no(e); }
+      try { const m = await paint(job); if (L === lanes.old && blank(m.normal)) throw Error('Empty picture'); job.ok(m); break; }
+      catch (e) { if (L === lanes.old) stop(); if (go) job.no(e); }
     }
   }
-  busy = false;
+  L.busy = false;
 }
-export const paintNow = (name, p, size) => new Promise((ok, no) => { main?.ok(null); main = { name, p, size, ok, no }; pump(); });          // the newest wins, an older one that hasn't begun is dropped
-export const paintLater = (name, p, size, gone) => new Promise((ok, no) => { queue.push({ name, p, size, gone, ok, no }); pump(); });
-export const paintBusy = () => !!main;
+export const paintNow = (name, p, size) => new Promise((ok, no) => { for (const l of Object.values(lanes)) { l.main?.ok(null); l.main = null; } const L = laneOf(name); L.main = { name, p, size, ok, no }; pump(L); });          // the newest wins, an older one that hasn't begun is dropped
+export const paintLater = (name, p, size, gone) => new Promise((ok, no) => { const L = laneOf(name); L.queue.push({ name, p, size, gone, ok, no }); pump(L); });
+export const paintBusy = () => !!(lanes.old.main || lanes.made.main);
 
 /* ---------- from the painter's three pictures to what a material wears ---------- */
 const still = b => { const c = canvas(b.width, b.height); c.getContext('2d').drawImage(b, 0, 0); b.close(); return c; };
@@ -322,6 +324,6 @@ export async function haveCage() { if (cage) return true; try { cage = await sto
 export async function addCage(file) { const { readFile } = await import('./cage.js' + search); cage = await readFile(await file.arrayBuffer()); told = null; try { await store('readwrite', s => s.put(cage, 'cage')); } catch {} }
 export const wearAs = name => { const m = recipe(name); if (!m) return Kit3D.garment(name).kind === 'top' ? (/Jacket|Blazer/.test(name) ? 'Jacket' : /Hoodie|Sweater/.test(name) ? 'Sweater' : name === 'TShirt' ? 'T-Shirt' : 'Shirt') : /Skirt/.test(name) ? 'Dress Skirt' : /Shorts/.test(name) ? 'Shorts' : 'Pants'; const f = fill(m); return f.kind === 'bottom' ? (f.leg === 'skirt' ? 'Dress Skirt' : f.long < .45 ? 'Shorts' : 'Pants') : !['none', 'lames'].includes(f.skirt) && f.mat !== 'chainmail' ? 'Dress Skirt' : f.front === 'open' || f.front === 'double' || f.chest !== 'plain' || f.long > .75 || ['lapel', 'shawl'].includes(f.collar) || ['metal', 'chainmail', 'scales'].includes(f.mat) ? 'Jacket' : f.collar === 'hood' || f.collar === 'hoodup' || f.mat === 'knit' ? 'Sweater' : f.sleeve === 'short' || f.sleeve === 'none' || f.sleeve === 'cap' ? 'T-Shirt' : 'Shirt'; };
 export async function ugc(name, title, set, ps1) {
-  if (!await haveCage()) throw Error('No cage'); const m = new Model(await shapeBytes(name)), d = m.geometry(0), bones = m.j.skins[0].joints.map(i => m.j.nodes[i].name), g = name.startsWith('Made:') ? cut(name) : null, tex = await textures(set, ps1), id = title.replace(/\W/g, '');
+  if (!await haveCage()) throw Error('No cage'); const g = name.startsWith('Made:') ? cut(name) : null, m = new Model(g ? await shapeBytes(name) : new Uint8Array(await get(ENG + 'garments/' + name + '.glb'))), d = m.geometry(0), bones = m.j.skins[0].joints.map(i => m.j.nodes[i].name), tex = await textures(set, ps1), id = title.replace(/\W/g, '');
   const w = hands(), r = await ask({ fit: true, cage: told === w ? null : cage, name: id, bones, tex, g: { p: Float32Array.from(d.p), n: Float32Array.from(d.n), uv: Float32Array.from(d.uv), idx: Uint16Array.from(d.idx), joints: Uint8Array.from(d.joints), weights: Float32Array.from(d.weights), lining: g?.lining, skirt: g ? g.skirt : name === 'Skirt' } }, 240000); told = w; return { blob: new Blob([r.bytes], { type: 'model/gltf-binary' }), test: r.test, as: wearAs(name), id };
 }

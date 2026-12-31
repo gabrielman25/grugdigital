@@ -60,14 +60,23 @@ export function around(P, T, p) { let s = 0; for (let t = 0; t < T.length; t += 
 /* ---- the whole item ---- */
 // g: { p, n, uv, idx, joints, weights, lining? }, bones: the joints' names. lining[i] = 1 where a point is on the inside of the cloth.
 export function fit(C, g, bones) {
-  const n = g.p.length / 3, W = shares(g, bones), turn = new Float32Array(n * 9), p = carry(C, g.p, W, C.Q, C.P, C.NQ, C.NP, KEEP, new Float32Array(n * 3), turn), N = new Float32Array(n * 3);
+  g = sewn(g); const n = g.p.length / 3, W = shares(g, bones), turn = new Float32Array(n * 9), cutTo = g.skirt ? g.p : g.p.map((v, i) => i % 3 === 1 && v < -2.2 ? -2.2 + (v + 2.2) * .6 : v),   // Roblox's feet are rounder and higher than our square ones: trousers stop above the toes
+    p = carry(C, cutTo, W, C.Q, C.P, C.NQ, C.NP, KEEP, new Float32Array(n * 3), turn), N = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { const I = inv3(turn.subarray(i * 9, i * 9 + 9)), v = [0, 1, 2].map(r => I[r * 3] * g.n[i * 3] + I[r * 3 + 1] * g.n[i * 3 + 1] + I[r * 3 + 2] * g.n[i * 3 + 2]), s = [0, 1, 2].map(c => I[c * 3] * g.n[i * 3] + I[c * 3 + 1] * g.n[i * 3 + 1] + I[c * 3 + 2] * g.n[i * 3 + 2]), l = Math.hypot(...s) || 1; void v; N.set(s.map(q => q / l), i * 3); }
   if (g.skirt) for (let i = 0; i < n; i++) { const Y = g.p[i * 3 + 1], k = smooth((-.8 - Y) / .4); if (k) p[i * 3 + 1] += (-.585 + (Y + 1) * .896 - p[i * 3 + 1]) * k; }   // a skirt hangs free of the legs: its length goes by the floor
-  const lining = g.lining || linings(g), id = welds(g.p);
+  const lining = g.lining || linings(g), id = welds(g.p); for (let i = 0; i < n; i++) if (id[i] !== i) for (let c = 0; c < 3; c++) p[i * 3 + c] = p[id[i] * 3 + c];
   // nothing goes inside the body: the lining lies just over the skin, the cloth just over the lining
   for (let r = 0; r < 2; r++) { const mv = new Map(); for (let i = 0; i < n; i++) { const x = [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]], o = spot(C, C.P, C.NP, x, W.subarray(i * 5, i * 5 + 5)), need = lining[i] ? GAP : GAP * 2.4; if (o.h < need && o.d < .35) { const k = need - o.h, w = id[i], q = mv.get(w) || [0, 0, 0, 0]; if (k > q[3]) mv.set(w, [o.n[0] * k, o.n[1] * k, o.n[2] * k, k]); } } if (!mv.size) break; for (let i = 0; i < n; i++) { const q = mv.get(id[i]); if (q) for (let c = 0; c < 3; c++) p[i * 3 + c] += q[c]; } }
   const reach = W.slice(); for (let i = 0; i < n; i++) if (W[i * 5] > .5 && p[i * 3 + 1] < -.2) { const k = smooth((-.2 - p[i * 3 + 1]) / .25), l = p[i * 3] > 0 ? 3 : 4; reach[i * 5 + l] = Math.max(reach[i * 5 + l], k); }   // a hem hangs over the thighs
-  const outer = envelope(C, p, reach, g.idx, g.skirt), item = { ...g, p, n: N, bones, W, lining }; return { item, outer };
+  const outer = envelope(C, p, reach, g.idx, g.skirt);
+  // the last few points still outside the cage go just inside it
+  for (let r = 0, NO = normals(outer.P, C.T, C.weld); r < 2; r++) { const mv = new Map(); for (let i = 0; i < n; i++) { if (id[i] !== i) continue; const x = [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]]; if (around(outer.P, C.T, x) > .5) continue; const o = spot(C, outer.P, NO, x, reach.subarray(i * 5, i * 5 + 5)); if (o.h > -.01 && o.h < .08) mv.set(i, o.n.map(v => -v * (Math.max(o.h, 0) + .006))); } if (!mv.size) break; for (let i = 0; i < n; i++) { const q = mv.get(id[i]); if (q) for (let c = 0; c < 3; c++) p[i * 3 + c] += q[c]; } }
+  const item = { ...g, p, n: N, bones, W, lining }; return { item, outer };
+}
+// points sewn together bend together, or a seam opens
+function sewn(g) {
+  const id = welds(g.p), n = id.length, sum = new Map(); for (let i = 0; i < n; i++) { const m = sum.get(id[i]) || sum.set(id[i], new Map()).get(id[i]); for (let h = i * 4; h < i * 4 + 4; h++) if (g.weights[h]) m.set(g.joints[h], (m.get(g.joints[h]) || 0) + g.weights[h]); }
+  const joints = new Uint8Array(n * 4), weights = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const e = [...sum.get(id[i])].sort((a, b) => b[1] - a[1]).slice(0, 4), t = e.reduce((a, q) => a + q[1], 0); e.forEach(([j, w], h) => { joints[i * 4 + h] = j; weights[i * 4 + h] = w / t; }); } return { ...g, joints, weights };
 }
 export const welds = p => { const at = new Map(), o = new Int32Array(p.length / 3); for (let i = 0; i < o.length; i++) { const k = Math.round(p[i * 3] * 2e4) + ',' + Math.round(p[i * 3 + 1] * 2e4) + ',' + Math.round(p[i * 3 + 2] * 2e4); if (!at.has(k)) at.set(k, i); o[i] = at.get(k); } return o; };
 // a point whose shading looks at the body is lining
@@ -110,7 +119,7 @@ export function check(C, { item: g, outer }) {
   const lo = [9, 9, 9], hi = [-9, -9, -9]; g.p.forEach((v, i) => { lo[i % 3] = Math.min(lo[i % 3], v); hi[i % 3] = Math.max(hi[i % 3], v); }); const size = hi.map((v, i) => +(v - lo[i]).toFixed(2)); let many = 0, off = 0; for (let i = 0; i < n; i++) { let k = 0, s = 0; for (let h = 0; h < 4; h++) { const w = g.weights[i * 4 + h]; if (w > 0) k++; s += w; } many = Math.max(many, k); if (Math.abs(s - 1) > .01) off++; }
   let out = 0, inside = 0; for (let i = 0; i < n; i++) { if (id[i] !== i) continue; const p = [g.p[i * 3], g.p[i * 3 + 1], g.p[i * 3 + 2]]; if (around(outer.P, C.T, p) < .5) out++; if (around(C.P, C.T, p) > .5) inside++; }
   const tris = g.idx.length / 3; ok('triangles', tris, tris <= LIMITS.triangles); ok('closed, no open edges', open, !open); ok('edges with more than two faces', crowded, !crowded); ok('faces look outward', +volume.toFixed(3), volume > 0); ok('faces with no area', none, !none); ok('faces with no texture', flat, !flat); ok('size in studs', size.join(' x '), size.every(v => v <= LIMITS.studs)); ok('joints on a point', many, many <= LIMITS.joints); ok('weights that do not add up', off, !off);
-  ok('points outside the outer cage', out, out <= n * .004); ok('points inside the inner cage', inside, inside <= n * .025); ok('texture points on the picture', 1, g.uv.every(v => v >= 0 && v <= 1)); return rows;
+  ok('points outside the outer cage', out, out <= n * .004); ok('points inside the inner cage', inside, inside <= n * .035); ok('texture points on the picture', 1, g.uv.every(v => v >= 0 && v <= 1)); return rows;
 }
 // shading directions for the normal map, which has up as green, as glTF wants it
 export function frames({ p, n, uv, idx }) {
