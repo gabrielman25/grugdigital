@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-g-theme="light" data-g-accent="{{accent}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>{{title}}</title>
+<meta name="description" content="{{desc}}">
+<link rel="icon" href="/favicon.png">
+<link rel="canonical" href="https://grugdigital.com{{path}}">
+<meta property="og:site_name" content="Grug Digital">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{desc}}">
+<meta property="og:url" content="https://grugdigital.com{{path}}">
+<meta property="og:image" content="https://grugdigital.com{{cover}}">
+<meta property="og:image:width" content="1840"><meta property="og:image:height" content="552">
+<meta property="og:image:alt" content="{{alt}}">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{{ld}}</script>
+<!-- Written by src/roblox/wear-maker/build.py from page.html. Change that, not this. -->
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="/static/grug/maker.css">
+<link rel="stylesheet" href="/static/wear/wear.css?v={{v}}">
+<link rel="preload" href="/avatar-maker/engines/painter.js" as="fetch" crossorigin>
+<script src="/static/grug/grug.js" defer></script>
+<script src="/static/grug/menu.js" defer></script>
+<script src="/static/grug/maker.js" defer></script>
+</head>
+<body class="g-root mk" data-wear="{{kind}}">
+<header class="mk-bar">
+  <a class="mk-home" href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span><span data-g-logo="tile"></span></a>
+  <h1 aria-label="{{h1}}"><span class="mk-long">Roblox </span>{{short}}<span class="mk-beta">Experimental</span></h1>
+  <a class="mk-tool" id="other" href="{{other}}" title="Make matching {{othername}}" aria-label="Make matching {{othername}}"><i data-g-icon="{{othericon}}"></i><span>Matching {{othername}}</span></a>
+  <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+</header>
+<main class="mk-main">
+  <section class="mk-stage" id="stage" aria-label="Your {{thing}} in 3D">
+    <div class="mk-top">
+      <div class="mk-seg" role="group" aria-label="View">
+        <button id="worn" type="button" aria-pressed="true">Try on</button>
+        <button id="alone" type="button" aria-pressed="false">{{Only}}</button>
+      </div>
+      <div class="mk-row">
+        <button class="mk-round" id="undo" type="button" aria-label="Undo" title="Undo" disabled><i data-g-icon="arrow_uturn_up_left"></i></button>
+        <button class="mk-round" id="walk" type="button" aria-label="Walk" title="Walk" aria-pressed="false"><i data-g-icon="person_walk"></i></button>
+        <button class="mk-round" id="keep" type="button" aria-label="Keep this shape when you shuffle" title="Keep this shape when you shuffle" aria-pressed="false"><i data-g-icon="unlock"></i></button>
+      </div>
+    </div>
+    <div class="mk-seg" id="style" role="group" aria-label="Look">
+      <button type="button" data-ps1="0" aria-pressed="true">HD</button>
+      <button type="button" data-ps1="1" aria-pressed="false">PS1</button>
+    </div>
+    <canvas id="view" tabindex="0" role="img" aria-label="Your {{thing}}. Drag or use the arrow keys to turn it."></canvas>
+    <div class="mk-acts">
+      <button class="mk-act" id="model" type="button" data-name="Model" aria-label="Change who wears it" title="Change who wears it"><i data-g-icon="person"></i></button>
+      <button class="mk-act big hot" id="shuffle" type="button" data-name="Shuffle" aria-label="Shuffle" title="Shuffle"><i data-g-icon="dice"></i></button>
+      <button class="mk-act big go" id="export" type="button" data-name="Download" aria-label="Download" title="Download" disabled><i data-g-icon="arrow_down_to_bracket"></i></button>
+      <button class="mk-act" id="photo" type="button" data-name="Picture" aria-label="Save a picture" title="Save a picture" disabled><i data-g-icon="image"></i></button>
+    </div>
+    <div class="mk-wait" id="wait" role="status"><span>Loading</span></div>
+    <noscript>Turn on JavaScript to run the 3D maker.</noscript>
+  </section>
+  <section class="mk-panel" aria-label="Design your {{thing}}">
+    <nav class="mk-tabs" aria-label="What to change">
+      <button type="button" data-panel="looks" aria-pressed="true"><span class="tile"><span class="thumb" style="--bg:var(--g-yellow-glow)"><canvas id="t-looks" width="1" height="1"></canvas></span></span>Ideas</button>
+      <button type="button" data-panel="shape" aria-pressed="false"><span class="tile"><span class="thumb" style="--bg:var(--g-pink-glow)"><canvas id="t-shape" width="1" height="1"></canvas></span></span>Shape</button>
+      <button type="button" data-panel="colors" aria-pressed="false"><span class="tile"><span class="thumb split" id="t-colors"></span></span>Colors</button>
+      <button type="button" data-panel="pattern" aria-pressed="false"><span class="tile"><span class="thumb" style="--bg:var(--g-teal-glow)"><canvas id="t-pattern" width="1" height="1"></canvas></span></span>Pattern</button>
+      <button type="button" data-panel="prints" aria-pressed="false"><span class="tile"><span class="thumb" id="t-prints" style="--bg:var(--g-purple-glow)"><canvas width="1" height="1"></canvas></span></span>Prints</button>
+    </nav>
+    <div class="mk-scroll" id="scroll">
+      <section id="looks" aria-label="Ideas">
+        <div class="mk-seg fill" id="groups" role="group" aria-label="Kind"></div>
+        <div class="mk-tiles" id="ideas" role="group" aria-label="Ideas"></div>
+        <i id="more" aria-hidden="true"></i>
+      </section>
+      <section id="shape" aria-label="Shape" hidden><div class="mk-tiles" id="shapes" role="group" aria-label="Shape"></div></section>
+      <section id="colors" aria-label="Colors" hidden>
+        <div class="field slots" id="slots" role="group" aria-label="Part"></div>
+        <div class="field swatches" id="swatches" role="group" aria-label="Color"></div>
+        <div class="field"><div class="fieldhead"><h3>Color sets</h3></div><div class="mk-tiles sets" id="sets" role="group" aria-label="Color sets"></div></div>
+      </section>
+      <section id="pattern" aria-label="Pattern" hidden>
+        <div class="mk-tiles" id="patterns" role="group" aria-label="Pattern"></div>
+        <div class="mk-stack" id="sliders"></div>
+      </section>
+      <section id="prints" aria-label="Prints" hidden>
+        <div class="mk-seg fill" id="spots" role="group" aria-label="Where"></div>
+        <div class="own"><button type="button" class="mk-btn ink" id="write"><i data-g-icon="text"></i>Your words</button><button type="button" class="mk-btn" id="upload"><i data-g-icon="image"></i>Your picture</button><input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+        <div class="mk-stack" id="place" hidden></div>
+        <div class="mk-tiles" id="arts" role="group" aria-label="Print"></div>
+      </section>
+    </div>
+  </section>
+</main>
+<dialog class="mk-sheet" id="words" aria-label="Your words">
+  <div class="dialog-head"><h2>Your words</h2><button type="button" class="mk-round close" aria-label="Close"><i data-g-icon="cross"></i></button></div>
+  <div class="proof"><canvas id="proof" width="640" height="320"></canvas></div>
+  <input class="mk-input" id="line" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Type here" aria-label="Your words">
+  <div class="mk-fonts" id="fonts" role="group" aria-label="Lettering"></div>
+  <div class="swatches" id="ink" role="group" aria-label="Color of the words"></div>
+  <button type="button" class="mk-btn lip go wide" id="put">Put it on</button>
+</dialog>
+<dialog class="mk-sheet" id="files" aria-label="Download">
+  <div class="dialog-head"><h2 id="files-title">Download</h2><button type="button" class="mk-round close" aria-label="Close"><i data-g-icon="cross"></i></button></div>
+  <div class="shots"><canvas id="shot-a" width="420" height="420"></canvas><canvas id="shot-b" width="420" height="420"></canvas></div>
+  <button type="button" class="mk-btn lip go wide" id="get-zip"><i data-g-icon="arrow_down_to_bracket"></i>For Roblox Studio (.zip)</button>
+  <button type="button" class="mk-btn wide soft" id="get-glb"><i data-g-icon="cube"></i>3D model (.glb)</button>
+  <p class="note" id="what"></p>
+</dialog>
+<script type="module" src="/static/wear/wear.js?v={{v}}"></script>
+</body>
+</html>

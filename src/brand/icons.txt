@@ -136,3 +136,6 @@ click
 text
 font
 eye_closed
+# The 3D shirt and pants makers (src/roblox/wear-maker/)
+pants
+person_walk

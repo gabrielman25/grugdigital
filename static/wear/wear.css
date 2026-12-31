@@ -1,0 +1,43 @@
+/* The 3D shirt and pants makers' own pieces, over the shared look in /static/grug/maker.css */
+body[data-wear=shirt]{--stage:var(--g-pink)}body[data-wear=pants]{--stage:var(--g-teal)}
+.mk-stage{touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
+#view{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;outline-offset:-8px!important;border-radius:var(--r)}
+#view:focus:not(:focus-visible),#view.pointer-focus{outline:0}.held #view{cursor:grabbing}
+#style{position:absolute;z-index:3;left:16px;top:76px}
+.mk-wait{background:color-mix(in srgb,var(--stage) 48%,var(--g-white))}
+#stage{cursor:grab}
+#groups,#spots{margin-bottom:14px}
+#ideas,#arts,#shapes,#sets{--cols:3}#patterns{--cols:4}
+.mk #ideas .thumb,.mk #shapes .thumb{aspect-ratio:1}.mk #patterns .thumb{aspect-ratio:1;border-radius:14px}
+.mk #patterns .caption{font-size:12px}
+#more{display:block;height:1px}
+.mk .thumb.dark{background:var(--g-ink)}.mk #arts .thumb canvas{inset:12%;width:76%;height:76%}
+.mk .thumb .none{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;color:var(--g-muted)}
+.tile[aria-busy=true] .thumb{opacity:.55}
+/* two or three colours side by side */
+.mk .thumb.split{background:linear-gradient(90deg,var(--a) 0 46%,var(--b) 0 76%,var(--c) 0)}
+.mk #sets .thumb{aspect-ratio:1.9;border-radius:14px}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slots button{border:0;border-radius:18px;background:transparent;padding:8px 12px 10px;display:grid;justify-items:center;gap:8px;font:750 13px/1 var(--g-font);color:var(--g-muted);min-width:76px;flex:1}
+.slots button i{width:44px;height:44px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--g-surface)}
+.slots button[aria-pressed=true]{background:var(--g-surface);color:var(--g-text)}.slots button[aria-pressed=true] i{box-shadow:0 0 0 3px var(--g-surface),0 0 0 6px var(--g-ink)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:10px 6px;justify-items:center}
+.swatches>*{width:38px;height:38px;border-radius:50%;border:0;padding:0;background:var(--c);box-shadow:0 0 0 2px var(--g-surface);position:relative;transition:transform .16s}
+.swatches>:hover{transform:scale(1.08)}.swatches [aria-pressed=true]{box-shadow:0 0 0 3px var(--g-surface),0 0 0 6px var(--g-ink)}
+.swatches label{display:grid;place-items:center;background:var(--g-surface);font-size:20px;cursor:pointer}.swatches label input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#sliders{margin-top:20px}#place{margin:0 0 16px}
+.mk-slide output{font:700 14px/1 var(--g-font);color:var(--g-muted);font-variant-numeric:tabular-nums}
+.own{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.own .mk-btn{padding:0 8px}
+.wide{width:100%}.mk-sheet .soft{background:var(--soft);min-height:52px;margin-top:12px}
+#words[open]{display:grid;gap:14px}#words .dialog-head{margin:0}
+.proof{border-radius:20px;overflow:hidden;background:var(--fabric,var(--soft))}.proof canvas{display:block;width:100%;height:auto;max-height:26dvh;object-fit:contain}
+#words .mk-input,#words .mk-fonts button{background:var(--soft)}
+@media(min-width:901px){#files{width:520px}}
+.shots{display:grid;grid-template-columns:1fr 1fr;border-radius:22px;overflow:hidden;background:color-mix(in srgb,var(--stage) 48%,var(--g-white));margin-bottom:16px}.shots canvas{display:block;width:100%;height:auto}
+#files .note{text-align:center}
+@media(max-width:760px){
+ #style{left:10px;top:62px}#style button{padding:8px 11px}
+ body.mk{--split:1.12fr}.mk-act{flex:none}
+ #groups button,#spots button{padding-inline:2px;font-size:12.5px}
+ .shots canvas{max-height:30dvh;object-fit:contain}
+}

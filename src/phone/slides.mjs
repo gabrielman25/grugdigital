@@ -17,7 +17,8 @@ const STEPS = {
   tabletop: ['#tab-props', ['#tab-map', '.tile:has-text("The vault")']], hair: ['text=/^Color$/', 'text=/^Cut$/'], accessories: ['text=/Make one for me/', 'text=/^Blocky$/'],
   'horse-tack': ['.mk-tabs button:nth-child(3)', ['#shuffle', '.mk-tabs button:nth-child(2)']], glass: ['.mk-tabs button:nth-child(2)', '.mk-tabs button:nth-child(3)']
 };
-const FIRST = { hair: 'text=/try it/', accessories: 'text=/try it/' }, SLOW = { stylized: 30, hair: 30, accessories: 34, ugc: 45, people: 14, find: 12 };
+Object.assign(STEPS, { 'shirts-3d': [['#ideas .tile >> nth=1', '[data-panel=shape]'], ['[data-panel=ideas]', '#ideas .tile >> nth=8', '[data-panel=colors]']], 'pants-3d': [['#ideas .tile >> nth=1', '[data-panel=shape]'], ['[data-panel=ideas]', '#ideas .tile >> nth=2', '[data-panel=pattern]']] });
+const FIRST = { hair: 'text=/try it/', accessories: 'text=/try it/' }, SLOW = { stylized: 30, hair: 30, accessories: 34, ugc: 45, people: 14, find: 12, 'shirts-3d': 20, 'pants-3d': 20 };
 const server = await serve(0), HOME = 'http://localhost:' + server.address().port;
 const b = await chromium.launch({ executablePath: process.env.CHROME || await Chromium.executablePath(), args: [...Chromium.args, '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--window-size=600,1100'], headless: true });
 const paint = await (await b.newContext()).newPage();
