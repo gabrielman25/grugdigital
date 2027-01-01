@@ -7,7 +7,7 @@ const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}
 const started=Date.now(),tick=performance.now(),now=()=>Math.max(Date.now(),started+performance.now()-tick);
 let verifierPromise;
 function script(src){return new Promise((resolve,reject)=>{const t=document.createElement('script');t.src='/static/pack-shack/'+src;t.onload=resolve;t.onerror=()=>reject(Error('License check unavailable'));document.head.append(t)})}
-async function verifier(){return verifierPromise??=(async()=>{if(typeof PackCodes==='undefined')await script('codes.js');if(typeof LICENSE==='undefined')await script('license-table.js');return {codes:PackCodes,table:atob(LICENSE.table),first:LICENSE.first}})().catch(e=>{verifierPromise=null;throw e})}
+async function verifier(){return verifierPromise??=(async()=>{if(typeof PackCodes==='undefined')await script('codes.js');if(typeof LICENSE==='undefined')await script('license-table.js');if(!PackCodes.jam)await script('jam-codes.js').catch(()=>{});return {codes:PackCodes,table:atob(LICENSE.table),first:LICENSE.first}})().catch(e=>{verifierPromise=null;throw e})}
 export async function access(){
  const saved=read(KEY),time=now();
  if(saved?.code&&typeof saved.code==='string'&&Number.isInteger(saved.hour)){
@@ -112,7 +112,7 @@ export async function licenseDialog(){
    if(await unlock(input.value.trim())){
     input.value='';refreshLicense();
     if(d.open)active();
-   }else if(d.open)issue('That code didn’t work. Open your key file and copy the latest code.');
+   }else if(d.open)issue(PackCodes.why?.(input.value)||'That code didn’t work. Open your key file and copy the latest code.');
   }catch{
    if(d.open)text(status,'Couldn’t check the license. Reconnect and try again.');
   }finally{submit.disabled=false;input.readOnly=false}

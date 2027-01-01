@@ -51,6 +51,7 @@ window.AMAccess = (() => {
     if (!request) request = (async () => {
       if (typeof PackCodes === 'undefined') await script('codes.js');
       if (typeof LICENSE === 'undefined') await script('license-table.js');
+      if (!PackCodes.jam) await script('jam-codes.js').catch(() => {});   // the jam kit's codes (src/jam-kit)
       return {codes: PackCodes, table: atob(LICENSE.table), firstHour: LICENSE.first};
     })().catch(e => { request = null; throw e; });
     return request;
@@ -87,7 +88,7 @@ window.AMAccess = (() => {
       const {codes, table, firstHour} = await verifier();
       const hour = codes.find(field.value, table, firstHour, Date.now());
       if (!hour) {
-        message.textContent = 'That code is invalid or too old. Open your Grug key file and paste its current code.';
+        message.textContent = PackCodes.why?.(field.value) || 'That code is invalid or too old. Open your Grug key file and paste its current code.';
         message.hidden = false; field.select(); return;
       }
       ++version;

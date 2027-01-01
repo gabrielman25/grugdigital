@@ -194,7 +194,7 @@
     var m = /^#key=([A-Za-z0-9-]+)$/.exec(location.hash); if (!m) return '';
     history.replaceState(null, '', location.pathname + location.search);
     var h = PackCodes.find(m[1], codeTable(), LICENSE.first, Date.now());
-    if (!h) return opened ? '' : 'That code is too old. Open your key file again.';
+    if (!h) return opened ? '' : (PackCodes.why && PackCodes.why(m[1])) || 'That code is too old. Open your key file again.';
     opened = h; keepKey(m[1]);
     if (!state.lic) { state.lic = true; state.buy = {}; sellable().forEach(function (k) { state.buy[k] = 1; }); save(); }
     return 'Unlocked until ' + until();
@@ -270,7 +270,7 @@
         '<p class="ps-open">' + ic('unlock') + '<span><b>Unlocked here until ' + until() + '</b>Your license never runs out. Paste a fresh code after that.</span></p>'
       : '<a class="g-btn g-btn--primary g-btn--lg" href="' + GAME_FILES.url + '" target="_blank" rel="noopener">' + ic('key') + 'Get it on itch.io</a>' +
         '<form class="ps-key" novalidate><label class="g-field-label" for="key">Have it already? Paste your code</label><div class="ps-key-row"><input class="g-input" id="key" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="GRUG-XXXX-XXXX-XXXX" value="' + esc(typed) + '"' + (wrong ? ' aria-invalid="true" aria-describedby="key-no"' : '') + '>' +
-        '<button class="g-btn g-btn--ink" type="submit">' + ic('unlock') + 'Unlock</button></div>' + (wrong ? '<p class="ps-key-no" id="key-no" role="alert">That code doesn\'t work. Copy a fresh one from your key file.</p>' : '') + '</form>') +
+        '<button class="g-btn g-btn--ink" type="submit">' + ic('unlock') + 'Unlock</button></div>' + (wrong ? '<p class="ps-key-no" id="key-no" role="alert">' + ((PackCodes.why && PackCodes.why(typed)) || 'That code doesn\'t work. Copy a fresh one from your key file.') + '</p>' : '') + '</form>') +
       '<p class="ps-license">' + ic('cube') + '<span><b>.glb models that stand still</b>Moving effects are only in the Minecraft pack.</span></p>' +
       '<p class="ps-license">' + ic('checkmark') + '<span><b>You made them, so you can sell them</b>In your games, or as models on their own.</span></p>' +
       '<p class="ps-license">' + ic('person') + '<span><b>Credit required</b>Name Grug Digital in your game\'s credits.</span></p>' +
