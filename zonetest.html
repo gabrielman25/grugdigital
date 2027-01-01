@@ -1,0 +1,4 @@
+<!DOCTYPE html><meta charset=utf-8><style>body{margin:0;background:#777;display:grid;gap:10px}div{overflow:hidden;position:relative}iframe{border:0;background:#fff;transform-origin:0 0;position:absolute;left:0;top:0}</style><body><script>
+var q=new URLSearchParams(location.search),p=q.get('p')==='1',W=p?390:1280,H=p?760:800,s=+q.get('s')||(p?.7:.3),T=(q.get('t')||'weapons-and-tools,monsters,people,treasure,rooms,furniture,nature,food-and-drink,landscapes,').split(','),m=q.get('m')||'';
+document.body.style.gridTemplateColumns='repeat(5,'+W*s+'px)';
+T.forEach(function(t,i){var d=document.createElement('div'),f=document.createElement('iframe');d.style.width=W*s+'px';d.style.height=H*s+'px';f.width=W;f.height=H;f.style.transform='scale('+s+')';f.src='/asset-studio/?touch='+(p?1:0)+m+(t?'#search-everything&type='+t:'');d.append(f);document.body.append(d)})</script>
