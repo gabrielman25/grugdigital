@@ -32,18 +32,22 @@ function namer(m){ const A=m.a,plan=A.plan,id=m.spec.animal,one=ONE.has(plan),H=
 // {kind, unit, leg, bones:[{name,parent,at}], limbs:[{name, grid}], lids}. All numbers are in cells of the pet's own tight grid.
 export function rig(m){ const G=m.grid,{w,h,d,mat,grp}=G,N=mat.length,S=[1,w,w*h],nm=namer(m),own=new Uint8Array(N); const P=i=>[i%w,Math.floor(i/w)%h,Math.floor(i/S[2])];
   const one=ONE.has(m.a.plan),has={}; for(let i=0;i<N;i++)if(mat[i]){const b=ORDER.indexOf(nm(G.names[grp[i]]||'body',...P(i)));own[i]=b;(has[ORDER[b]]??=[]).push(i);}
-  if(!has.body){has.body=[];} const parent=n=>{let p=PARENT[n];if(p==='head'&&!has.head)p='body';return p;};
+  if(!has.body){has.body=[];} const hang={},parent=n=>{if(hang[n])return hang[n];let p=PARENT[n];if(p==='head'&&!has.head)p='body';return p;};
   // A limb of one or two cells isn't worth a joint.
   for(const n of Object.keys(has))if(n!=='body'&&n!=='head'&&has[n].length<2){const p=parent(n)==='root'?'body':parent(n);for(const i of has[n]){own[i]=ORDER.indexOf(p);has[p].push(i);}delete has[n];}
-  const inside=i=>mat[i]&&S.every(s=>mat[i+s]&&mat[i-s]); const R=m.R; const names=ORDER.filter(n=>has[n]); const box=c=>{const a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const i of c)P(i).forEach((v,k)=>{a[k]=Math.min(a[k],v);b[k]=Math.max(b[k],v+1);});return[a,b];};
+  const inside=i=>mat[i]&&S.every(s=>mat[i+s]&&mat[i-s]); const R=m.R; const names=ORDER.filter(n=>has[n]);
+  // A limb hangs on what it really touches: the wings of a big-headed pet can grow from its head, and then they move with the head.
+  for(const n of [...names]){ if(/^(body|head|leg|seg)/.test(n))continue; const on={},id=ORDER.indexOf(n); for(const i of has[n])for(const s of S)for(const j of [i+s,i-s])if(mat[j]&&own[j]!==id)on[ORDER[own[j]]]=(on[ORDER[own[j]]]||0)+1; const p=parent(n); if(on[p]||p==='head'&&on.body)continue;
+    const best=Object.keys(on).filter(k=>/^(body|head|seg)/.test(k)).sort((a,b)=>on[b]-on[a])[0]; if(!best)continue; hang[n]=best; if(names.indexOf(best)>names.indexOf(n)){names.splice(names.indexOf(n),1);names.push(n);} } const box=c=>{const a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const i of c)P(i).forEach((v,k)=>{a[k]=Math.min(a[k],v);b[k]=Math.max(b[k],v+1);});return[a,b];};
+  const holder=n=>{const before=names[names.indexOf(n)-1];return n.startsWith('seg')?before?.startsWith('seg')?before:'body':parent(n)==='root'?'body':parent(n);}; // a back segment holds on to the one before it
   const out=[],hook={},at={root:[m.size[0]/2,0,m.size[2]/2]}; const depth=Math.max(1,Math.round(R*.14));
-  for(const n of names){ const cells=has[n],id=ORDER.indexOf(n),b=box(cells); let touch=[0,0,0],k=0;const side=[0,0,0]; const hold=parent(n)==='root'?'body':parent(n),pid=ORDER.indexOf(hold),grow=new Map();
+  for(const n of names){ const cells=has[n],id=ORDER.indexOf(n),b=box(cells); let touch=[0,0,0],k=0;const side=[0,0,0]; const hold=holder(n),pid=ORDER.indexOf(hold),grow=new Map();
     if(n!=='body')for(const i of cells)for(let a=0;a<3;a++)for(const s of [1,-1]){const j=i+s*S[a];if(!mat[j]||own[j]===id)continue;const near=own[j]===pid||hold==='head'&&own[j]===ORDER.indexOf('body');if(!near)continue;const p=P(i);touch[0]+=p[0]+.5+(a===0?s/2:0);touch[1]+=p[1]+.5+(a===1?s/2:0);touch[2]+=p[2]+.5+(a===2?s/2:0);k++;side[a]+=s;
       // The joint runs on a little inside, so no gap shows when the limb turns.
       for(let q=0,t=j;q<depth&&inside(t)&&own[t]!==id;q++,t+=s*S[a])if(!grow.has(t))grow.set(t,mat[i]); }
     const mine=k?touch.map(v=>v/k-1):null; let c=k?touch.map(v=>v/k):[0,1,2].map(a=>(b[0][a]+b[1][a])/2); const leg=n.startsWith('leg'); if(n==='body')c=[(b[0][0]+b[1][0])/2,b[0][1],(b[0][2]+b[1][2])/2]; if(n.startsWith('seg'))c=[(b[0][0]+b[1][0])/2,b[0][1],(b[0][2]+b[1][2])/2];
     if(leg)c=[(b[0][0]+b[1][0])/2,Math.max(c[1],b[0][1]+1),(b[0][2]+b[1][2])/2]; if((n==='armL'||n==='armR')&&b[1][1]-b[0][1]>b[1][0]-b[0][0])c=[c[0],b[1][1]-.5,(b[0][2]+b[1][2])/2];
-    if(!leg&&!/[LR]$/.test(n))c[0]=Math.round(c[0]*2)/2; at[n]=c.map((v,a)=>v-(a===0||a===1||a===2?1:0)); const g=new Uint8Array(N); for(const i of cells)g[i]=mat[i]; for(const [i,t] of grow)g[i]=t; out.push({name:n,mat:g,cells,grow}); if(mine&&!/^(body|leg|seg)/.test(n)){const a=side.map(Math.abs),x=a.indexOf(Math.max(...a)); hook[n]=n.startsWith('arm')?[...mine,Math.max(.6,depth*.35),(x+1)*Math.sign(side[x])]:[...mine,grow.size?depth*.45:0,0];} }
+    if(!leg&&!/[LR]$/.test(n))c[0]=Math.round(c[0]*2)/2; at[n]=c.map((v,a)=>v-(a===0||a===1||a===2?1:0)); const g=new Uint8Array(N); for(const i of cells)g[i]=mat[i]; for(const [i,t] of grow)g[i]=t; out.push({name:n,mat:g,cells,grow}); if(mine&&!/^(body|leg|seg)/.test(n)){const a=side.map(Math.abs),x=a.indexOf(Math.max(...a)); hook[n]=n.startsWith('arm')&&!hang[n]?[...mine,Math.max(.6,depth*.35),(x+1)*Math.sign(side[x])]:[...mine,grow.size?depth*.45:0,0];} }
   // body first in the list of bones, then what hangs on it
   const bones=[{name:'root',parent:'',at:at.root},...names.map(n=>({name:n,parent:parent(n),at:at[n],...(hook[n]?{hook:hook[n]}:{})}))];
   // Each limb stands a hair closer to what it hangs on, as a whole and every limb by its own hair, so no two limbs ever share a face and flicker.
