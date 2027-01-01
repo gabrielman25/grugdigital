@@ -36,6 +36,7 @@
     ['Teleporter and transition', '/roblox-screen-transition-maker/', '/roblox-screen-transition-maker/menu-preview.webp', 'roblox', 'Studio model', 'ui gui loading screen fade interface', 1],
     ['Mouse cursor', '/roblox-custom-cursor-maker/', '/roblox-custom-cursor-maker/menu-preview.webp', 'roblox', 'Studio model (.rbxmx)', 'ui gui pointer interface', 1],
     ['Car', '/roblox-car-maker/', '/roblox-car-maker/menu-preview.webp', 'roblox', 'Studio model (.rbxmx)', 'truck vehicle drive', 1],
+    ['Picture of your skin', '/minecraft-skin-renderer/', X + 'minecraft-skin-renderer.webp', 'minecraft', 'PNG, any background', 'minecraft skin renderer render pose poser wallpaper thumbnail avatar transparent green screen chroma scene', 1],
     ['Voxel pet', '/voxel-pet-maker/', X + 'voxel-pet-maker.webp', 'roblox engine', 'Animated 3D model', 'blocky voxel pets pack animal creature simulator rbxmx glb fbx obj', 1],
     ['Roblox pet', '/roblox-pet-maker/', X + 'roblox-pet-maker.webp', 'roblox engine', '3D model and texture', 'simulator animal creature', 1],
     ['Sky', '/roblox-skyboxes/', X + 'roblox-skyboxes.webp', 'roblox', 'Six pictures for Roblox Studio', 'skybox space sunset', 1],

@@ -80,9 +80,10 @@
     { name: 'Experimental', icon: 'beaker', accent: 'red', small: true, links: [
       // experimental: src/brand/makers.py
       ['Roblox skyboxes', '/roblox-skyboxes/', '/static/grug/experimental/roblox-skyboxes.webp'],
+      ['Minecraft Skin Renderer', '/minecraft-skin-renderer/', '/static/grug/experimental/minecraft-skin-renderer.webp'],
       ['Voxel Pet Maker', '/voxel-pet-maker/', '/static/grug/experimental/voxel-pet-maker.webp'],
       ['Level editor', '/level-editor/', '/static/grug/experimental/level-editor.webp'],
-      ['Roblox faces', '/roblox-classic-clothing/?kind=faces&view=browse', '/static/grug/experimental/roblox-faces.webp'],
+      ['Roblox faces', '/roblox-faces/', '/static/grug/experimental/roblox-faces.webp'],
       ['Roblox 3D Shirt Maker', '/roblox-3d-shirt-maker/', '/static/grug/experimental/roblox-3d-shirt-maker.webp'],
       ['Roblox 3D Pants Maker', '/roblox-3d-pants-maker/', '/static/grug/experimental/roblox-3d-pants-maker.webp'],
       ['Living wallpaper', '/living-wallpaper/', '/static/grug/experimental/living-wallpaper.webp'],
