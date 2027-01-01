@@ -71,5 +71,5 @@ html.pa-tabs body.un{padding-bottom:calc(var(--pa-tab) + var(--pa-in) + env(safe
 }
 @media(max-width:760px) and (max-height:700px){.un-full .un-chest{display:none}.un-people img{aspect-ratio:2/1}}
 @media(prefers-reduced-motion:reduce){.un-people a{transition:none;animation:none}.un-people a:hover{transform:none}}
-@media(max-width:760px){.un .un-mid .jk-go{box-sizing:border-box}.un-people a:nth-child(3) img{object-position:50% 8%}}
+@media(max-width:760px){.un .un-mid .jk-go{box-sizing:border-box;max-width:min(22rem,100vw - 2.2rem)}.un-people a:nth-child(3) img{object-position:50% 8%}}
 @media(max-width:374px){.un-people b{font-size:.88rem;white-space:nowrap}}
