@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" data-g-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Where the jam's code page on itch.io sends people: /asmongold-game-jam/unlocked/#JAM-XXXX-XXXX-XXXX (the owner's call, December 31, 2026).
+     The code after the # never leaves the browser. unlocked.js saves it where the Asset Studio looks for it, then shows off what it opened.
+     Pictures: src/jam/unlocked.py. -->
+<title>Your models are unlocked · Grug Digital</title>
+<meta name="description" content="Your Asmongold AI Game Jam code opens every ready-made model in the Grug Digital Asset Studio.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.png">
+<meta name="theme-color" content="#16172B">
+<link rel="preload" href="../jersey-10.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="chest.webp" as="image">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="../jam.css">
+<link rel="stylesheet" href="./unlocked.css">
+<script src="/static/grug/grug.js" defer></script>
+<script src="/static/grug/menu.js" defer></script>
+<script src="/static/pack-shack/codes.js" defer></script>
+<script src="/static/pack-shack/license-table.js" defer></script>
+<script src="/static/pack-shack/jam-codes.js" defer></script>
+<script src="./unlocked.js" defer></script>
+</head>
+<body class="g-root jk un" data-g-accent="yellow">
+<nav class="g-nav" aria-label="Grug Digital">
+  <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
+  <div class="g-nav-links">
+    <a class="g-btn g-btn--primary g-btn--sm" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
+    <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<main class="un-stage">
+  <canvas class="un-wall" aria-hidden="true"></canvas>
+  <div class="un-mid">
+    <div class="un-chest" aria-hidden="true"></div>
+    <p class="un-code" aria-hidden="true" hidden></p>
+    <div class="un-say" role="status" hidden>
+      <h1><b id="n"></b><span id="h"></span></h1>
+      <p id="p"></p>
+    </div>
+    <a class="g-btn jk-go" id="go" href="/asset-studio/" hidden></a>
+    <p class="un-note" id="note" hidden></p>
+  </div>
+  <noscript><p class="un-note">This page needs JavaScript to read your code. You can also paste it in the <a href="/asset-studio/#cart">Asset Studio cart</a>.</p></noscript>
+</main>
+</body>
+</html>

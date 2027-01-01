@@ -6,8 +6,8 @@
 <!-- The free kit for the Asmongold AI Game Jam (the owner's call, December 31, 2026).
      The settings, each in one place:
      1. Where the claim buttons go: the href of #claim below, the itch.io page that shows the jam code. The script gives it to every other [data-claim].
-        The nine packs go to #packs-sale instead: they are free only through that sale.
-     2. When it ends: on <body>, data-ends for the codes (entries close) and data-packs-end for the sale (itch.io's own countdown). The page changes by itself.
+        That page's button opens unlocked/ with the code, which needs no change here.
+     2. When it ends: data-ends on <body> (the jam ends, February 1 Central, the same as static/pack-shack/jam-codes.js). The page changes by itself.
      3. The count: "10,000+" (the title, the tags below, the h1, .jk-bar) and 13,968, which is the number of rows in asset-studio/stock.json.
      Pictures: pics/, drawn from the kit's own PS1 models. How: src/jam/README.md. -->
 <title>10,000+ free assets for the Asmongold AI Game Jam · Grug Digital</title>
@@ -31,7 +31,7 @@
 <meta name="twitter:description" content="Completely free for everyone joining the jam. Copy your code, then download PS1 style 3D models that normally take a $40 license.">
 <meta name="twitter:image" content="https://grugdigital.com/asmongold-game-jam/asmongold-ai-game-jam-free-kit.jpg">
 <meta name="twitter:image:alt" content="Free kit for the Asmongold AI Game Jam. 10,000+ assets, completely free.">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Free game asset kit for the Asmongold AI Game Jam","url":"https://grugdigital.com/asmongold-game-jam/","description":"A free code for jam entrants that opens 10,000+ PS1 style 3D models, and nine free packs until January 24, 2027.","datePublished":"2026-12-31","image":"https://grugdigital.com/asmongold-game-jam/asmongold-ai-game-jam-free-kit.jpg","publisher":{"@type":"Organization","@id":"https://grugdigital.com/#org","name":"Grug Digital","url":"https://grugdigital.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Free game asset kit for the Asmongold AI Game Jam","url":"https://grugdigital.com/asmongold-game-jam/","description":"A free code for jam entrants that opens 10,000+ PS1 style 3D models.","datePublished":"2026-12-31","image":"https://grugdigital.com/asmongold-game-jam/asmongold-ai-game-jam-free-kit.jpg","publisher":{"@type":"Organization","@id":"https://grugdigital.com/#org","name":"Grug Digital","url":"https://grugdigital.com/"}}</script>
 <link rel="preload" href="jersey-10.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/static/grug/grug.css">
 <link rel="stylesheet" href="/static/grug/menu.css">
@@ -41,7 +41,7 @@
 <script src="/static/grug/menu.js" defer></script>
 <script src="./jam.js" defer></script>
 </head>
-<body class="g-root jk" data-g-accent="yellow" data-ends="2027-01-29T05:59:00Z" data-packs-end="2027-01-25T03:32:00Z">
+<body class="g-root jk" data-g-accent="yellow" data-ends="2027-02-02T06:00:00Z">
 <nav class="g-nav" aria-label="Grug Digital">
   <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
   <div class="g-nav-links">
@@ -62,7 +62,7 @@
       <h1 id="jk-h"><b>10,000+</b> free assets</h1>
       <p class="jk-price"><s>$40</s> <strong>$0</strong></p>
       <a class="g-btn jk-go" id="claim" href="https://polysw.itch.io/asmongold-ai-game-jam-kit" rel="noopener"><i data-g-icon="arrow_down_to_bracket"></i>Claim the free kit</a>
-      <p class="jk-until">Free codes until entries close, January 28, 2027</p>
+      <p class="jk-until">Free codes until the jam ends, February 1, 2027</p>
       <p class="jk-over" hidden>The kit has ended. <a href="/packs/">See every pack</a></p>
     </div>
   </section>
@@ -79,20 +79,17 @@
     </div>
   </section>
 
-  <section class="jk-sec jk-col" id="packs" aria-labelledby="jk-n">
-    <h2 class="jk-h" id="jk-n">Nine packs, free until January 24</h2>
-    <p class="jk-p">These don’t need a code. Claim each one in the <a id="packs-sale" href="https://polysw.itch.io/asmondgold" rel="noopener">free sale on itch.io</a>.</p>
+  <section class="jk-sec jk-col" aria-labelledby="jk-n">
+    <h2 class="jk-h" id="jk-n">What your game can use</h2>
     <ul class="jk-packs">
-      <li><a data-pack><img loading="lazy" src="/static/grug/packs/psx-fantasy-assets-loot-pack.webp" width="512" height="406" alt="Potions, a sword and a shield on a flower meadow in front of a treasure cave"><b>274 fantasy models</b><span>Terrain, trees, weapons, potions, chests</span></a></li>
-      <li><a data-pack><img loading="lazy" src="/static/grug/packs/psx-dungeon-assets-crystal-cave-pack.webp" width="512" height="406" alt="A glowing crystal cave with floating gems"><b>222 crystal cave models</b><span>Cave walls, platforms, crystals, pickups</span></a></li>
-      <li><a data-pack><img loading="lazy" src="pics/data-entry.webp" width="700" height="556" alt="Four furnished rooms: a bakery, a music studio, a castle and a game store"><b>371 office and room models</b><span>Seven furnished rooms, computers, plants, music, food</span></a></li>
-      <li><a data-pack><img loading="lazy" src="/static/grug/packs/horror-materials.webp" width="512" height="406" alt="A dark corridor with wet tiles and brick walls"><b>48 horror materials</b><span>Up to 4K, with PS1 and N64 versions</span></a></li>
-      <li><a data-pack><img loading="lazy" src="/static/grug/packs/jetta-sapphire-vault.webp" width="512" height="406" alt="An open chest full of gold with a crown and a goblet"><b>12 treasure props</b><span>A chest, coins, a crown, sapphires</span></a></li>
-      <li><a data-pack><img loading="lazy" src="/static/grug/packs/jetta-rust-canyon.webp" width="512" height="406" alt="Red sandstone cliffs with an arch and stepping stones"><b>16 desert terrain models</b><span>Sandstone walls, an arch, stepping stones</span></a></li>
-      <li><a data-pack><img loading="lazy" src="/static/grug/packs/jetta-last-wash.webp" width="512" height="406" alt="A row of retro washing machines and dryers"><b>24 laundromat props</b><span>Washers, dryers, baskets, signs</span></a></li>
-      <li><a data-pack><img loading="lazy" src="/static/grug/packs/18-pottery-studio-models.webp" width="512" height="406" alt="A pottery wheel, a workbench and a kiln"><b>18 pottery models</b><span>A wheel, a kiln, clay and tools, some animated</span></a></li>
-      <li><a data-pack><img loading="lazy" src="/static/grug/packs/jetta-20-electronics-repair-models.webp" width="512" height="406" alt="A repair bench with tools, drawers and circuit boards"><b>20 repair shop models</b><span>A bench, tools, drawers and circuit boards</span></a></li>
+      <li><a href="/asset-studio/"><img loading="lazy" src="pics/in-weapons.webp" width="700" height="480" alt="A spiked round shield and two swords"><b>690 swords and shields</b><span>Medieval, elf, orc, goblin and magic</span></a></li>
+      <li><a href="/asset-studio/"><img loading="lazy" src="pics/in-creatures.webp" width="700" height="480" alt="A disco ball fish, a toad with a toaster on its back and a pelican with a mailbox for a beak"><b>924 creatures</b><span>Monsters, Roblox-style pets and cats</span></a></li>
+      <li><a href="/asset-studio/"><img loading="lazy" src="pics/in-treasure.webp" width="700" height="480" alt="A crown, an open treasure chest and a love potion"><b>600 pieces of loot</b><span>Chests, crowns, potions, gems, keys, torches</span></a></li>
+      <li><a href="/asset-studio/"><img loading="lazy" src="pics/in-nature.webp" width="700" height="480" alt="A tree, a crystal rock and a sunflower"><b>1,524 pieces of nature</b><span>Trees, flowers, crops, rocks, whole landscapes</span></a></li>
+      <li><a href="/asset-studio/"><img loading="lazy" src="pics/in-home.webp" width="700" height="480" alt="A checked sofa, a bookshelf and a lamp"><b>2,200 things for a building</b><span>Furniture, doors, lights and furnished rooms</span></a></li>
+      <li><a href="/asset-studio/"><img loading="lazy" src="pics/in-food.webp" width="700" height="480" alt="A burger, a milkshake and a pizza"><b>1,566 things to eat</b><span>Meals, drinks, groceries, a full supermarket</span></a></li>
     </ul>
+    <p class="jk-p">Your code also opens the <a href="/roblox-classic-clothing/">Roblox wearables</a> and the <a href="/minecraft-skins/">Minecraft skins</a>.</p>
   </section>
 
   <section class="jk-sec jk-slop" aria-labelledby="jk-s">
@@ -110,8 +107,8 @@
     <h2 class="jk-h" id="jk-c">Claim it in three steps</h2>
     <ol class="jk-steps">
       <li><img loading="lazy" src="pics/step-1.webp" width="420" height="336" alt=""><b>Open the kit on itch.io</b><span>Your code is right there on the page. There’s nothing to download.</span></li>
-      <li><img loading="lazy" src="pics/step-3.webp" width="420" height="336" alt=""><b>Copy your code</b><span>A timer shows how long it lasts, and then the next one is ready.</span></li>
-      <li><img loading="lazy" src="pics/step-2.webp" width="420" height="336" alt=""><b>Paste it in the cart</b><span>Fill the <a href="/asset-studio/#cart">Asset Studio cart</a>, paste your code and download it all.</span></li>
+      <li><img loading="lazy" src="pics/step-3.webp" width="420" height="336" alt=""><b>Press its one button</b><span>It brings you back here and enters the code for you. Codes change, and there’s always a new one.</span></li>
+      <li><img loading="lazy" src="pics/step-2.webp" width="420" height="336" alt=""><b>Take what you need</b><span>Search the <a href="/asset-studio/">Asset Studio</a>, fill your cart and download it all as one zip.</span></li>
     </ol>
     <p class="jk-mid"><a class="g-btn jk-go" data-claim><i data-g-icon="arrow_down_to_bracket"></i>Claim the free kit</a></p>
   </section>
@@ -121,11 +118,20 @@
     <dl class="jk-facts">
       <div><dt>Files</dt><dd>GLB models and PNG textures, for Unity, Unreal, Godot and anything else that opens GLB.</dd></div>
       <div><dt>Your game</dt><dd>The code’s models are for games made for Asmongold’s jam. Your jam game keeps them after it ends, even if you sell it. Anything else needs the <a href="https://polysw.itch.io/pack-shack-license" rel="noopener">$40 license</a>.</dd></div>
-      <div><dt>Credits</dt><dd>Credit Grug Digital on your game’s itch.io page. Put this line in its description:<br><q id="credit">3D models by Grug Digital (grugdigital.com)</q><button class="g-btn g-btn--sm" type="button" id="copy"><i data-g-icon="duplicate"></i>Copy</button></dd></div>
-      <div><dt>The packs</dt><dd>Each pack has its own license, on its itch.io page.</dd></div>
+      <div class="jk-credit"><dt>Credit us with this image</dt><dd><img src="grug-digital-credit.png" width="1200" height="300" alt="3D assets by Grug Digital" loading="lazy"><a class="g-btn g-btn--sm" href="grug-digital-credit.png" download="grug-digital-credit.png"><i data-g-icon="arrow_down_to_line"></i>Download the image</a><span>Put it in your game’s itch.io description. We know the jam doesn’t allow links there, so we made our license to fit: the image names us, and that’s all you need.</span></dd></div>
       <div><dt>The jam</dt><dd>Work on your game starts January 1, and entries close January 28. Reused assets are allowed if you have the rights and list them. <a href="https://joinaigamejam.com/#/rules" rel="noopener">Read the jam’s rules</a><!-- guide: a link to /asmongold-ai-game-jam-guide/ goes here once that page is live --></dd></div>
     </dl>
     <p class="jk-small">This kit is a gift from Grug Digital. It isn’t run, sponsored or endorsed by Asmongold or the jam.</p>
+  </section>
+
+  <section class="jk-sec jk-col" aria-labelledby="jk-j">
+    <div class="jk-jub">
+      <div>
+        <h2 class="jk-h" id="jk-j">I’m in the jam too</h2>
+        <p class="jk-p">Hi, it’s Jub from Grug Digital. Got a question, a comment or a concern? Find me in Asmongold’s Discord server. You can get in from <a href="https://joinaigamejam.com/" rel="noopener">the jam’s site</a>.</p>
+      </div>
+      <p class="jk-name"><i data-g-icon="speech_bubble"></i><b id="jub">jubgolf</b><button class="g-btn g-btn--sm" type="button" id="copy"><i data-g-icon="duplicate"></i>Copy</button></p>
+    </div>
   </section>
 
   <div class="s-col s-follow">
