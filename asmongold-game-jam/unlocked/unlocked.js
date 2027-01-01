@@ -84,7 +84,7 @@
   const go = () => { raf ||= requestAnimationFrame(loop); };
   addEventListener('visibilitychange', () => { if (!document.hidden && start) go(); });
   addEventListener('resize', () => { if (!start) return; lay(); zone(); start = -1e9; go(); });
-  stage.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const r = stage.getBoundingClientRect(); hx = e.clientX - r.left; hy = e.clientY - r.top; mx = hx / W * 2 - 1; my = hy / H * 2 - 1; });
+  stage.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || !W) return; const r = stage.getBoundingClientRect(); hx = e.clientX - r.left; hy = e.clientY - r.top; mx = hx / W * 2 - 1; my = hy / H * 2 - 1; });
   stage.addEventListener('pointerleave', () => { hx = hy = -9999; mx = my = 0; });
 
   /* the chest and the words */
