@@ -1,5 +1,5 @@
 /* One screen, no scroll: the chest, what it opened, one button. The models are drawn on the canvas behind (and, while they fly out, in front). */
-.un{margin:0;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.un{margin:0;box-sizing:border-box;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 .un .g-nav{position:relative;flex:none}
 .un-stage{position:relative;flex:1;min-height:0;overflow:hidden!important;display:grid;place-items:center}
 html.pa-tabs body.un{padding-bottom:calc(var(--pa-tab) + var(--pa-in) + env(safe-area-inset-bottom,0px))!important}
