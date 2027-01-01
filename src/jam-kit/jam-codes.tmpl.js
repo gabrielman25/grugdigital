@@ -23,7 +23,7 @@ var JAM = { first: __FIRST__, table: "__TABLE__" };
     first: JAM.first, ended: ended, is: function (s) { return !!jam(s); },
     on: function (license) { return !!license && /^JAM/.test(license.code); },
     image: 'grug-digital-credit.png',
-    terms: 'Only for a game made for Asmongold’s AI Game Jam. Put our credit image and “3D models by Grug Digital” in its itch.io description.',
+    terms: 'Only for a game made for Asmongold’s AI Game Jam. Put our credit image in its itch.io description, with no link.',
     readme: function (was) { return files().then(function (f) { var rest = String(was || '').split(/^The full license is in the key file.*$/m)[1]; return new TextDecoder().decode(f[0]).trim() + (rest && rest.trim() ? '\n\n' + rest.trim() : '') + '\n'; }); },
     credit: function () { return files().then(function (f) { return f[1]; }); }
   };

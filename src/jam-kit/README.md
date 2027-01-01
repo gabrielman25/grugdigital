@@ -7,7 +7,7 @@ The owner gives everyone in Asmongold's AI Game Jam (January 2027) the site's do
   everywhere a code is checked: the Asset Studio, its people and cartoon makers, the two catalogs, the Avatar Maker and Pack Shack's finish page. Not the agents' `redeem`: a token there
   doesn't remember which license it came from, so it takes paid codes only.
   `codes.js` and `license-table.js` are unchanged, a paid `GRUG-` code never touches the jam's table, and a page where the jam's file doesn't load still takes paid codes.
-- **A jam code has its own license** (the owner, December 31, 2026): only for a game made for Asmongold's jam, with the credit image and line in its itch.io description. The words are
+- **A jam code has its own license** (the owner, December 31, 2026): only for a game made for Asmongold's jam, with the credit image in its itch.io description, and no link, because the jam's rules don't want entries to send people elsewhere. The words are
   `static/pack-shack/jam/README.md` and `PackCodes.jam.terms`; the image is `static/pack-shack/jam/grug-digital-credit.png`. With a jam code active, zips carry these in place of the paid README
   (the Asset Studio's cart and Roblox files, both character makers, the Minecraft skin packs, the Avatar Maker's README, Pack Shack's game files). A single picture or a single Roblox file has no
   room for the image. Paid codes and their files are exactly as before.
