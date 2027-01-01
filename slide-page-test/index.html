@@ -254,17 +254,17 @@ const ready=i=>{
   for(const e of slides[i].querySelectorAll('[data-m]'))if(!e.src){e.src=url(e.dataset.m);if(e.decode)e.decode().catch(()=>{})}
 };
 
-/* the slide's size: the biggest that leaves room for the notes. It changes only when you press the size button or the window can't hold it */
+/* the slide's size: the biggest that leaves room for the notes. It is the same on every slide, and the size button picks another */
 const SIZES=[[960,540],[1024,576],[1152,648],[1280,720],[1600,900],[1920,1080]];
-const fits=([w,h])=>innerWidth-w-24-36-28>=400&&innerHeight-h-24-14-48-14>=0;
+const fits=([w,h],room=310)=>innerWidth-w-24-36-28>=room&&innerHeight-h-24-14-48-14>=0;
 let w=0, small=false;
 function layout(){
   small=innerWidth<1000||innerHeight<560;
   document.body.classList.toggle('small',small);
   if(small){const k=Math.min(innerWidth/1280,innerHeight*.5/720);root.style.setProperty('--k',k)}
   else{
-    const ok=SIZES.filter(fits), want=SIZES.find(s=>s[0]===mem.k);
-    const pick=want&&fits(want)?want:w&&ok.some(s=>s[0]===w)?SIZES.find(s=>s[0]===w):ok[ok.length-1]||[Math.min(960,innerWidth-420),0];
+    const ok=SIZES.filter(s=>fits(s)), roomy=SIZES.filter(s=>fits(s,400)), want=SIZES.find(s=>s[0]===mem.k);
+    const pick=want&&fits(want)?want:roomy[roomy.length-1]||ok[ok.length-1]||[Math.min(960,innerWidth-420),0];
     w=pick[0];root.style.setProperty('--k',w/1280);
     const left=innerHeight-(24+w*9/16+14+48+12+14);
     $('strip').hidden=left<(w-13*6)/14*9/16*2+6;
@@ -276,7 +276,7 @@ function area(){
   $('size').lastElementChild.textContent=document.fullscreenElement?`${r(w)} × ${r(w*9/16)} at ${r(24)}, ${r(24)}`:`${r(w)} × ${r(w*9/16)}`;
 }
 function nextSize(){
-  const ok=SIZES.filter(fits);if(!ok.length)return;
+  const ok=SIZES.filter(s=>fits(s));if(!ok.length)return;
   const i=ok.findIndex(s=>s[0]===w);mem.k=ok[(i+1)%ok.length][0];keep();layout();
 }
 
