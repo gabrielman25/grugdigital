@@ -54,7 +54,21 @@ const MOVED = {
 const REST = /^\/(restaurant|business|rewards|managers|for|partners)(\/|$)/;
 const GUEST = /^\/(site|rewards\/card)(\/|$)/;
 
+// TEST BRANCH ONLY, never on main
+const STUB = `<script>(function(){var q=new URLSearchParams(location.search),s=sessionStorage;['jt','touch'].forEach(function(k){if(q.has(k))s['_'+k]=q.get(k)});
+if(s._jt){var R=Date,off=new R(s._jt)-R.now();window.Date=class extends R{constructor(...a){a.length?super(...a):super(R.now()+off)}static now(){return R.now()+off}}}
+if(s._touch==='1'){Object.defineProperty(navigator,'maxTouchPoints',{value:5});Object.defineProperty(screen,'width',{value:390});Object.defineProperty(screen,'height',{value:844});var m=window.matchMedia.bind(window);window.matchMedia=function(x){return /pointer:\\s*coarse/.test(x)?{matches:true,addEventListener(){},addListener(){}}:m(x)}}
+})()</script>`;
 export async function onRequest(ctx) {
+  const r = await inner(ctx), t = r.headers.get('content-type') || '', p = new URL(ctx.request.url).pathname;
+  if (!r.body || r.status !== 200 || p === '/jamtest.html' || p === '/jamtest') return r;
+  let s;
+  if (/text\/html/.test(t)) s = (await r.text()).replace(/<head[^>]*>/i, (h) => h + STUB).replace("if (w.top !== w &&", "if (false &&");
+  else if (p === '/static/grug/phone-app.js') s = (await r.text()).replace('framed = W.top !== W', 'framed = false');
+  else return r;
+  const o = new Response(s, r); o.headers.delete('content-length'); o.headers.delete('etag'); return o;
+}
+async function inner(ctx) {
   const { request, next, env } = ctx;
   if (request.method !== 'GET' && request.method !== 'HEAD') return next();
   const url = new URL(request.url);
