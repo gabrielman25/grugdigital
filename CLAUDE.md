@@ -214,6 +214,10 @@ the game's menu gets Full screen (`GrugPhone.canFull()`, `.full()`, `.turnFull()
 Shardwild has no menu of its own yet, so it keeps the bottom bar. Every new game follows this;
 the unlinked Arcade is left as it is. `/book-restoration-simulator/` is a small page around `play.html`, and `play.html`, `covers/`, `gens/` and `front/` are one build of a game made elsewhere: replace the four together, never by hand.
 
+**The Asset Studio's zones on the home page** (the owner's call, January 1, 2027: "big buttons that take them to certain zones"): nine pictured buttons and See all, first under the jam banner,
+on phones too (`.az` in `index.html`, one block). Each opens one of the studio's own filters in Standard mode. Their pictures are `static/grug/zones/`, made by `src/asset-zones/pictures.py` from the
+studio's own PS1 style cards: run it again with other models, never draw one.
+
 **Experimental works the same way** (home page, menu and directory): one line in `src/brand/experimental.txt` and one picture
 (1840 x 552, up to about 200 KB) in `static/grug/experimental/`, then `python3 src/brand/makers.py`. The first line gets the
 wide card (the Roblox skyboxes, the owner's call). `/roblox-skyboxes/` has its source in `src/roblox/skybox-maker/`.
