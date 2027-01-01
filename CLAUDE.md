@@ -119,8 +119,8 @@ nothing on the storefront, the Tools page or the Character Studio links to them.
   packs. The repo has no hat models (the pack pages only list them) and the Avatar Studio has no hat slot, so it needs
   the hat `.glb` files from the owner first; a Minecraft skin is a flat picture, so a hat there can only be painted on
   the head.
-- **The game jam banner** is the first thing in the home page's `<main>` (the owner's call, January 1, 2027): it opens `/asmongold-game-jam/unlocked/` and takes itself down at midnight
-  Central after February 1, 2027, the same moment the free kit closes (`ENDED` in `static/pack-shack/jam-codes.js`; change the two together). Keep it on top, in its own block, until then.
+- **The game jam banner** is the first thing in the home page's `<main>` (the owner's call, January 1, 2027): it opens the kit's itch.io page and takes itself down at midnight
+  Central after February 1, 2027, the same moment the free kit closes (`ENDED` in `static/pack-shack/jam-codes.js`; change the two together). Every visitor sees it, license or not. Keep it on top, in its own block, until then.
 - **Keep it simple enough for a five-year-old**: one column, big colour cards with one word and one picture, titles
   under the covers, a few words per card. No paragraphs, no explainer text, no pop-ups.
 - **No accounts, no sign-ups, no server that stores anything about a visitor. This is the owner's rule and it comes

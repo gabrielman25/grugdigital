@@ -1,0 +1,19 @@
+/* The game jam banner on the home page (index.html). Its end date is in the page. */
+@font-face{font-family:'Jersey 10';src:url(/asmongold-game-jam/jersey-10.woff2) format('woff2');font-display:block}
+.g-jam{position:relative;display:block;overflow:hidden;background:#16172B;color:#FFF3D6!important;text-decoration:none!important}
+.g-jam picture{position:absolute;top:0;right:0;height:100%;aspect-ratio:1840/552;-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%);mask-image:linear-gradient(90deg,transparent,#000 34%)}
+.g-jam img{display:block;width:100%;height:100%;object-fit:cover;transform-origin:72% 100%}
+.g-jam-in{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:15.5rem;max-width:var(--g-col);margin:0 auto;padding:1.25rem}
+.g-jam b{font:400 clamp(3.6rem,7vw,5.4rem)/.76 'Jersey 10',var(--g-font);color:#FFC833}
+.g-jam b span{display:block}
+.g-jam-p{margin:.9rem 0 1rem;max-width:22rem;font:700 1.15rem/1.25 var(--g-font);letter-spacing:-.01em;text-wrap:balance}
+.g-jam .g-btn{--_bg:#FFC833;--_fg:#1F1A17;--_bd:transparent;min-height:3rem;padding:.4em 1.2em;font-size:1.15rem;font-weight:800}
+@media (prefers-reduced-motion:no-preference){.g-jam img{animation:g-jam 16s ease-in-out infinite alternate}}
+@keyframes g-jam{to{transform:scale(1.06)}}
+@media (max-width:640px){
+  .g-jam picture{left:0;height:auto;top:auto;bottom:0;aspect-ratio:1050/560;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
+  .g-jam-in{min-height:0;justify-content:flex-start;padding:1.1rem 1.25rem 10.2rem}
+  .g-jam b{font-size:clamp(3.4rem,17.5vw,5rem)}
+  .g-jam-p{margin:.7rem 0 .8rem;font-size:1.05rem}
+}
+.g-jam[hidden]{display:none}
