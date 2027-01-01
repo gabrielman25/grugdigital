@@ -1,7 +1,7 @@
 // The jam kit's one address. Opening it gives this browser the jam pass until the jam ends, then the chest opens and
 // real models fly out of it and settle around the one button. Reduced motion gets the last picture at once.
 (() => {
-  const KIT = 'https://polysw.itch.io/asmongold-ai-game-jam-kit', KEY = 'grug.packshack.license.v1', HOUR = 36e5;
+  const KEY = 'grug.packshack.license.v1', HOUR = 36e5;
   const MODELS = 13968;   // the rows in asset-studio/stock.json
   const $ = (s) => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const stage = $('.un-stage'), wall = $('.un-wall'), mid = $('.un-mid'), chest = $('.un-chest');
