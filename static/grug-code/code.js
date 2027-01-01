@@ -70,6 +70,8 @@ function figure(c) {
   const x = c.getContext('2d'), PITCH = .22; let tex = null, yaw = -.5, v = .35, hold = null, raf = 0, last = 0, t = 0;
   const lit = (src, k) => { const o = cnv(src.width, src.height), g = o.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(31,26,23,${k})`; g.fillRect(0, 0, o.width, o.height); return o; };
   const sy = Math.sin(PITCH), cy = Math.cos(PITCH);
+  const cut = new Map();   // every side is its own small picture: a side cut out of the big one lets its neighbours shine through as hairlines
+  const piece = (src, shade, sx, sy, sw, sh) => { const id = `${shade},${sx},${sy},${sw}`; let o = cut.get(id); if (!o) { o = cnv(sw, sh); o.getContext('2d').drawImage(src, sx, sy, sw, sh, 0, 0, sw, sh); cut.set(id, o); } return o; };
   function draw() {
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); if (!tex) return;
     const s = Math.min(c.height / 41, c.width / 25), S0 = tex[0].width / 64, a = Math.cos(yaw), b = Math.sin(yaw);
@@ -81,8 +83,8 @@ function figure(c) {
     for (const { B, P } of parts) for (const layer of [0, 1]) {
       const [u, w] = B[1 + layer], bw = B[3], h = B[4], d = B[5], g = layer ? .5 : 0, X = bw / 2 + g, Y = h / 2 + g, Z = d / 2 + g;
       const face = (ux, uy, fw, fh, p0, p1, p2, shade) => { const [x0, y0] = P(...p0), [x1, y1] = P(...p1), [x2, y2] = P(...p2);
-        if ((x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0) <= (layer ? .1 * fw * fh * s * s : .01)) return;   // it looks away, or the outer layer is seen on its edge (that drew stray hairlines)
-        const k = .35 / s; x.setTransform((x1 - x0) / fw, (y1 - y0) / fw, (x2 - x0) / fh, (y2 - y0) / fh, x0, y0); x.drawImage(tex[shade], (u + ux) * S0 + .4, (w + uy) * S0 + .4, fw * S0 - .8, fh * S0 - .8,   // a hair inside its part, or the next one shines through
+        if ((x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0) <= .01) return;   // it looks away
+        const k = .35 / s; x.setTransform((x1 - x0) / fw, (y1 - y0) / fw, (x2 - x0) / fh, (y2 - y0) / fh, x0, y0); x.drawImage(piece(tex[shade], shade, (u + ux) * S0, (w + uy) * S0, fw * S0, fh * S0),
            -k, -k, fw + 2 * k, fh + 2 * k); };
       face(d, d, bw, h, [-X, Y, Z], [X, Y, Z], [-X, -Y, Z], 0); face(2 * d + bw, d, bw, h, [X, Y, -Z], [-X, Y, -Z], [X, -Y, -Z], 0);
       face(0, d, d, h, [-X, Y, -Z], [-X, Y, Z], [-X, -Y, -Z], 1); face(d + bw, d, d, h, [X, Y, Z], [X, Y, -Z], [X, -Y, Z], 1);
@@ -94,7 +96,7 @@ function figure(c) {
   c.addEventListener('pointerdown', e => { hold = e.clientX; c.setPointerCapture(e.pointerId); });
   c.addEventListener('pointermove', e => { if (hold == null) return; yaw += (e.clientX - hold) * .012; hold = e.clientX; wake(); });
   for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, () => { hold = null; });
-  return { wear(k, front) { if (front) yaw = -.5; if (k.width < 512) { const o = cnv(1024, 1024), g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(k, 0, 0, 1024, 1024); k = o; } tex = [k, lit(k, .2), lit(k, .42)]; draw(); }, go: wake, rest() { cancelAnimationFrame(raf); raf = 0; },
+  return { wear(k, front) { if (front) yaw = -.5; if (k.width < 512) { const o = cnv(1024, 1024), g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(k, 0, 0, 1024, 1024); k = o; } tex = [k, lit(k, .2), lit(k, .42)]; cut.clear(); draw(); }, go: wake, rest() { cancelAnimationFrame(raf); raf = 0; },
     size(w, h) { const r = Math.min(2, devicePixelRatio || 1); const W = Math.round(w * r), H = Math.round(h * r); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; draw(); } } };
 }
 
