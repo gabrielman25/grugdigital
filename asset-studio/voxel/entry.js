@@ -181,7 +181,10 @@ export function fileActions(app, valid, source) {
   return {
     readme: async (tier) => {
       const name = tier === 'commercial' ? 'zip-readme.md' : 'free-readme.md';
-      const base = new TextDecoder().decode(await app.file(name, 'arrayBuffer')).trimEnd();
+      let base = new TextDecoder().decode(await app.file(name, 'arrayBuffer')).trimEnd();
+      // a free jam kit code (src/jam-kit) has its own license
+      const jam = tier === 'commercial' && globalThis.PackCodes?.jam;
+      if (jam && jam.on(await app.license.open())) base = (await jam.readme(base)).trimEnd();
       return base + (source.credit ? '\n\n## Made with\n\n- ' + source.credit + '.' : '') + '\n';
     },
     save: async (file, filename) => {

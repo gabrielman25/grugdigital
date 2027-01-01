@@ -123,6 +123,7 @@ on the finish page opens the game files. The browser keeps that code for 30 days
 codes. **The secret and the key file never go in this repo: it is public.** They and the script that writes
 `license-table.js` are kept by the owner's Pack Shack chat.
 
+- **The jam kit's free pass** (through February 1, 2027) is in `jam-codes.js`: see `src/jam-kit/README.md`.
 - **The table ends December 31, 2027.** After that no code works until a longer table is put here.
 - Keep `ready: false` until the game files really download and the itch.io page is public.
 - **Only things with game files count** (`GAME_FILES.makers`): a pack of pets doesn't show the switch, and a mixed pack's switch says which things it is for.

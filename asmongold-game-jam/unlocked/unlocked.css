@@ -1,0 +1,22 @@
+/* One screen, no scroll: the chest, what it opened, one button. The models are drawn on the canvas behind (and, while they fly out, in front). */
+.un{margin:0;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.un .g-nav{position:relative;flex:none}
+.un-stage{position:relative;flex:1;min-height:0;overflow:hidden!important;display:grid;place-items:center}
+html.pa-tabs body.un{padding-bottom:calc(var(--pa-tab) + var(--pa-in) + env(safe-area-inset-bottom,0px))!important}
+.un-wall{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.un-mid{width:min(100%,46rem);padding:0 1.2rem;display:flex;flex-direction:column;align-items:center;text-align:center}
+.un-chest{--w:clamp(9rem,min(34vh,40vw),19rem);width:var(--w);aspect-ratio:370/393;background:url(chest.webp) 0 0/1200% 100% no-repeat;flex:none}
+.un-say h1{font:400 clamp(2.5rem,6.4vw,4.6rem)/.84 var(--pix);margin:.2em 0 0;color:var(--cream);text-wrap:balance}
+.un-say h1 b{display:block;font-weight:400;font-size:1.65em;color:var(--gold);font-variant-numeric:tabular-nums}
+.un-say h1 b:empty{display:none}
+.un-say p{margin:.9rem auto 0;max-width:30rem;font-size:var(--g-fs-lg);line-height:1.35;text-wrap:balance}
+.un .jk-go{margin-top:1.3rem}
+.un-note{margin:1rem 0 0;color:#CFCBE2;line-height:1.35;max-width:32rem;text-wrap:balance}
+.un-say,.un .jk-go,.un-note{position:relative;z-index:3}
+.un [hidden]{display:none!important}
+.un-in{animation:un-in .7s cubic-bezier(.2,.8,.3,1) both}
+.un-in:nth-child(2){animation-delay:.35s}.un-in:nth-child(3){animation-delay:.6s}.un-in:nth-child(4){animation-delay:.8s}
+@keyframes un-in{from{opacity:0;transform:translateY(1.2rem)}}
+@media(max-width:760px){.un .jk-go{width:100%;max-width:22rem}.un-note{font-size:.95rem}}
+@media(max-height:620px){.un-chest{--w:clamp(5rem,22vh,9rem)}.un-note{display:none}}
+@media(prefers-reduced-motion:reduce){.un-in{animation:none}}

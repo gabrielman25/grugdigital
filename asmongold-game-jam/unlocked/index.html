@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" data-g-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- The jam kit's one address, where its itch.io page sends people (the owner's call, December 31, 2026). Opening it unlocks the downloads in this
+     browser until the jam ends: static/pack-shack/jam-codes.js has the pass and the end, unlocked.js saves it and shows off what it opened.
+     Pictures: src/jam/unlocked.py. -->
+<title>10,000+ models unlocked · Grug Digital</title>
+<meta name="description" content="One click opens 13,968 ready-made models for your game in the Asmongold AI Game Jam. Free until the jam ends.">
+<link rel="canonical" href="https://grugdigital.com/asmongold-game-jam/unlocked/">
+<meta property="og:site_name" content="Grug Digital">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free kit for the Asmongold AI Game Jam: 10,000+ assets, $0">
+<meta property="og:description" content="Completely free for everyone joining the jam. One click opens PS1 style 3D models for your jam game.">
+<meta property="og:url" content="https://grugdigital.com/asmongold-game-jam/unlocked/">
+<meta property="og:image" content="https://grugdigital.com/asmongold-game-jam/asmongold-ai-game-jam-free-kit.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Free kit for the Asmongold AI Game Jam. 10,000+ assets, completely free.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.png">
+<meta name="theme-color" content="#16172B">
+<link rel="preload" href="../jersey-10.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="chest.webp" as="image">
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="../jam.css">
+<link rel="stylesheet" href="./unlocked.css">
+<script src="/static/grug/grug.js" defer></script>
+<script src="/static/grug/menu.js" defer></script>
+<script src="/static/pack-shack/codes.js" defer></script>
+<script src="/static/pack-shack/license-table.js" defer></script>
+<script src="/static/pack-shack/jam-codes.js" defer></script>
+<script src="./unlocked.js" defer></script>
+</head>
+<body class="g-root jk un" data-g-accent="yellow">
+<nav class="g-nav" aria-label="Grug Digital">
+  <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
+  <div class="g-nav-links">
+    <a class="g-btn g-btn--primary g-btn--sm" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
+    <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<main class="un-stage">
+  <canvas class="un-wall" aria-hidden="true"></canvas>
+  <div class="un-mid">
+    <div class="un-chest" aria-hidden="true"></div>
+    <div class="un-say" role="status" hidden>
+      <h1><b id="n"></b><span id="h"></span></h1>
+      <p id="p"></p>
+    </div>
+    <a class="g-btn jk-go" id="go" href="/asset-studio/" hidden></a>
+    <p class="un-note" id="note" hidden></p>
+  </div>
+  <noscript><p class="un-note">This page needs JavaScript to open the kit.</p></noscript>
+</main>
+</body>
+</html>

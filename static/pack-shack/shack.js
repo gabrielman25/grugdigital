@@ -184,7 +184,7 @@
     opened = 0;
     try {
       var k = JSON.parse(localStorage.getItem(KEYBOX)), now = PackCodes.hour(Date.now());
-      if (k && k.hour <= now + 1 && now - k.hour < KEEP && PackCodes.match(k.code, codeTable(), LICENSE.first, k.hour)) opened = k.hour;
+      if (k && k.hour <= now + 1 && (now - k.hour < KEEP || (PackCodes.jam && PackCodes.jam.is(k.code))) && PackCodes.match(k.code, codeTable(), LICENSE.first, k.hour)) opened = k.hour;
       else if (k) localStorage.removeItem(KEYBOX);
     } catch (e) {}
   }
@@ -194,13 +194,36 @@
     var m = /^#key=([A-Za-z0-9-]+)$/.exec(location.hash); if (!m) return '';
     history.replaceState(null, '', location.pathname + location.search);
     var h = PackCodes.find(m[1], codeTable(), LICENSE.first, Date.now());
-    if (!h) return opened ? '' : 'That code is too old. Open your key file again.';
+    if (!h) return opened ? '' : (PackCodes.why && PackCodes.why(m[1])) || 'That code is too old. Open your key file again.';
     opened = h; keepKey(m[1]);
     if (!state.lic) { state.lic = true; state.buy = {}; sellable().forEach(function (k) { state.buy[k] = 1; }); save(); }
     return 'Unlocked until ' + until();
   }
+  function jamCode() { try { return /^JAM/.test(JSON.parse(localStorage.getItem(KEYBOX)).code); } catch (e) { return false; } }   // the jam kit's free code (src/jam-kit)
+  /* Game files made with a jam code carry the jam kit's license: the worker's zip with its README.md changed for the jam's, and the credit image added. */
+  function jamZip(zip) {
+    return Promise.all([PackCodes.jam.readme(''), PackCodes.jam.credit()]).then(function (got) {
+      var b = new Uint8Array(zip), v = new DataView(b.buffer, b.byteOffset, b.length), e = b.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+      if (e < 0) throw Error('not a zip');
+      var n = v.getUint16(e + 10, true), at = v.getUint32(e + 16, true), end = at, parts = [b.subarray(0, at)], dir = [], count = 0, size = 0, text = new TextDecoder(), put = new TextEncoder(), i, c, k;
+      for (i = 0; i < n; i++) {
+        var long = 46 + v.getUint16(end + 28, true) + v.getUint16(end + 30, true) + v.getUint16(end + 32, true), name = text.decode(b.subarray(end + 46, end + 46 + v.getUint16(end + 28, true)));
+        if (name !== 'README.md') { dir.push(b.subarray(end, end + long)); count++; size += long; } end += long;
+      }
+      var table = []; for (i = 0; i < 256; i++) { for (c = i, k = 0; k < 8; k++) c = c & 1 ? c >>> 1 ^ 0xEDB88320 : c >>> 1; table[i] = c; }
+      [['README.md', put.encode(got[0])], [PackCodes.jam.image, got[1]]].forEach(function (f) {
+        var name = put.encode(f[0]), crc = -1, head = new Uint8Array(30 + name.length), line = new Uint8Array(46 + name.length), h = new DataView(head.buffer), l = new DataView(line.buffer);
+        for (i = 0; i < f[1].length; i++) crc = table[(crc ^ f[1][i]) & 255] ^ crc >>> 8; crc = ~crc >>> 0;
+        h.setUint32(0, 0x04034b50, true); l.setUint32(0, 0x02014b50, true); l.setUint16(4, 20, true);
+        [[h, 4], [l, 6]].forEach(function (x) { var d = x[0], o = x[1]; d.setUint16(o, 20, true); d.setUint16(o + 2, 2048, true); d.setUint16(o + 8, 33, true); d.setUint32(o + 10, crc, true); d.setUint32(o + 14, f[1].length, true); d.setUint32(o + 18, f[1].length, true); d.setUint16(o + 22, name.length, true); });
+        l.setUint32(42, at, true); head.set(name, 30); line.set(name, 46); parts.push(head, f[1]); at += head.length + f[1].length; dir.push(line); count++; size += line.length;
+      });
+      var tail = new Uint8Array(22), t = new DataView(tail.buffer); t.setUint32(0, 0x06054b50, true); t.setUint16(8, count, true); t.setUint16(10, count, true); t.setUint32(12, size, true); t.setUint32(16, at, true);
+      return new Blob(parts.concat(dir, [tail])).arrayBuffer();
+    });
+  }
   function keepKey(code) { try { localStorage.setItem(KEYBOX, JSON.stringify({ code: PackCodes.clean(code), hour: opened })); } catch (e) {} }
-  function until() { return new Date((opened + KEEP) * 3600000).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); }
+  function until() { return new Date(jamCode() ? (PackCodes.jam.ended - 1) * 3600000 : (opened + KEEP) * 3600000).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); }
   function fileName() { return (state.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-pack') + (state.edition === 'bedrock' ? '.mcpack' : '.zip'); }
 
   /* ===== the real files, made in the maker's worker ===== */
@@ -225,8 +248,10 @@
         if (d.part) { more.push(d.part); before += team.list.length; w.terminate(); return next(); }
         if (d.zip && teams.length) { more.push({ zip: d.zip }); before += team.list.length; w.terminate(); return next(); }
         if (!d.zip) { if (window.console) console.error(d.err); return end(false); }
-        var url = URL.createObjectURL(new Blob([d.zip], { type: 'application/zip' })), a = document.createElement('a');
-        a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000); end(true);
+        (job === 'models' && jamCode() ? jamZip(d.zip) : Promise.resolve(d.zip)).then(function (zip) {
+          var url = URL.createObjectURL(new Blob([zip], { type: 'application/zip' })), a = document.createElement('a');
+          a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000); end(true);
+        }).catch(function (err) { if (window.console) console.error(err); end(false); });
       };
       w.postMessage({ n: 1, job: teams.length && job === 'pack' ? 'part' : job, list: team.list.map(function (k) { return { key: k.split('/')[1], item: state.items[k] }; }), name: state.name.trim(), format: g.format, version: g.v, more: more });
     };
@@ -267,13 +292,14 @@
     return '<section class="g-card ps-price" data-g-accent="blue" aria-label="Commercial license"><div class="ps-total"><span>Commercial license<small>Pay once. Future game files included.</small></span><b class="g-num">' + (opened ? 'Yours' : '$' + GAME_FILES.price) + '</b></div>' +
       '<div class="ps-covers"><b>Not only this pack. Everything you make in the future too.</b><ul><li>' + ic('checkmark') + 'Every game file in this pack</li><li>' + ic('checkmark') + 'Every one you\'ve made before</li><li>' + ic('checkmark') + 'Every one you make in the future, with nothing more to pay</li><li>' + ic('checkmark') + 'Every model you get from the Grug asset studio</li></ul></div>' +
       (opened ? '<button class="g-btn g-btn--primary g-btn--lg" type="button" data-files' + (n ? '' : ' disabled') + '>' + ic('cube') + 'Download ' + n + (n === 1 ? ' game file' : ' game files') + '</button>' +
-        '<p class="ps-open">' + ic('unlock') + '<span><b>Unlocked here until ' + until() + '</b>Your license never runs out. Paste a fresh code after that.</span></p>'
+        '<p class="ps-open">' + ic('unlock') + '<span><b>Unlocked here until ' + until() + '</b>' + (jamCode() ? 'With the jam kit. Your jam game can keep what you download.' : 'Your license never runs out. Paste a fresh code after that.') + '</span></p>'
       : '<a class="g-btn g-btn--primary g-btn--lg" href="' + GAME_FILES.url + '" target="_blank" rel="noopener">' + ic('key') + 'Get it on itch.io</a>' +
         '<form class="ps-key" novalidate><label class="g-field-label" for="key">Have it already? Paste your code</label><div class="ps-key-row"><input class="g-input" id="key" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="GRUG-XXXX-XXXX-XXXX" value="' + esc(typed) + '"' + (wrong ? ' aria-invalid="true" aria-describedby="key-no"' : '') + '>' +
-        '<button class="g-btn g-btn--ink" type="submit">' + ic('unlock') + 'Unlock</button></div>' + (wrong ? '<p class="ps-key-no" id="key-no" role="alert">That code doesn\'t work. Copy a fresh one from your key file.</p>' : '') + '</form>') +
+        '<button class="g-btn g-btn--ink" type="submit">' + ic('unlock') + 'Unlock</button></div>' + (wrong ? '<p class="ps-key-no" id="key-no" role="alert">' + ((PackCodes.why && PackCodes.why(typed)) || 'That code doesn\'t work. Copy a fresh one from your key file.') + '</p>' : '') + '</form>') +
       '<p class="ps-license">' + ic('cube') + '<span><b>.glb models that stand still</b>Moving effects are only in the Minecraft pack.</span></p>' +
+      (opened && jamCode() ? '<p class="ps-license">' + ic('person') + '<span><b>Your jam kit\'s license</b>' + PackCodes.jam.terms + '</span></p>' :
       '<p class="ps-license">' + ic('checkmark') + '<span><b>You made them, so you can sell them</b>In your games, or as models on their own.</span></p>' +
-      '<p class="ps-license">' + ic('person') + '<span><b>Credit required</b>Name Grug Digital in your game\'s credits.</span></p>' +
+      '<p class="ps-license">' + ic('person') + '<span><b>Credit required</b>Name Grug Digital in your game\'s credits.</span></p>') +
       '<p class="g-small ps-fine">Optional. Your Minecraft pack is free either way.' + (opened ? '' : ' Under 18? Ask a grown-up first.') + '</p></section>';
   }
   function gameFiles() {
