@@ -7701,9 +7701,9 @@ const now = () => Math.floor(Date.now() / 36e5);
 class License {
   constructor(base) { this.base = base; }
   load() { return this.ready ||= ['codes.js', 'license-table.js', 'jam-codes.js'].reduce((p, f) => p.then(() => new Promise((ok, no) => { const s = document.createElement('script'); s.src = new URL(f, this.base).href; s.onload = ok; s.onerror = () => f === 'jam-codes.js' ? ok() : no(new Error('No ' + f)); document.head.append(s); })), Promise.resolve()).then(() => { this.table = atob(LICENSE.table); }).catch(e => { this.ready = null; throw e; }); }
-  async open() { let l; try { l = JSON.parse(localStorage.getItem(KEEP) || 'null'); } catch { } l ||= this.last; if (!l?.code || !Number.isInteger(l.hour)) return null; await this.load(); const age = now() - l.hour; return age >= -1 && age < HOURS && PackCodes.match(l.code, this.table, LICENSE.first, l.hour) ? l : null; }
+  async open() { let l; try { l = JSON.parse(localStorage.getItem(KEEP) || 'null'); } catch { } l ||= this.last; if (!l?.code || !Number.isInteger(l.hour)) return null; await this.load(); const age = now() - l.hour; return age >= -1 && (age < HOURS || PackCodes.jam?.is(l.code)) && PackCodes.match(l.code, this.table, LICENSE.first, l.hour) ? l : null; }
   async paste(text) { await this.load(); const hour = PackCodes.find(text, this.table, LICENSE.first, Date.now()); if (!hour) return null; const l = this.last = { code: PackCodes.clean(text), hour }; try { localStorage.setItem(KEEP, JSON.stringify(l)); } catch { } return l; }
-  until(l) { return new Date((l.hour + HOURS) * 36e5).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); }
+  until(l) { return new Date(PackCodes.until?.(l) ?? (l.hour + HOURS) * 36e5).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); }
 }
 
 return { KEEP, BUY, HOURS, License }; })();

@@ -1,36 +1,25 @@
-// The moment after the jam code: read it from the address, save it the way the Asset Studio does, open the chest,
-// let real models fly out of it and settle around the one button. Reduced motion gets the last picture at once.
+// The jam kit's one address. Opening it gives this browser the jam pass until the jam ends, then the chest opens and
+// real models fly out of it and settle around the one button. Reduced motion gets the last picture at once.
 (() => {
-  const KIT = 'https://polysw.itch.io/asmongold-ai-game-jam-kit', KEY = 'grug.packshack.license.v1', HOUR = 36e5, DAYS30 = 720;
+  const KIT = 'https://polysw.itch.io/asmongold-ai-game-jam-kit', KEY = 'grug.packshack.license.v1', HOUR = 36e5;
   const MODELS = 13968;   // the rows in asset-studio/stock.json
   const $ = (s) => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const stage = $('.un-stage'), wall = $('.un-wall'), mid = $('.un-mid'), chest = $('.un-chest'), codeLine = $('.un-code');
+  const stage = $('.un-stage'), wall = $('.un-wall'), mid = $('.un-mid'), chest = $('.un-chest');
   const wait = (ms) => new Promise((r) => setTimeout(r, calm || skip ? 0 : ms));
   let skip = false;
 
-  /* the code */
-  const typed = decodeURIComponent(location.hash.slice(1)).replace(/^(code|key)=/i, '').trim();
-  if (typed) history.replaceState(null, '', location.pathname);   // a shared address or a screenshot shouldn't carry it
-  const ready = typeof PackCodes !== 'undefined' && typeof LICENSE !== 'undefined';
-  const table = ready ? atob(LICENSE.table) : '';
-  const saved = () => {
-    try {
-      const s = JSON.parse(localStorage.getItem(KEY)), age = Math.floor(Date.now() / HOUR) - s.hour;
-      return age >= -1 && age < DAYS30 && PackCodes.match(s.code, table, LICENSE.first, s.hour) ? s : null;
-    } catch { return null; }
-  };
+  /* the pass: saved where the Asset Studio, the makers and the catalogs look for a license (static/pack-shack/jam-codes.js) */
+  const ready = typeof PackCodes !== 'undefined' && typeof LICENSE !== 'undefined' && !!PackCodes.jam;
   function enter() {
-    if (!ready) return { state: 'off' };
-    const had = saved(), hour = typed ? PackCodes.find(typed, table, LICENSE.first, Date.now()) : 0;
-    if (hour) {
-      if (had && !PackCodes.jam?.is(had.code)) return { state: 'open', hour: had.hour };   // a paid license is wider than the jam's: leave it
-      const mine = { code: PackCodes.clean(typed), hour };
-      try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch { return { state: 'shut' }; }
-      return saved() ? { state: 'open', hour } : { state: 'shut' };
-    }
-    if (had) return { state: 'open', hour: had.hour };
-    if (PackCodes.jam && Date.now() / HOUR > PackCodes.jam.ended) return { state: 'over' };
-    return { state: typed ? 'old' : 'none' };
+    if (!ready) return 'off';
+    const now = Math.floor(Date.now() / HOUR), jam = PackCodes.jam, table = atob(LICENSE.table);
+    const good = (k) => k && Number.isInteger(k.hour) && now - k.hour >= -1 && (now - k.hour < 720 || jam.is(k.code)) && PackCodes.match(k.code, table, LICENSE.first, k.hour);
+    const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+    const had = read(), paid = good(had) && !jam.is(had.code);
+    if (now >= jam.ended) return paid ? 'paid' : 'over';
+    if (paid) return 'paid';   // a paid license is wider than the jam's: leave it
+    try { localStorage.setItem(KEY, JSON.stringify({ code: jam.pass, hour: now })); } catch { return 'shut'; }
+    return good(read()) ? 'open' : 'shut';
   }
 
   /* the models */
@@ -103,13 +92,6 @@
     if (calm) return lid(11);
     for (let f = 1; f < 12; f++) { lid(f); await wait(38); }
   }
-  async function spell(code) {
-    if (calm) return;
-    codeLine.replaceChildren(...[...code].map((c) => Object.assign(document.createElement('i'), { textContent: c }))); codeLine.hidden = false;
-    await wait(250);
-    for (const c of codeLine.children) { c.className = 'on'; await wait(45); }
-    await wait(350); codeLine.hidden = true;
-  }
   function say({ n = '', h, p, go: label, icon, href, note }) {
     $('#n').textContent = n; $('#h').textContent = h; $('#p').textContent = p;
     const b = $('#go'), i = document.createElement('i'); i.dataset.gIcon = icon; b.href = href; b.replaceChildren(i, label);
@@ -124,24 +106,21 @@
 
   async function run() {
     const got = enter(), pics = sheet.decode().catch(() => {});
-    if (got.state === 'open') {
-      const until = new Date((got.hour + DAYS30) * HOUR).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
-      const end = { n: MODELS.toLocaleString('en-US'), h: 'models unlocked', p: 'Use them free in your game for Asmongold’s AI Game Jam.', go: 'Open the Asset Studio', icon: 'arrow_right', href: '/asset-studio/',
-        note: `Downloads stay open in this browser until ${until}.` };
+    if (got === 'open' || got === 'paid') {
+      const until = ready && new Date(PackCodes.until({ code: PackCodes.jam.pass })).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/Chicago' });
       addEventListener('pointerdown', () => { skip = true; }, { once: true });
-      await Promise.all([typed ? spell(typed.toUpperCase()) : wait(300), pics]);
-      say({ ...end, n: '0' }); zone(); lay(); count();   // the words have their place before the models are aimed around them
+      await Promise.all([wait(650), pics]);
+      say({ n: '0', h: 'models unlocked', p: 'Use them free in your game for Asmongold’s AI Game Jam.', go: 'Open the Asset Studio', icon: 'arrow_right', href: '/asset-studio/',
+        note: got === 'paid' ? 'You already have the license here, so nothing changes.' : `Everything stays open in this browser through ${until}.` });
+      zone(); lay(); count();   // the words have their place before the models are aimed around them
       start = performance.now() + 220; if (skip) start = -1e9; go(); openLid();
       return;
     }
     const bad = {
-      old: { h: 'That code has run out', p: 'A new one comes every hour, so grab the one on the page now. It takes a few seconds.', go: 'Get a new code', icon: 'arrows_clockwise', href: KIT },
-      none: { h: 'Open it with your free code', p: 'One press on the kit’s itch.io page opens the chest.', go: 'Get your free code', icon: 'arrow_right', href: KIT },
-      over: { h: 'The jam kit has ended', p: 'The codes stopped when the jam did. What you downloaded stays in your jam game.', go: 'See every pack', icon: 'arrow_right', href: '/packs/' },
-      shut: { h: 'Your browser can’t save the code', p: `Copy it, then paste it in the Asset Studio cart: ${typed}`, go: 'Open the cart', icon: 'arrow_right', href: '/asset-studio/#cart' },
-      off: { h: 'The code check didn’t load', p: 'Your code is fine. Check your connection and try again.', go: 'Try again', icon: 'arrows_clockwise', href: location.pathname + (typed ? '#' + typed : '') },
-    }[got.state];
-    if (got.state === 'off') $('#go').addEventListener('click', (e) => { e.preventDefault(); if (typed) location.hash = typed; location.reload(); });
+      over: { h: 'The jam kit has ended', p: 'It closed with the jam on February 1. Your jam game can keep everything you downloaded.', go: 'See every pack', icon: 'arrow_right', href: '/packs/' },
+      shut: { h: 'Your browser won’t let us save this', p: 'Turn off private browsing or allow storage for this site, then try again.', go: 'Try again', icon: 'arrows_clockwise', href: '' },
+      off: { h: 'This didn’t load all the way', p: 'Check your connection and try again.', go: 'Try again', icon: 'arrows_clockwise', href: '' },
+    }[got];
     say(bad); await pics; dim = .2; lay(); dim = 1; zone(); dim = .2; start = performance.now(); draw(start);
   }
   run();

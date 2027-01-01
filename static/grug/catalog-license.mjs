@@ -11,7 +11,7 @@ async function verifier(){return verifierPromise??=(async()=>{if(typeof PackCode
 export async function access(){
  const saved=read(KEY),time=now();
  if(saved?.code&&typeof saved.code==='string'&&Number.isInteger(saved.hour)){
-  try{const v=await verifier(),age=Math.floor(time/HOUR)-saved.hour;if(age>=-1&&age<720&&v.codes.match(saved.code,v.table,v.first,saved.hour))return 'licensed'}catch{}
+  try{const v=await verifier(),age=Math.floor(time/HOUR)-saved.hour;if(age>=-1&&(age<720||v.codes.jam?.is(saved.code))&&v.codes.match(saved.code,v.table,v.first,saved.hour))return 'licensed'}catch{}
  }
  return null;
 }

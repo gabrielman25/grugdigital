@@ -7992,8 +7992,8 @@ window.AMAccess = (() => {
     try {
       const {codes, table, firstHour} = await verifier();
       const age = Math.floor(Date.now() / HOUR) - saved.hour;
-      if (age >= -1 && age < 720 && codes.match(saved.code, table, firstHour, saved.hour)) {
-        next = (saved.hour + 720) * HOUR;
+      if (age >= -1 && (age < 720 || codes.jam?.is(saved.code)) && codes.match(saved.code, table, firstHour, saved.hour)) {
+        next = codes.until?.(saved) ?? (saved.hour + 720) * HOUR;
       }
     } catch (_) {
       if (ticket === version) verifyError = true;
@@ -8018,7 +8018,7 @@ window.AMAccess = (() => {
       field.value = '';
       unsavedCode = !save(LICENSE_KEY, currentCode);
       verifyError = checking = false;
-      grant = (hour + 720) * HOUR;
+      grant = codes.until?.({code: field.value, hour}) ?? (hour + 720) * HOUR;
       draw();
       if (dialog.open) renderDialog();
     } catch (_) {

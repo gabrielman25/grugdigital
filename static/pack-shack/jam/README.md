@@ -1,6 +1,6 @@
 # Grug Digital assets, from the Asmongold AI Game Jam kit
 
-These files came with a free jam code. They have their own license:
+These files came free with the jam kit. They have their own license:
 
 - **Only for the jam.** Use them in a game made specifically for Asmongold's AI Game Jam.
 - **Credit is required.** Put the credit image, `grug-digital-credit.png`, in the description of your game's itch.io page.

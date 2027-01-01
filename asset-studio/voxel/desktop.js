@@ -21,7 +21,7 @@ export function desktopGrant(app) {
       if (closed || token !== epoch) return false;
       // Same validity boundary as Grug Studio's license.open(). Recheck on
       // every staging, focus, storage change and pointer press as well.
-      const expires = Number.isInteger(license?.hour) ? (license.hour + 720) * 3600000 : 0;
+      const expires = Number.isInteger(license?.hour) ? globalThis.PackCodes?.until?.(license) ?? (license.hour + 720) * 3600000 : 0;
       set(expires > Date.now() ? expires : 0);
       return current();
     }).finally(() => { if (token === epoch) checking = null; });

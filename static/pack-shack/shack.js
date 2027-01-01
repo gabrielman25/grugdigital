@@ -184,7 +184,7 @@
     opened = 0;
     try {
       var k = JSON.parse(localStorage.getItem(KEYBOX)), now = PackCodes.hour(Date.now());
-      if (k && k.hour <= now + 1 && now - k.hour < KEEP && PackCodes.match(k.code, codeTable(), LICENSE.first, k.hour)) opened = k.hour;
+      if (k && k.hour <= now + 1 && (now - k.hour < KEEP || (PackCodes.jam && PackCodes.jam.is(k.code))) && PackCodes.match(k.code, codeTable(), LICENSE.first, k.hour)) opened = k.hour;
       else if (k) localStorage.removeItem(KEYBOX);
     } catch (e) {}
   }
@@ -223,7 +223,7 @@
     });
   }
   function keepKey(code) { try { localStorage.setItem(KEYBOX, JSON.stringify({ code: PackCodes.clean(code), hour: opened })); } catch (e) {} }
-  function until() { return new Date((opened + KEEP) * 3600000).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); }
+  function until() { return new Date(jamCode() ? (PackCodes.jam.ended - 1) * 3600000 : (opened + KEEP) * 3600000).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); }
   function fileName() { return (state.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-pack') + (state.edition === 'bedrock' ? '.mcpack' : '.zip'); }
 
   /* ===== the real files, made in the maker's worker ===== */
@@ -297,7 +297,7 @@
         '<form class="ps-key" novalidate><label class="g-field-label" for="key">Have it already? Paste your code</label><div class="ps-key-row"><input class="g-input" id="key" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="GRUG-XXXX-XXXX-XXXX" value="' + esc(typed) + '"' + (wrong ? ' aria-invalid="true" aria-describedby="key-no"' : '') + '>' +
         '<button class="g-btn g-btn--ink" type="submit">' + ic('unlock') + 'Unlock</button></div>' + (wrong ? '<p class="ps-key-no" id="key-no" role="alert">' + ((PackCodes.why && PackCodes.why(typed)) || 'That code doesn\'t work. Copy a fresh one from your key file.') + '</p>' : '') + '</form>') +
       '<p class="ps-license">' + ic('cube') + '<span><b>.glb models that stand still</b>Moving effects are only in the Minecraft pack.</span></p>' +
-      (opened && jamCode() ? '<p class="ps-license">' + ic('person') + '<span><b>Your jam code\'s license</b>' + PackCodes.jam.terms + '</span></p>' :
+      (opened && jamCode() ? '<p class="ps-license">' + ic('person') + '<span><b>Your jam kit\'s license</b>' + PackCodes.jam.terms + '</span></p>' :
       '<p class="ps-license">' + ic('checkmark') + '<span><b>You made them, so you can sell them</b>In your games, or as models on their own.</span></p>' +
       '<p class="ps-license">' + ic('person') + '<span><b>Credit required</b>Name Grug Digital in your game\'s credits.</span></p>') +
       '<p class="g-small ps-fine">Optional. Your Minecraft pack is free either way.' + (opened ? '' : ' Under 18? Ask a grown-up first.') + '</p></section>';
