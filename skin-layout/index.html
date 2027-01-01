@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="/static/grug/grug.css">
 <link rel="stylesheet" href="/static/grug/menu.css">
 <link rel="stylesheet" href="/static/grug/maker.css">
-<link rel="stylesheet" href="./page.css">
+<link rel="stylesheet" href="/minecraft-skin-renderer/page.css?t=1798824231">
 <script src="/static/grug/grug.js" defer></script>
 <script src="/static/grug/menu.js" defer></script>
 <script src="/static/grug/maker.js" defer></script>
@@ -28,7 +28,7 @@
 (()=>{const g=HTMLCanvasElement.prototype.getContext,C=window.WebGL2RenderingContext||{};const f={getProgramParameter:(p,k)=>k===C.ACTIVE_UNIFORMS?0:true,checkFramebufferStatus:()=>C.FRAMEBUFFER_COMPLETE,getExtension:()=>null,isContextLost:()=>false,clientWaitSync:()=>C.CONDITION_SATISFIED,getParameter:()=>4,getError:()=>0,getShaderInfoLog:()=>'',getProgramInfoLog:()=>'',getUniformLocation:()=>({})};
 HTMLCanvasElement.prototype.getContext=function(t,o){if(t!=='webgl2')return g.call(this,t,o);return new Proxy({},{get:(_,k)=>k in f?f[k]:typeof C[k]==='number'?C[k]:/^(create|fence)/.test(k)?()=>({}):()=>{}})};
 const d=CanvasRenderingContext2D.prototype.drawImage;})();</script>
-<script src="./app.js" defer></script>
+<script src="/minecraft-skin-renderer/app.js?t=1798824231" defer></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 </head>
