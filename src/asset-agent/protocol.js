@@ -49,7 +49,7 @@ const tools = [
   [
     'search',
     'Find models',
-    'Search Grug Asset Studio by kind, term, exact stock ID or category. Use access sample for free non-commercial files. Studio-only results have a browser preview.',
+    'Search Grug Asset Studio by kind, term, exact stock ID or category. Use plain nouns, such as sword or couch. Use access sample for the free files you can save now. Every result has a preview link that the user can open.',
     schema({
       query: string(80, 'Search words, such as treasure chest.'),
       category: string(54, 'Exact category returned in results.'),
@@ -62,7 +62,7 @@ const tools = [
   [
     'inspect',
     'Preview model',
-    'Get the exact Studio preview URL, available file types, stock variants, license information and supported recipe choices.',
+    'Get the exact Studio preview URL, a newDesign link pattern that makes brand new versions for the user to open, available file types, stock variants, license information and supported recipe choices.',
     schema({ id, offset, limit: integer(1, 20) }, ['id']),
   ],
   [
@@ -117,7 +117,7 @@ const modern = '2026-07-28',
   protocolKey = 'io.modelcontextprotocol/protocolVersion';
 const serverInfo = { name: 'grug-asset-studio', version: '1.0.0', websiteUrl: SETUP };
 const instructions =
-  'Call grug_status first. Keep credentials in the client environment. Search and inspect before requesting files. Free samples are non-commercial. For licensed exports, use the same bearer on grugdigital.com only, keep the README and include the required visible credit.';
+  'Call grug_status first. Keep credentials in the client environment. Search and inspect before requesting files. Save files into the project for the user. Free samples are non-commercial. For a model you cannot save, give the user its preview link, or newDesign links from inspect when they want something new. For licensed exports, use the same bearer on grugdigital.com only, keep the README and include the required visible credit.';
 const capabilities = { tools: { listChanged: false } };
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const rpc = (id, result) => json({ jsonrpc: '2.0', id, result });

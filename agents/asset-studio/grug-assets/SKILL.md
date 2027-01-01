@@ -14,11 +14,14 @@ Call `grug_status` with `{}` before taking a download or generation step. With R
 - The user enters a fresh code from their key file on the official website. Never ask for a code, key file or token in chat. Never read Studio storage, print the environment, put credentials into prompts, source, config literals or URLs, or send them to a different host.
 - If an agent's transport holds the bearer but your project's process lacks it, ask the user to configure that process privately. Never extract credentials from a client. If permissions block network access, explain the specific missing access.
 
+- If an error has the code `studio_download`, licenses are not switched on for agents. Save only the free samples. For every other model give the user its `preview` link. They open it, change it and download it in the Studio, where their license works.
+
 ## Choose the model
 
 1. Call `grug_search` with short terms and a target format. Use `{"query":"treasure chest","format":"rbxmx","access":"sample"}` for a free example. Paginate with `nextOffset`. A result is a kind and one stock ID.
 2. Call `grug_inspect` with `{"id":"chest-r5"}`. Use the returned `preview` URL for the exact stock item. A thumbnail sheet shows a family. Check `formats`, restrictions, available stock IDs and constraint choices. Send users to the preview for Studio-only types. Never scrape the site to bypass a gate.
-3. Use `grug_download` for a stock file, `grug_generate` for a commercial variant, or `grug_batch` with one to three items. Keep the recipe alongside the project, excluding tokens and signed URLs. Do not silently change size, colors, resolution or seed after a limit error.
+3. For something new, take `newDesign.link` from `grug_inspect`, replace `{seed}` with a fresh lowercase seed for each design, and give the user the links. Each opens as a design that did not exist before.
+4. Use `grug_download` for a stock file, `grug_generate` for a commercial variant, or `grug_batch` with one to three items. Keep the recipe alongside the project, excluding tokens and signed URLs. Do not silently change size, colors, resolution or seed after a limit error.
 
 ```json
 {"id":"chest-r5","format":"rbxmx"}

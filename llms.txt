@@ -10,6 +10,8 @@ Every page on the site, in one list: [Site directory](https://grugdigital.com/di
 
 - [Talk to Megan](https://grugdigital.com/asset-studio/#ask): local, rule-based browser assistant for native Grug objects, wearables and Minecraft skins. Ask for a Classic shirt or pants, 3D wearable, illustrated face, a 64×64 / 128×128 Minecraft skin or a coordinated four-skin pack. Previews use the actual catalogs; open the exact design for editing. Catalog file downloads require an active Grug commercial license. No remote language model processes these requests.
 
+- [Connect your AI](https://grugdigital.com/agents/asset-studio/): an MCP server for Claude Code, Codex, Gemini CLI and Cursor at `https://grugdigital.com/api/asset-studio/v1/mcp`. Search about 14,000
+  game-ready 3D models, save three free ones as GLB or Roblox files, and get links that open brand new designs. The [guide](https://grugdigital.com/agents/asset-studio/API.md) has the same calls over plain HTTP.
 - [Avatar Studio for agents](https://grugdigital.com/agents/studio/): a browser app (WebGL) that makes a blocky Roblox
   R6 character: hair, a face, a custom shirt and pants painted with an AI image editor (Gemini / Nano Banana), and a
   rigged `.glb` download. This version has no pickers or sliders: the page shows the three steps and what to do next, and

@@ -4,18 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta name="robots" content="noindex">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' blob: data:; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
-  <title>Connect your AI agent to Asset Studio · Grug Digital</title>
-  <meta name="description" content="Give your coding agent access to Grug Asset Studio using MCP or REST. Try three models for free, or connect your commercial license.">
+  <title>Connect Claude or Codex to 3D game models · Grug Digital</title>
+  <meta name="description" content="Connect Claude Code, Codex, Gemini CLI or Cursor to Grug Digital and ask for 3D models for your game. Free, no account.">
   <link rel="canonical" href="https://grugdigital.com/agents/asset-studio/">
+  <meta property="og:site_name" content="Grug Digital">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Connect your AI to Grug Digital">
+  <meta property="og:description" content="Ask Claude or Codex for 3D models for your game.">
+  <meta property="og:url" content="https://grugdigital.com/agents/asset-studio/">
+  <meta property="og:image" content="https://grugdigital.com/static/grug/tools/connect-your-ai.webp">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/static/grug/logo-tile.svg">
   <link rel="stylesheet" href="/static/grug/grug.css">
   <link rel="stylesheet" href="/static/grug/menu.css">
-  <link rel="stylesheet" href="./setup.css">
+  <link rel="stylesheet" href="./setup.css?v=2">
   <script src="/static/grug/grug.js" defer></script>
   <script src="/static/grug/menu.js" defer></script>
-  <script src="./setup.js" defer></script>
+  <script src="./setup.js?v=2" defer></script>
 </head>
 <body class="g-root">
   <nav class="g-nav" aria-label="Grug Digital">
@@ -26,114 +32,114 @@
     </div>
   </nav>
   <main>
-    <header class="intro">
-      <div>
-        <p class="g-label"><i data-g-icon="bot"></i>Asset Studio · Experimental</p>
-        <h1>Connect your AI agent</h1>
-        <p>Find a model and put it in your game. Get editable Roblox Parts or a GLB for Three.js and other engines.</p>
+    <section class="stage" id="stage" data-show="chest" aria-labelledby="h">
+      <div class="say">
+        <h1 id="h">Connect your AI</h1>
+        <p>Ask Claude or Codex for 3D models for your game.</p>
       </div>
-      <img width="1840" height="552" src="/static/grug/experimental/asset-agents.webp" alt="Three free Studio samples. A treasure chest, the violet toast toad and an Emberwake potion.">
-    </header>
-    <noscript>Turn on JavaScript to set up your client or check your license. You can also download the skill and API guide below.</noscript>
-    <div class="columns">
-      <section class="block stack" aria-labelledby="set-up">
-        <div class="row">
-          <h2 id="set-up">Set up MCP</h2>
-          <button type="button" class="plain" id="copy-url"><i data-g-icon="link"></i>Copy server URL</button>
+      <div class="art" aria-live="polite">
+        <img id="art" src="./pics/chest.webp" width="900" height="900" alt="A teal treasure chest full of gold">
+      </div>
+      <div class="got">
+        <p id="got">Your AI saves it in your project.</p>
+        <div class="files" id="files"></div>
+      </div>
+    </section>
+
+    <div class="steps">
+      <section aria-labelledby="s1">
+        <h2 id="s1"><span>1</span>Pick your AI</h2>
+        <div class="tiles five" id="clients" role="group" aria-labelledby="s1">
+          <button type="button" data-client="claude" aria-pressed="true"><img src="./pics/ai-claude.webp" alt="" width="280" height="200"><b>Claude Code</b></button>
+          <button type="button" data-client="codex" aria-pressed="false"><img src="./pics/ai-codex.webp" alt="" width="280" height="200"><b>Codex</b></button>
+          <button type="button" data-client="gemini" aria-pressed="false"><img src="./pics/ai-gemini.webp" alt="" width="280" height="200"><b>Gemini CLI</b></button>
+          <button type="button" data-client="cursor" aria-pressed="false"><img src="./pics/ai-cursor.webp" alt="" width="280" height="200"><b>Cursor</b></button>
+          <button type="button" data-client="other" aria-pressed="false"><img src="./pics/ai-other.webp" alt="" width="280" height="200"><b>Another</b></button>
         </div>
-        <label class="select"><span>Agent</span>
-          <select id="client">
-            <option value="codex">Codex</option>
-            <option value="claude">Claude Code</option>
-            <option value="cursor">Cursor</option>
-            <option value="gemini">Gemini CLI</option>
-            <option value="vscode">VS Code</option>
-          </select>
-        </label>
-        <fieldset class="access">
-          <legend class="hidden-text">Configuration</legend>
-          <label><input type="radio" name="tier" value="free" checked><span>Free samples</span></label>
-          <label><input type="radio" name="tier" value="paid" id="paid"><span>Commercial</span></label>
+      </section>
+
+      <section aria-labelledby="s2">
+        <h2 id="s2"><span>2</span><em id="where">Paste this in your terminal</em></h2>
+        <fieldset class="access" id="access" hidden>
+          <legend class="hidden-text">What you have</legend>
+          <label><input type="radio" name="tier" value="free" checked><span>Free</span></label>
+          <label><input type="radio" name="tier" value="paid" id="paid"><span>I have a license</span></label>
         </fieldset>
-        <p id="env" hidden>Set <code>GRUG_AGENT_TOKEN</code> privately in the environment that launches your client. <a class="g-link" href="#license">Get a token</a> below. Leave the variable name in the config.</p>
-        <div class="snippet">
-          <div class="row"><strong id="where">Terminal</strong><button type="button" id="copy-config">Copy command</button></div>
-          <pre><code id="config" tabindex="0">codex mcp add grug --url https://grugdigital.com/api/asset-studio/v1/mcp</code></pre>
+        <div class="copy dark">
+          <pre><code id="config" tabindex="0">claude mcp add --scope user --transport http grug https://grugdigital.com/api/asset-studio/v1/mcp</code></pre>
+          <button type="button" class="g-btn g-btn--brand" id="copy-config">Copy</button>
         </div>
-        <p id="hint">Run this command once. Restart Codex and check that Grug appears in your MCP list.</p>
-        <div class="try">
-          <h3>Ask your agent</h3>
-          <p id="example"></p>
-          <button type="button" class="g-btn g-btn--brand" id="copy-prompt">Copy prompt</button>
+        <p class="hint" id="hint">Terminal on a Mac, PowerShell on Windows. Then restart Claude Code.</p>
+        <p class="hint" id="env" hidden>First <button type="button" class="link" id="open-license">get your token</button>. Keep it in <code>GRUG_AGENT_TOKEN</code>, never in the command.</p>
+        <p class="hint" id="nolicense" hidden>A license doesn’t work through an AI yet. It works in the <a href="/asset-studio/">Asset Studio</a>.</p>
+      </section>
+
+      <section aria-labelledby="s3">
+        <h2 id="s3"><span>3</span>Ask for something</h2>
+        <div class="tiles four" id="asks" role="group" aria-labelledby="s3">
+          <button type="button" data-ask="chest" aria-pressed="true"><img src="./pics/chest-small.webp" alt="" width="280" height="200"><b>Chest</b></button>
+          <button type="button" data-ask="toad" aria-pressed="false"><img src="./pics/toad-small.webp" alt="" width="280" height="200"><b>Monster</b></button>
+          <button type="button" data-ask="potion" aria-pressed="false"><img src="./pics/potion-small.webp" alt="" width="280" height="200"><b>Potion</b></button>
+          <button type="button" data-ask="new" aria-pressed="false"><img src="./pics/new-small.webp" alt="" width="280" height="200"><b>New designs</b></button>
+        </div>
+        <div class="copy">
+          <p id="example">Use grug to get the free treasure chest and put it in my game.</p>
+          <button type="button" class="g-btn g-btn--brand" id="copy-prompt">Copy</button>
         </div>
         <p class="feedback" id="feedback" role="status"></p>
       </section>
-      <aside class="stack">
-        <section class="block stack" id="license" aria-labelledby="license-title">
-          <h2 id="license-title"><i data-g-icon="key"></i>License check</h2>
-          <p id="state" role="status">Checking the service…</p>
-          <p>Free samples are for non-commercial use. A <a href="/asset-studio/#cart" class="g-link">$40 one-time license</a> covers every model. Commercial use requires visible credit.</p>
-          <details id="unlock">
-            <summary>Connect a license</summary>
-            <form class="stack" id="claim" autocomplete="off">
-              <label for="code">Current code from your key file</label>
-              <input type="password" id="code" maxlength="64" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="privacy">
-              <p id="privacy">Use your hourly code only here. Keep your key file, codes and tokens out of chat, source files and shared settings.</p>
-              <button class="g-btn g-btn--ink" type="submit" id="get-token" disabled>Get agent token</button>
-            </form>
-            <p class="feedback" id="claim-feedback" role="status"></p>
-          </details>
-          <div class="stack" id="issued" hidden>
-            <strong>Save your token now</strong>
-            <p>Copy it to your private <code>GRUG_AGENT_TOKEN</code> environment variable. This page forgets it when you leave. It works for up to 30 days. The <a class="g-link" href="./API.md" download="Grug-API.md">REST guide</a> shows how to set it privately in Bash or PowerShell.</p>
-            <label class="hidden-text" for="new-token">New agent token</label>
-            <input type="password" autocomplete="off" readonly id="new-token" spellcheck="false">
-            <div class="actions">
-              <button type="button" id="copy-token" class="g-btn g-btn--brand">Copy token</button>
-              <button type="button" id="reveal" class="plain" aria-pressed="false">Show</button>
-              <button type="button" id="clear" class="plain">Clear</button>
-            </div>
-            <p class="feedback" id="token-feedback" role="status"></p>
-          </div>
-          <details id="manage">
-            <summary>Check or revoke an agent token</summary>
-            <form class="stack" id="verify" autocomplete="off">
-              <label for="existing">Existing agent token</label>
-              <input type="password" id="existing" maxlength="90" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-              <div class="actions">
-                <button class="g-btn g-btn--ink" id="check" type="submit">Check token</button>
-                <button class="plain" id="revoke" type="button">Revoke</button>
-              </div>
-              <div class="stack" id="confirm" hidden>
-                <p>Revoke this token and all its download links? Your license and other tokens will still work.</p>
-                <div class="actions">
-                  <button class="g-btn g-btn--danger" type="button" id="yes">Revoke token</button>
-                  <button class="plain" type="button" id="no">Cancel</button>
-                </div>
-              </div>
-            </form>
-            <p class="feedback" id="verification" role="status"></p>
-          </details>
-          <p class="small" id="availability">Your agent checks its own connection with <code>grug_status</code>.</p>
-        </section>
-        <section class="block stack" aria-labelledby="docs">
-          <h2 id="docs">Use another client</h2>
-          <p>Give it the portable skill, or call the same tools over HTTP.</p>
-          <div class="actions">
-            <a class="g-btn g-btn--ink" href="./grug-assets/SKILL.md" download="SKILL.md"><i data-g-icon="arrow_down_to_line"></i>SKILL.md</a>
-            <a class="plain" href="./API.md" download="Grug-API.md"><i data-g-icon="book"></i>REST guide</a>
-          </div>
-          <p class="small">Save the skill in a <code>grug-assets</code> folder inside your client’s skills directory. Review it before enabling.</p>
-        </section>
-      </aside>
+      <p class="small">Free models are for games you don’t sell. <a href="/asset-studio/#cart">$40 once</a> covers every model. <a href="./API.md" download="Grug-API.md">Full guide</a></p>
     </div>
-    <section class="block stack" aria-labelledby="samples">
-      <h2 id="samples">Try a free model</h2>
-      <p>Open the model in Studio or download a non-commercial sample.</p>
-      <div id="examples" class="examples"></div>
-      <p class="small">All catalog models have Studio previews. Direct export supports selected generator families. Roblox files are static, even when the GLB is animated. New renders have a shared daily limit. <a class="g-link" href="/asset-studio/free-readme.md">Free terms</a> · <a class="g-link" href="/asset-studio/zip-readme.md">Commercial terms</a></p>
-    </section>
-    <footer><a href="/asset-studio/">Asset Studio</a><a href="/directory/">Site directory</a></footer>
   </main>
+  <noscript><p class="small">This page needs JavaScript. The full guide above works without it.</p></noscript>
+
+  <dialog id="license" aria-labelledby="license-title">
+    <div class="dialog">
+      <div class="top"><h2 id="license-title"><i data-g-icon="key"></i>Your license</h2><button type="button" class="x" id="close-license" aria-label="Close"><i data-g-icon="cross"></i></button></div>
+      <p id="state" role="status">Checking the service…</p>
+      <details id="unlock" open>
+        <summary>Get a token for your AI</summary>
+        <form class="stack" id="claim" autocomplete="off">
+          <label for="code">Current code from your key file</label>
+          <input type="password" id="code" maxlength="64" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="privacy">
+          <p id="privacy">Use your hourly code only here. Keep your key file, codes and tokens out of chat, source files and shared settings.</p>
+          <button class="g-btn g-btn--ink" type="submit" id="get-token" disabled>Get token</button>
+        </form>
+        <p class="feedback" id="claim-feedback" role="status"></p>
+      </details>
+      <div class="stack" id="issued" hidden>
+        <strong>Save your token now</strong>
+        <p>Put it in your private <code>GRUG_AGENT_TOKEN</code> environment variable. This page forgets it when you leave. It works for up to 30 days. The <a href="./API.md" download="Grug-API.md">full guide</a> shows how.</p>
+        <label class="hidden-text" for="new-token">New agent token</label>
+        <input type="password" autocomplete="off" readonly id="new-token" spellcheck="false">
+        <div class="actions">
+          <button type="button" id="copy-token" class="g-btn g-btn--brand">Copy token</button>
+          <button type="button" id="reveal" class="plain" aria-pressed="false">Show</button>
+          <button type="button" id="clear" class="plain">Clear</button>
+        </div>
+        <p class="feedback" id="token-feedback" role="status"></p>
+      </div>
+      <details id="manage">
+        <summary>Check or revoke a token</summary>
+        <form class="stack" id="verify" autocomplete="off">
+          <label for="existing">Existing agent token</label>
+          <input type="password" id="existing" maxlength="90" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+          <div class="actions">
+            <button class="g-btn g-btn--ink" id="check" type="submit">Check token</button>
+            <button class="plain" id="revoke" type="button">Revoke</button>
+          </div>
+          <div class="stack" id="confirm" hidden>
+            <p>Revoke this token and all its download links? Your license and other tokens will still work.</p>
+            <div class="actions">
+              <button class="g-btn g-btn--danger" type="button" id="yes">Revoke token</button>
+              <button class="plain" type="button" id="no">Cancel</button>
+            </div>
+          </div>
+        </form>
+        <p class="feedback" id="verification" role="status"></p>
+      </details>
+      <p class="small" id="availability"></p>
+    </div>
+  </dialog>
 </body>
 </html>

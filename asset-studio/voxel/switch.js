@@ -150,6 +150,13 @@ const skin = `
   .gs.mx-on .bar .nav .btn.cart{padding-inline:5px}
 }
 `;
+// The way in for visitors with an AI of their own (the owner's call, January 1, 2027). On narrow screens it is in the list beside the logo.
+const ai = `
+.gs .bar .nav .ai{gap:7px;text-decoration:none;white-space:nowrap}
+.gs .bar .nav .ai svg{width:18px;height:18px;flex:none}
+@container(max-width:1290px){.gs .bar .nav .ai span{display:none}.gs .bar .nav .ai{width:44px;padding:0;justify-content:center}}
+@container(max-width:900px){.gs .bar .nav .ai{display:none}}
+`;
 const requested = () => new URL(location.href).searchParams.get('mode') === 'roblox';
 
 export function install(app, eager) {
@@ -163,7 +170,7 @@ export function install(app, eager) {
   const bar = app.root.querySelector('.bar .wrap');
   if (!bar || bar.querySelector('.mx-switch')) return;
   const css = document.createElement('style');
-  css.textContent = skin;
+  css.textContent = skin + ai;
   app.host.append(css);
   const holder = document.createElement('div');
   holder.className = 'mx-switch';
@@ -190,13 +197,23 @@ export function install(app, eager) {
   }});
   std.hidden = roblox.hidden = true;
   // The agent setup is a separate page. Keep this Studio mode for Back.
-  switcher.add(new Option('Connect AI', 'agents'));
+  switcher.add(new Option('Connect your AI', 'agents'));
   switcher.addEventListener('change', () => {
     if (switcher.value !== 'agents') return;
     switcher.value = app.root.classList.contains('mx-on') ? 'roblox' : 'standard';
     location.assign('/agents/asset-studio/');
   });
   holder.append(switcher);
+  const nav = bar.querySelector('.nav');
+  if (nav) {
+    const link = document.createElement('a');
+    link.className = 'btn ai';
+    link.href = '/agents/asset-studio/';
+    link.setAttribute('aria-label', 'Connect your AI');
+    link.innerHTML =
+      '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0a1 1 0 0 1 .5 1.864V4H11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2.5V1.864A.998.998 0 0 1 8 0M5 10v2h6v-2zm.5-4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M1.5 7a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-1 0v-3a.5.5 0 0 1 .5-.5M14.5 7a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-1 0v-3a.5.5 0 0 1 .5-.5"></path></svg><span>Connect your AI</span>';
+    nav.prepend(link);
+  }
   const brand = bar.querySelector('.brand .logo'),
     brandURL = brand?.getAttribute('href');
   const title = document.title;

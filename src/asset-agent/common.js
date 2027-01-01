@@ -45,7 +45,7 @@ export function problem(e) {
     code,
     message,
     ...(wait ? { retryAfter: wait } : {}),
-    ...([401, 403, 503].includes(status) ? { setup: SETUP + '#license' } : {}),
+    ...([401, 403, 503].includes(status) && code !== 'studio_download' ? { setup: SETUP + '#license' } : {}),
   };
 }
 export const privateHeaders = {

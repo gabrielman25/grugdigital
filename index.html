@@ -44,12 +44,12 @@
 <link rel="stylesheet" href="/static/grug/jub.css?v=9fab64fc8e">
 <link rel="stylesheet" href="/static/grug/site.css?v=e124aefa00">
 <script src="/static/grug/grug.js?v=376864da68" defer></script>
-<script src="/static/grug/menu.js?v=92e112b25f" defer></script>
+<script src="/static/grug/menu.js?v=d0edf0cc3f" defer></script>
 <script src="/static/grug/jub.js?v=6c94b88611" defer></script>
 <script src="/static/grug/profile.js?v=440975effa" defer></script>
 <link rel="stylesheet" href="/static/grug/offers.css?v=2564a5df0a">
 <script src="/static/grug/offers.js?v=b63c4e0de1" defer></script>
-<script src="/static/grug/finder.js?v=1c9f952c06" defer></script>
+<script src="/static/grug/finder.js?v=d5422edd1f" defer></script>
 <script src="/static/grug/site.js?v=e3d536e2eb" defer></script>
 <link rel="stylesheet" href="/static/grug/jam.css?v=82f196036d">
 <link rel="stylesheet" href="/static/grug/examples/gallery.css?v=9631d1cae4">
@@ -59,6 +59,7 @@
 <nav class="g-nav" aria-label="Grug Digital">
   <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
   <div class="g-nav-links">
+    <a class="g-btn g-btn--brand g-btn--sm s-ai" href="/agents/asset-studio/"><i data-g-icon="bot"></i>Connect your AI</a>
     <a class="g-btn g-btn--primary g-btn--sm" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
     <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
   </div>
@@ -137,6 +138,22 @@
       </nav>
     </section>
     <!-- /the Asset Studio's zones -->
+
+    <!-- the way in for visitors who have an AI of their own, Claude or Codex (the owner's call, January 1, 2027). The picture comes from src/asset-agent/pictures.py -->
+    <style>
+      @media (max-width:860px){.g-nav .s-ai{display:none}}
+      .ca{display:flex;align-items:center;min-width:0;margin:-1.5rem 0 2.25rem;border-radius:var(--g-r-xl);overflow:hidden;background:var(--g-purple);color:var(--g-white);text-decoration:none;transition:transform var(--g-dur-1) var(--g-ease)}
+      .ca span{flex:1;min-width:0;padding:1rem 0 1rem 1.25rem}
+      .ca b{display:block;font:900 1.75rem/1 var(--g-font);letter-spacing:-.03em}
+      .ca small{display:block;margin-top:.4rem;font:600 1.0625rem/1.25 var(--g-font)}
+      .ca img{flex:none;display:block;width:62%;height:9.5rem;object-fit:cover;object-position:100% 60%}
+      .ca:hover{transform:translateY(-.2rem)}
+      .ca:focus-visible{outline:.19rem solid var(--g-text);outline-offset:.15rem}
+      html.pa-home .s-col.s-top>.ca{order:-3;margin:-.85rem 0 1.5rem}
+      @media (max-width:640px){.ca{flex-direction:column-reverse;align-items:stretch;margin:-.85rem 0 1.5rem}.ca span{padding:.55rem .9rem .8rem}.ca b{font-size:1.35rem}.ca small{margin-top:.25rem;font-size:.95rem}.ca img{width:100%;height:auto;aspect-ratio:2.4;object-position:100% 50%}}
+      @media (prefers-reduced-motion:reduce){.ca{transition:none}.ca:hover{transform:none}}
+    </style>
+    <a class="ca" href="/agents/asset-studio/"><span><b>Connect your AI</b><small>Ask Claude or Codex for 3D models</small></span><img src="/static/grug/tools/connect-your-ai.webp" alt="" width="1840" height="552"></a>
 
     <!-- the start (December 30, 2026): what do you want to make, for what, then what is ready-made for that. static/grug/finder.js and offers.js -->
     <section class="st" data-finder="home" aria-labelledby="st-h">
@@ -305,10 +322,6 @@
         <a class="g-item" data-g-accent="ink" href="/shardwild/">
           <div class="g-cover"><img class="s-art" loading="lazy" src="/static/grug/experimental/shardwild.webp" alt="An armored explorer faces Bellgate between two giant rooted trees" width="1840" height="552"><span class="g-cover-word">Shardwild</span></div>
           <h3 class="g-title"><b>Ride a reed toad</b> <span class="g-by">into towering keeps and bring your camp along</span></h3>
-        </a>
-        <a class="g-item" data-g-accent="ink" href="/agents/asset-studio/">
-          <div class="g-cover"><img class="s-art" loading="lazy" src="/static/grug/experimental/asset-agents.webp" alt="Three models from Asset Studio rendered in Three.js, a sea treasure chest, the violet toast toad and an Emberwake potion" width="1840" height="552"><span class="g-cover-word">AI agents</span></div>
-          <h3 class="g-title"><b>Connect your coding agent</b> <span class="g-by">to find and download Grug models for your game</span></h3>
         </a>
         <a class="g-item" data-g-accent="ink" href="/photo-to-minecraft/">
           <div class="g-cover"><img class="s-art" loading="lazy" src="/static/grug/experimental/image-to-avatar.webp" alt="Two Minecraft skins and two Roblox outfits in matching orange and teal shirts" width="1840" height="552"><span class="g-cover-word">Image to avatar</span></div>

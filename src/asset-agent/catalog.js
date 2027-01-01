@@ -3,7 +3,7 @@
 import shelf from './shelf.json';
 import table from './search-index.json';
 import { SITE, fields, invalid, object, own, stop } from './common.js';
-import { requireGrant } from './access.js';
+import { requireGrant, provisioned } from './access.js';
 export const VERSION = 'v1-' + shelf.release;
 export const formats = ['glb', 'rbxmx'];
 const defaults = { colors: 8, scalePercent: 100, collision: 'box', density: 26.38 };
@@ -88,6 +88,33 @@ export function describe(row, seed) {
     preview: SITE + '/asset-studio/?mode=standard#item-' + id,
   };
 }
+// Words people put around the thing they want: "make me a treasure chest for my game".
+const filler = new Set(
+  'a an the for my me our your of in on with and or to i we it is some any one new make made create generate get find want need give please model models 3d asset assets prop props game games free download save file low poly'.split(
+    ' '
+  )
+);
+// No kind matches every word, such as a color: rank kinds by the rarest whole words they do match.
+function nearest(rows, tokens) {
+  const has = (row, t) => {
+    const words = ' ' + row.text + ' ';
+    return words.includes(' ' + t + ' ') || (t.length > 3 && t.endsWith('s') && words.includes(' ' + t.slice(0, -1) + ' '));
+  };
+  // The last word is usually the thing itself: "purple dragon sword" is a sword.
+  const weight = tokens.map((t, i) => {
+    const n = rows.filter((row) => has(row, t)).length;
+    return n ? Math.log(1 + rows.length / n) * (i === tokens.length - 1 ? 2 : 1) : 0;
+  });
+  const score = new Map();
+  let best = 0;
+  for (const row of rows) {
+    const total = tokens.reduce((sum, t, i) => sum + (weight[i] && has(row, t) ? weight[i] : 0), 0);
+    score.set(row, total);
+    best = Math.max(best, total);
+  }
+  const close = best ? rows.filter((row) => score.get(row) === best) : [];
+  return { rows: new Set(close), missed: tokens.filter((t) => !close.length || !has(close[0], t)) };
+}
 function string(x, max, defaultValue = '') {
   if (x === undefined) return defaultValue;
   if (typeof x !== 'string' || x.length > max || /[\u0000-\u001f]/.test(x)) invalid();
@@ -102,7 +129,8 @@ function count(value, min, max, fallback) {
 export function search(ctx, args) {
   fields(args, ['query', 'category', 'format', 'access', 'limit', 'offset']);
   const q = word(string(args.query, 80)),
-    tokens = q.split(' ').filter(Boolean);
+    typed = q.split(' ').filter(Boolean),
+    tokens = typed.filter((t) => !filler.has(t));
   const category = word(string(args.category, 54));
   const { format, access } = args;
   if (format !== undefined && !formats.includes(format)) invalid('Format must be glb or rbxmx.');
@@ -112,17 +140,20 @@ export function search(ctx, args) {
     offset = count(args.offset, 0, 5000, 0);
   const c = catalog(),
     matches = [];
-  for (const row of c.kinds.values()) {
-    const { k, text, seeds, preferred, name } = row;
-    if ((format && !direct(k)) || (category && word(k.group || '') !== category)) continue;
-    const exact = q.startsWith(k.id + ' ') ? seeds.find((s) => word(k.id + ' ' + s) === q) : null;
-    if (
-      !exact &&
-      !tokens.every(
-        (t) => text.includes(t) || (t.length > 3 && t.endsWith('s') && text.includes(t.slice(0, -1)))
-      )
-    )
-      continue;
+  const rows = Array.from(c.kinds.values()).filter(
+    ({ k }) => !((format && !direct(k)) || (category && word(k.group || '') !== category))
+  );
+  const named = ({ k, seeds }) =>
+    q.startsWith(k.id + ' ') ? seeds.find((s) => word(k.id + ' ' + s) === q) : null;
+  const every = ({ text }) =>
+    tokens.every((t) => text.includes(t) || (t.length > 3 && t.endsWith('s') && text.includes(t.slice(0, -1))));
+  let close = null;
+  if (tokens.length > 1 && !rows.some((row) => named(row) || every(row))) close = nearest(rows, tokens);
+  const label = tokens.join(' ');
+  for (const row of rows) {
+    const { k, seeds, preferred, name } = row;
+    const exact = named(row);
+    if (!exact && !(close ? close.rows.has(row) : every(row))) continue;
     const seed =
       exact || (access === 'commercial' ? seeds.find((s) => !free.has(k.id + '-' + s)) : preferred);
     if (!seed) continue;
@@ -131,8 +162,10 @@ export function search(ctx, args) {
       continue;
     const rank =
       (exact ? 500 : 0) +
-      (q && (q === k.id || q === word(name)) ? 240 : 0) +
-      (q && word(name).includes(q) ? 80 : 0) +
+      (label && (label === k.id || label === word(name)) ? 240 : 0) +
+      (label && word(name).includes(label) ? 80 : 0) +
+      (label && (' ' + word(name) + ' ').includes(' ' + label + ' ') ? 60 : 0) +
+      (label && [label, label + 's'].includes(word(k.group || '')) ? 70 : 0) +
       (item.access === 'sample' ? 45 : direct(k) ? 10 : 0);
     matches.push({ rank, item: { ...item, variants: seeds.length } });
   }
@@ -146,6 +179,9 @@ export function search(ctx, args) {
       samples: Object.keys(samples).length,
     },
     matchingKinds: matches.length,
+    ...(close && matches.length
+      ? { note: 'Nothing matches every word. Not matched: ' + close.missed.join(', ') + '. Colors and shapes are set in the Studio.' }
+      : {}),
     offset,
     nextOffset: offset + limit < matches.length ? offset + limit : null,
     results: matches.slice(offset, offset + limit).map((r) => r.item),
@@ -186,10 +222,19 @@ export function inspect(ctx, args) {
     ...(direct(k)
       ? {
           constraints: constraints(row),
-          variantNote:
-            'Use kind, a new seed and at most three listed choices. Custom generation requires a commercial token.',
+          variantNote: provisioned(ctx)
+            ? 'Use kind, a new seed and at most three listed choices. Custom generation requires a commercial token.'
+            : 'Agents cannot export new designs yet. Use newDesign to make one the user opens in the Studio.',
         }
       : { variantNote: 'Open the preview in Asset Studio. This type needs a specialist exporter.' }),
+    ...(/^[a-z]+$/.test(k.id) && direct(k)
+      ? {
+          newDesign: {
+            link: SITE + '/asset-studio/?mode=standard#item-' + k.id + '-{seed}',
+            note: 'Replace {seed} with 1 to 16 lowercase letters or digits. Each new seed is a new design, made when the user opens the link. They can change it and download it there. The Studio checks the license.',
+          },
+        }
+      : {}),
     ...(isSample(item.id)
       ? { sample: { glb: publicMeta(samples[item.id].glb), rbxmx: publicMeta(samples[item.id].rbxmx) } }
       : {}),
@@ -238,7 +283,7 @@ export async function plan(ctx, args, grant, generate = false) {
   fields(args, generate ? ['kind', 'seed', 'constraints', 'format', 'roblox'] : ['id', 'format', 'roblox']);
   const options = settings(args);
   if (generate) {
-    requireGrant(grant);
+    requireGrant(grant, ctx);
     if (
       typeof args.kind !== 'string' ||
       !kindId.test(args.kind) ||
@@ -265,7 +310,7 @@ export async function plan(ctx, args, grant, generate = false) {
   if (typeof args.id !== 'string' || !stockId.test(args.id)) invalid('Use a stock ID from search.');
   if (isSample(args.id) && args.roblox === undefined)
     return { id: args.id, format: args.format, sample: true };
-  requireGrant(grant);
+  requireGrant(grant, ctx);
   const { row, seed } = lookup(catalog(), args.id);
   if (!direct(row.k)) stop(422, 'studio_only', 'Open the preview in Asset Studio for this type.');
   const job = { id: args.id, kind: row.k.id, seed, format: args.format, ...options };

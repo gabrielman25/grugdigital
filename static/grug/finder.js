@@ -25,6 +25,7 @@
     ['Tiny handheld game', 'https://polysw.itch.io/grug-3d-chroma', '/static/grug/tools/grug-3d-chroma-retro-handheld-game-engine.webp', 'engine', 'CHROMA, for Game Boy Color, NES, Game Gear', 'retro engine chroma', 0, 1],
     ['Paper figure of your skin', '/papercraft/', '/static/pack-shack/pics/makers/papercraft.webp', 'print minecraft', 'Free PDF, Letter or A4', 'papercraft printable fold craft', 0, 1],
     ['Stamp card, website, dashboard', '/restaurants/', M + 'wallet.webp', 'business', 'For cafés, bars and restaurants', 'restaurant loyalty rewards shop owner', 0, 1],
+    ['Connect your AI', '/agents/asset-studio/', '/static/grug/menu-previews/connect-your-ai.webp', 'engine roblox', 'Ask Claude or Codex for 3D models', 'mcp agent agents claude chatgpt codex gemini cursor api connect', 0, 0],
     // Games: on /toolbox/ only
     ['Book Restoration Simulator', '/book-restoration-simulator/', '/static/grug/games/book-restoration-simulator.webp', '', 'A cozy game, free in your browser', 'games play simulator books repair restoration bookstore bookshop library shop store tycoon cozy cosy relaxing cats kitten cafe coffee furniture decorate singleplayer', 2],
     // Experimental: on /toolbox/ only
@@ -48,7 +49,6 @@
     ['Colors from a photo', '/photo-to-minecraft/', X + 'image-to-avatar.webp', 'minecraft roblox', 'Skin or outfit PNG', 'image to avatar selfie picture match skin outfit', 1],
     ['Gacha Club to avatar', '/gacha-to-minecraft/', X + 'gacha-to-minecraft.webp', 'minecraft roblox', 'Skin or Classic outfit PNG', 'offline code character export shirt pants', 1],
     ['Level', '/level-editor/', X + 'level-editor.webp', 'engine', 'Build it and walk through it', 'map dungeon editor world', 1],
-    ['AI agent connection', '/agents/asset-studio/', X + 'asset-agents.webp', 'engine', 'Your coding agent finds models', 'mcp claude chatgpt api codex', 1],
     ['Living wallpaper', '/living-wallpaper/', X + 'living-wallpaper.webp', '', 'A landscape with creatures', 'background desktop', 1],
     ['Shoebox habitat', '/shoebox-habitat-studio/', '/shoebox-habitat-studio/menu-preview.webp', 'print', 'PDF that fits your box, Letter or A4', 'school teacher classroom diorama ecosystem project kids homeschool printable', 1],
     ['Tabletop map', '/tabletop-map-studio/', '/tabletop-map-studio/menu-preview.webp', 'print', 'A map for your table', 'dnd rpg battle grid printable board', 1],

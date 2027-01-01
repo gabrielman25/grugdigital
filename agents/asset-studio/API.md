@@ -1,6 +1,6 @@
 # Grug Asset Studio for coding agents
 
-Experimental · [Connect your agent](https://grugdigital.com/agents/asset-studio/) · [Portable skill and file-saving example](https://grugdigital.com/agents/asset-studio/grug-assets/SKILL.md)
+[Connect your agent](https://grugdigital.com/agents/asset-studio/) · [Portable skill and file-saving example](https://grugdigital.com/agents/asset-studio/grug-assets/SKILL.md)
 
 ## Connect
 
@@ -41,6 +41,9 @@ curl -fsS --json '{"id":"chest-r5","format":"glb"}' "$api/download"
 
 - Search returns one stock example per matching kind. Use `nextOffset` for the next page. `access` filters include `sample`, `commercial`, `studio-only` and `free-in-studio`. Some models available free in the interactive Studio require a commercial token for the connector. Filter on `sample` to use only the three anonymous files.
 - Inspect returns the exact stock preview link, the kind's options, and a paginated stock list. `thumbnailSheet` is a family contact sheet. For free samples it also returns verified file metadata. A specialist exporter has no direct `formats`.
+- Inspect also returns `newDesign`, a Studio link pattern. Each new lowercase seed in it is a brand new design that the user opens, changes and downloads in the Studio. It needs no token.
+- Search ignores words such as “a”, “my” and “game”. If nothing matches every word, it returns the closest kinds and a `note` with the words it could not match.
+- Where `redemptionAvailable` is false, requests beyond the free samples return 403 with the code `studio_download`. Give the user the preview link.
 - Formats are `glb` (one full-quality, self-contained binary glTF 2.0 model, including supported animations) and `rbxmx` (one static Roblox XML Model with editable anchored Parts). `grug_batch` is a list of separate files. Use the interactive Studio for combined cart baseplates, scenes, doors, specialist characters and assets with additional files or attribution.
 - A generated recipe uses a kind plus a deterministic seed of 1–16 lowercase ASCII letters or digits. Choose at most three exact values from `inspect.constraints`. Use `download` with a stock ID when you need that precise preview. A stock recipe includes curated parameters that a seed alone may not reproduce.
 - For RBXMX only, `roblox` accepts `density` (1–40 cells per meter, up to two decimals), `scalePercent` (25–400, integer), `colors` (8, 16, 32 or 64), and `collision` (`box`, `off`, `areas`). Defaults match Roblox Mode at approximately 26.38 cells per meter, 100%, 8 colors and one box. The native minimum detail for tiny models still applies. Density changes detail and scale changes physical size. Omit the entire settings object for a free sample.

@@ -178,6 +178,7 @@ def build_pages(G):
     # Public hand-authored creator editors. Keep WIP/noindex pages out until approved.
     for path in ('/roblox-3d-shirt-maker/', '/roblox-3d-pants-maker/', '/roblox-custom-chain-maker/', '/roblox-custom-lanyard-maker/', '/roblox-custom-cursor-maker/', '/roblox-custom-chat-ui-maker/', '/roblox-custom-inventory-and-hotbar-maker/', '/roblox-custom-proximity-prompt-maker/', '/roblox-studio-dialogue-maker/', '/roblox-health-bar-and-nametag-maker/', '/roblox-screen-transition-maker/', '/roblox-car-maker/', '/roblox-pet-maker/', '/voxel-pet-maker/', '/minecraft-skin-renderer/', '/asset-studio/', '/roblox-classic-clothing/', '/minecraft-skins/', '/level-editor/', '/avatar-maker/'):
         P.append(dict(sitemap_only=True, url=SITE + path, lastmod='2026-12-29', images=[]))
+    P.append(dict(sitemap_only=True, url=SITE + '/agents/asset-studio/', lastmod='2027-01-01', images=['static/grug/tools/connect-your-ai.webp']))   # Connect your AI; its head is written by hand
     P.append(dict(sitemap_only=True, url=SITE + '/book-restoration-simulator/', lastmod='2027-01-01', images=['book-restoration-simulator/share.jpg']))   # the game; its head is written by hand
     return P
 

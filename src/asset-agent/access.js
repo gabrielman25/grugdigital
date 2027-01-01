@@ -27,7 +27,14 @@ export function requireSetup(ctx) {
   if (!provisioned(ctx))
     stop(503, 'license_setup', 'Commercial agent access is not configured. Free samples still work.');
 }
-export function requireGrant(grant) {
+export function requireGrant(grant, ctx) {
+  // Where licenses are not switched on, a token can't be had. Send the user to the Studio, which checks their license.
+  if (!grant && ctx && !provisioned(ctx))
+    stop(
+      403,
+      'studio_download',
+      'Agents can save only the free samples here (search with access "sample"). Give the user this model\'s preview link from search or inspect, or a newDesign link from inspect. They open it, change it and download it in the Studio.'
+    );
   if (!grant)
     stop(401, 'license_required', 'Connect a commercial license in your browser. Never send a code in chat.');
   return grant;
@@ -83,7 +90,9 @@ export function status(ctx, grant) {
     terms: SITE + '/asset-studio/' + (grant ? 'zip-readme.md' : 'free-readme.md'),
     next: grant
       ? 'Search, inspect and download. Include the required credit.'
-      : 'Use free samples for non-commercial projects. Connect a license in your browser for commercial use and full exports. Never share your code with an agent.',
+      : provisioned(ctx)
+        ? 'Use free samples for non-commercial projects. Connect a license in your browser for commercial use and full exports. Never share your code with an agent.'
+        : 'Save the free samples for non-commercial projects. For any other model, give the user its preview link. They download it in the Studio, where a license works. Licenses are not available to agents yet.',
   };
 }
 

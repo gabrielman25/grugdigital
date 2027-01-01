@@ -27,7 +27,8 @@
       ['Monsters', '/asset-studio/#search-everything&type=monsters', '/static/grug/menu-previews/featured-monsters.webp'],
       ['Cats', '/asset-studio/#search-everything&type=cats', '/static/grug/menu-previews/featured-cats.webp'],
       ['Landscapes', '/asset-studio/#search-everything&type=landscapes', '/static/grug/menu-previews/featured-landscapes.webp'],
-      ['Roblox Wearables', '/roblox-classic-clothing/', '/avatar-maker/engines/classic-shirt.webp']] },
+      ['Roblox Wearables', '/roblox-classic-clothing/', '/avatar-maker/engines/classic-shirt.webp'],
+      ['Connect your AI', '/agents/asset-studio/', '/static/grug/menu-previews/connect-your-ai.webp']] },
     { name: 'Characters', icon: 'people', accent: 'pink', links: [
       ['GrugSapiens™', '/asset-studio/characters/', '/static/grug/menu-previews/grugsapiens.webp'],
       ['Stylized Character Creator', '/character/stylized/', '/static/grug/menu-previews/stylized-creator.webp'],
@@ -90,7 +91,6 @@
       ['Roblox Custom Belt Maker · WIP', '/roblox-custom-belt-maker/', '/static/grug/experimental/roblox-custom-belt-maker.webp'],
       ['GRÜG FLATPACK · Experimental', '/grug-flatpack/', '/static/grug/experimental/grug-flatpack.webp'],
       ['Shardwild', '/shardwild/', '/static/grug/experimental/shardwild.webp'],
-      ['AI agents', '/agents/asset-studio/', '/static/grug/experimental/asset-agents.webp'],
       ['Image to avatar', '/photo-to-minecraft/', '/static/grug/experimental/image-to-avatar.webp'],
       ['Gacha Club to avatar', '/gacha-to-minecraft/', '/static/grug/experimental/gacha-to-minecraft.webp']
       // /experimental

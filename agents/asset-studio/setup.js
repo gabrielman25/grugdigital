@@ -3,51 +3,117 @@
   const $ = (id) => document.getElementById(id);
   const api = '/api/asset-studio/v1/';
   const mcp = 'https://grugdigital.com' + api + 'mcp';
-  const configs = {
-    codex: ['Terminal', 'Run the command once. Restart Codex and check the list with codex mcp list.'],
-    claude: [
-      '.mcp.json',
-      'Merge grug into mcpServers in the project root. Restart Claude Code, approve Grug, then check /mcp.',
+  const json = (key, paid) => {
+    const grug = key === 'gemini' ? { httpUrl: mcp } : key === 'cursor' ? { url: mcp } : { type: 'http', url: mcp };
+    if (paid)
+      grug.headers = {
+        Authorization: 'Bearer $' + (key === 'cursor' ? '{env:GRUG_AGENT_TOKEN}' : '{GRUG_AGENT_TOKEN}'),
+      };
+    return paid
+      ? JSON.stringify({ mcpServers: { grug } }, null, 2)
+      : '{\n  "mcpServers": {\n    "grug": { "url": "' + mcp + '" }\n  }\n}';
+  };
+  const terminal = 'Paste this in your terminal',
+    where = 'Terminal on a Mac, PowerShell on Windows. ';
+  // For each AI: the heading, what to paste and what comes after. The three commands were tried with Claude Code 2.1,
+  // Codex 0.180 and Gemini CLI on January 1, 2027. Cursor's file is from its docs.
+  const clients = {
+    claude: (paid) =>
+      paid
+        ? ['Put this in .mcp.json', json('claude', true), 'The file goes in your project. Then restart Claude Code and say yes to grug.']
+        : [terminal, 'claude mcp add --scope user --transport http grug ' + mcp, where + 'Then restart Claude Code.'],
+    codex: (paid) => [
+      terminal,
+      'codex mcp add grug --url ' + mcp + (paid ? ' --bearer-token-env-var GRUG_AGENT_TOKEN' : ''),
+      where + 'Then restart Codex.',
     ],
-    cursor: [
-      '.cursor/mcp.json',
-      'Merge grug into mcpServers in this project. Reopen Cursor and check the MCP settings.',
-    ],
-    gemini: [
-      '~/.gemini/settings.json',
-      'Merge grug into mcpServers in your user settings. Restart Gemini CLI and check /mcp.',
-    ],
-    vscode: [
-      '.mcp.json',
-      'Use VS Code with Copilot. Merge grug into mcpServers in the workspace root, enable workspace MCP servers, then trust Grug. The REST guide includes the older editor format.',
+    gemini: (paid) =>
+      paid
+        ? ['Put this in ~/.gemini/settings.json', json('gemini', true), 'Then restart Gemini CLI.']
+        : [terminal, 'gemini mcp add --scope user --transport http grug ' + mcp, where + 'Then restart Gemini CLI.'],
+    cursor: (paid) => ['Put this in ~/.cursor/mcp.json', json('cursor', paid), 'Then restart Cursor.'],
+    other: (paid) => [
+      'Add this address',
+      mcp,
+      'As a remote MCP server (Streamable HTTP), ' + (paid ? 'with your token as the bearer token.' : 'with no sign-in.'),
     ],
   };
+  // What to ask for, and what comes back. The first three are the free samples; anything else comes as a link to the Studio.
+  const asks = {
+    chest: {
+      say: 'Use grug to get the free treasure chest and put it in my game.',
+      alt: 'A teal treasure chest full of gold',
+      id: 'chest-r5',
+    },
+    toad: {
+      say: 'Use grug to get the free toast toad and put it in my game.',
+      alt: 'A purple and orange toad with a toaster on its back',
+      id: 'monstertoad-rk',
+    },
+    potion: {
+      say: 'Use grug to get the free potion and put it in my game.',
+      alt: 'An orange potion in a glass flask',
+      id: 'potion-r1',
+    },
+    new: {
+      say: 'Use grug to make three new magic swords for my game.',
+      alt: 'Three magic swords, each a new design',
+      link: '/asset-studio/?mode=standard#item-magicsword-gm2b',
+    },
+  };
+  let client = 'claude',
+    ask = 'chest',
+    licensed = false;
+  const press = (group, name, value) =>
+    $(group)
+      .querySelectorAll('button')
+      .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[name] === value)));
   function configuration() {
-    const key = $('client').value,
-      paid = $('paid').checked;
-    const [where, hint] = configs[key];
-    $('where').textContent = where;
+    const paid = licensed && $('paid').checked;
+    const [title, text, hint] = clients[client](paid);
+    $('where').textContent = title;
+    $('config').textContent = text;
     $('hint').textContent = hint;
     $('env').hidden = !paid;
-    $('copy-config').textContent = key === 'codex' ? 'Copy command' : 'Copy config';
-    if (key === 'codex') {
-      $('config').textContent =
-        'codex mcp add grug --url ' + mcp + (paid ? ' --bearer-token-env-var GRUG_AGENT_TOKEN' : '');
-    } else {
-      const grug =
-        key === 'gemini' ? { httpUrl: mcp } : key === 'cursor' ? { url: mcp } : { type: 'http', url: mcp };
-      if (paid)
-        grug.headers = {
-          Authorization: 'Bearer $' + (key === 'cursor' ? '{env:GRUG_AGENT_TOKEN}' : '{GRUG_AGENT_TOKEN}'),
-        };
-      $('config').textContent = JSON.stringify({ mcpServers: { grug } }, null, 2);
-    }
-    $('example').textContent = paid
-      ? 'Check grug_status first. If I have commercial access, generate a flat treasure chest with seed kit42 as a GLB. Keep the README and add the required visible credit.'
-      : 'Check grug_status first. For my non-commercial prototype, get the free chest-r5 as editable Roblox Parts. Save the .rbxmx and tell me how to insert it.';
+    press('clients', 'client', client);
     $('feedback').textContent = '';
   }
-  $('client').addEventListener('change', configuration);
+  function button(text, href, download) {
+    const a = document.createElement('a');
+    a.className = 'g-btn g-btn--sm';
+    a.href = href;
+    if (download) a.download = '';
+    a.textContent = text;
+    return a;
+  }
+  function show() {
+    const a = asks[ask];
+    $('stage').dataset.show = ask;
+    $('example').textContent = a.say;
+    $('art').src = './pics/' + ask + '.webp';
+    $('art').alt = a.alt;
+    $('got').textContent = a.id ? 'Your AI saves it in your project.' : 'Your AI sends you links. Change them and download them there.';
+    $('files').replaceChildren(
+      ...(a.id
+        ? [button('GLB', api + 'files/' + a.id + '.glb', true), button('Roblox', api + 'files/' + a.id + '.rbxmx', true)]
+        : [button('See one', a.link)])
+    );
+    press('asks', 'ask', ask);
+  }
+  $('clients').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b) {
+      client = b.dataset.client;
+      configuration();
+    }
+  });
+  $('asks').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b) {
+      ask = b.dataset.ask;
+      show();
+    }
+  });
   document.querySelectorAll('[name=tier]').forEach((e) => e.addEventListener('change', configuration));
   const note = (id, text, bad = false) => {
     const out = $(id);
@@ -70,7 +136,7 @@
         else
           note(
             feedback,
-            id === 'copy-url' ? mcp : 'Clipboard unavailable. Select the text above and copy it.',
+            'Copying is off in this browser. Select the text and copy it.',
             true
           );
       }
@@ -78,7 +144,6 @@
   }
   copy('copy-config', () => $('config').textContent);
   copy('copy-prompt', () => $('example').textContent);
-  copy('copy-url', () => mcp);
   copy('copy-token', () => $('new-token').value, 'token-feedback');
 
   async function request(path, body, token) {
@@ -132,16 +197,24 @@
     note('claim-feedback', '');
     $('get-token').disabled = true;
   });
+  const sheet = $('license');
+  // Everything about licenses stays away until this site can check them for an AI (status: redemptionAvailable).
   function openLicense() {
-    if (location.hash === '#license' && $('issued').hidden) {
-      $('unlock').open = true;
-      $('paid').checked = true;
-      configuration();
-    }
+    if (location.hash !== '#license') return;
+    $('nolicense').hidden = licensed;
+    if (!licensed) return;
+    $('paid').checked = true;
+    configuration();
+    if (!sheet.open) sheet.showModal();
   }
   addEventListener('hashchange', openLicense);
-  document.querySelector('a[href="#license"]').addEventListener('click', () => {
-    $('unlock').open = true;
+  $('open-license').addEventListener('click', () => sheet.showModal());
+  $('close-license').addEventListener('click', () => sheet.close());
+  sheet.addEventListener('click', (e) => e.target === sheet && sheet.close());
+  sheet.addEventListener('close', () => {
+    $('code').value = '';
+    $('existing').value = '';
+    if (location.hash === '#license') history.replaceState(null, '', location.pathname + location.search);
   });
   $('claim').addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -255,61 +328,51 @@
       const status = await request('status');
       if (started !== cycle) return;
       if (status.tier !== 'free') throw new Error();
-      note('state', 'Free access is ready. Your agent checks its own token with grug_status.');
-      $('get-token').disabled = !status.redemptionAvailable;
-      $('code').disabled = !status.redemptionAvailable;
-      $('check').disabled = $('revoke').disabled = $('existing').disabled = !status.redemptionAvailable;
-      if (!status.redemptionAvailable) {
-        note(
-          'availability',
-          'Commercial access is not configured on this site. Try the free samples or use Asset Studio.'
-        );
-        note('claim-feedback', 'Code redemption is unavailable here.');
-      } else {
-        note(
-          'availability',
-          status.renderingConfigured
-            ? 'New exports share a limit of six render jobs per day. Cached files and samples use no jobs.'
-            : 'New renders are unavailable. Samples and previously cached files still work.'
-        );
-      }
+      licensed = status.redemptionAvailable === true;
+      $('access').hidden = !licensed;
+      $('get-token').disabled = $('code').disabled = !licensed;
+      $('check').disabled = $('revoke').disabled = $('existing').disabled = !licensed;
+      note('state', licensed ? 'For every model, and for games you sell.' : '');
+      note(
+        'availability',
+        status.renderingConfigured
+          ? 'New models share a limit of six jobs a day. Models made today and the free ones don’t count.'
+          : 'New models are off right now. The free ones still work.'
+      );
+      configuration();
+      openLicense();
     } catch {
-      note('state', 'Could not check the service. Reload to try again.', true);
-      note('availability', 'You can still browse Asset Studio and download the client instructions.');
-      $('get-token').disabled = true;
+      note('feedback', 'The connection isn’t answering right now. Try again in a minute.', true);
     }
   }
-  async function samples() {
-    const box = $('examples');
+  // The same address and the same call an AI makes: if this fails, connecting would too.
+  async function probe() {
     try {
-      const reply = await request('search', { access: 'sample', limit: 3 });
-      if (!reply.results?.length) throw new Error();
-      for (const item of reply.results) {
-        if (!/^[a-z0-9]+-[a-z0-9]+$/.test(item.id)) continue;
-        const card = document.createElement('article'),
-          title = document.createElement('a');
-        card.dataset.kind = item.kind;
-        title.href = '/asset-studio/?mode=standard#item-' + item.id;
-        title.textContent = item.name;
-        card.append(title);
-        for (const format of item.formats) {
-          const a = document.createElement('a');
-          a.href = api + 'files/' + item.id + '.' + format;
-          a.download = '';
-          a.textContent = format === 'glb' ? 'GLB' : 'Roblox';
-          a.setAttribute('aria-label', 'Download ' + item.name + ' as ' + format.toUpperCase());
-          card.append(a);
-        }
-        box.append(card);
-      }
+      const r = await fetch(api + 'mcp', {
+        method: 'POST',
+        credentials: 'omit',
+        redirect: 'error',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(16000),
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: { name: 'grug_search', arguments: { access: 'sample', limit: 3 } },
+        }),
+      });
+      const found = JSON.parse((await r.json()).result.content[0].text).results.map((m) => m.id);
+      if (!Object.values(asks).every((a) => !a.id || found.includes(a.id))) throw new Error();
+      document.documentElement.dataset.mcp = 'ok';
     } catch {
-      box.textContent = 'Samples are unavailable here. Open Asset Studio to browse the catalog.';
+      note('feedback', 'The connection isn’t answering right now. Try again in a minute.', true);
     }
   }
   configuration();
-  openLicense();
+  show();
   ready();
-  samples();
+  probe();
   addEventListener('pageshow', (e) => {
     if (e.persisted) {
       configuration();

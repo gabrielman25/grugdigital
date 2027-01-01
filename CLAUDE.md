@@ -233,6 +233,12 @@ built into the page's `app.js`: change it there and read its README. Ten ready p
 **The Minecraft Skin Renderer** (`/minecraft-skin-renderer/`, January 1, 2027, the owner's call) belongs in **Experimental** (Megan doesn't know it, by the owner's choice on January 1, 2027: the named exception is `LEFT_OUT` in `src/megan/pages.mjs`). Its code is `src/skin-renderer/`: change it there,
 run `node src/skin-renderer/build.js`, and read its README. Render must stay light (the 3D view drawn many times over, in short pieces): a heavier way froze two devices.
 
+**Connect your AI** (`/agents/asset-studio/`, January 1, 2027, the owner's call: easy for a beginner, and out of Experimental) shows visitors how to connect Claude Code, Codex, Gemini CLI or Cursor
+to the Asset Studio's MCP server (`functions/api/asset-studio/`, `src/asset-agent/`). Ways in: the top bar and the wide card under the zones on the home page, the menu's Asset studio section, the
+Studio's own bar (`asset-studio/voxel/switch.js`). One screen: pick your AI, copy one line, ask. Pictures: `src/asset-agent/pictures.py`. **Agents can save three free models today and get links for everything else**, because
+the site has no `GRUG_AGENT_DB`, `GRUG_AGENT_SECRET`, `GRUG_ACCOUNT_ID` and `GRUG_BROWSER_TOKEN` in Cloudflare yet. The license part of the page stays hidden until `status` says `redemptionAvailable`. Before switching it on, refresh
+the receipt in `src/asset-agent/shelf.json` (`runtime` and `release` are behind `studio.js`) and test a real export. Promise nothing on the page that an agent can't do.
+
 **The level editor** (`/level-editor/`, December 2026) is in **Experimental** too. It is built
 elsewhere and copied in: change nothing in that folder but the lines between `<!-- site: … -->` and `<!-- /site -->`, the `.home` rules and
 the mark's link home, and put those back when a new build comes. `CREDITS.txt` has to stay beside the page (the palette's licence).
