@@ -1,0 +1,57 @@
+/* The Grug Code step: one still screen, the skin or the wheel on a flat colour, one panel beside it (under it on a phone). Brand kit colours */
+html.gc-open{overflow:hidden}
+.gc{--ink:#1F1A17;--lime:#9BE338;--lip:#6FB31C;position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff;color:var(--ink);overflow:hidden;font-family:'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;overscroll-behavior:none}
+.gc[open]{display:grid;grid-template-columns:minmax(0,1fr) clamp(21rem,36vw,31rem);grid-template-rows:minmax(0,1fr);animation:gc-in .3s ease-out}
+.gc *{box-sizing:border-box}.gc [hidden]{display:none!important}
+@keyframes gc-in{from{opacity:0}}
+.gc-stage{position:relative;min-width:0;min-height:0;overflow:hidden;background:#CBF19A;transition:background-color .5s}
+.gc[data-step=wheel] .gc-stage{background:#FFE7A8}
+.gc-skin,.gc-wheel{position:absolute;inset:0;transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.gc-skin{cursor:grab;touch-action:none}.gc-skin:active{cursor:grabbing}
+.gc-skin canvas{display:block;outline:0}
+.gc-skin img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;image-rendering:pixelated}
+.gc-skin.swap{opacity:0}
+.gc-wheel{display:grid;place-items:center;padding:clamp(.8rem,4vmin,3rem);opacity:0;transform:scale(.9);pointer-events:none}
+.gc-wheel svg{display:block;width:100%;height:100%;max-width:44rem;max-height:44rem}
+.gc-wheel text{font-family:'Fredoka','Schibsted Grotesk',Arial,sans-serif;font-weight:700;text-anchor:middle;dominant-baseline:middle}
+.gc-turn{transform-box:view-box;transform-origin:50% 50%;will-change:transform}
+.gc[data-step=wheel] .gc-wheel{opacity:1;transform:none}.gc[data-step=wheel] .gc-skin{opacity:0;transform:scale(.9);pointer-events:none}
+.gc-x{position:absolute;left:calc(1rem + env(safe-area-inset-left));top:calc(1rem + env(safe-area-inset-top));width:3rem;height:3rem;border:0;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer}
+.gc-x svg{width:1.15rem;height:1.15rem}
+.gc-panel{min-width:0;min-height:0;display:grid;align-items:center;padding:1.5rem clamp(1.4rem,3vw,3rem);padding-right:calc(clamp(1.4rem,3vw,3rem) + env(safe-area-inset-right));overflow:hidden auto;scrollbar-width:none}
+.gc-in{display:flex;flex-direction:column;gap:1rem;width:100%;max-width:24rem;margin:0 auto}
+.gc-in.in>*{animation:gc-up .4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes gc-up{from{opacity:0;transform:translateY(.7rem)}}
+.gc h2{margin:0;font:700 clamp(1.9rem,3.4vw,2.7rem)/1.05 'Fredoka','Schibsted Grotesk',Arial,sans-serif;letter-spacing:-.01em;outline:0;text-wrap:balance}
+.gc p{margin:0}.gc-text{font-size:1.1rem;line-height:1.35;font-weight:500;color:#3D3934}
+.gc-btn{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:3.5rem;padding:0 1rem;border:0;border-radius:16px;font:700 1.3rem/1 'Fredoka','Schibsted Grotesk',Arial,sans-serif;text-decoration:none;cursor:pointer;touch-action:manipulation;transition:transform .12s,box-shadow .12s,background-color .2s,color .2s}
+.gc-btn svg{width:1.35rem;height:1.35rem;flex:none}
+.gc-btn.go{background:var(--lime);color:var(--ink);box-shadow:0 4px 0 var(--lip)}.gc-btn.ink{background:var(--ink);color:#fff;box-shadow:0 4px 0 #57504A}
+.gc-btn:not(:disabled):active{transform:translateY(4px);box-shadow:none}
+.gc-btn:disabled{background:#E4E4E1;color:#6b6762;box-shadow:0 4px 0 #CFCFCA;cursor:default}
+.gc :focus-visible{outline:3px solid var(--ink);outline-offset:3px}.gc h2:focus-visible{outline:0}
+.gc form{display:flex;flex-direction:column;gap:.7rem}
+.gc-digits{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}
+.gc-digits i{height:clamp(4rem,9vh,5.2rem);border-radius:16px;background:#EFEFEF;display:grid;place-items:center;font:700 2.5rem/1 'Fredoka','Schibsted Grotesk',Arial,sans-serif;font-style:normal;box-shadow:inset 0 0 0 0 var(--ink);transition:box-shadow .15s,background-color .2s}
+.gc-digits i.at{box-shadow:inset 0 0 0 3px var(--ink);background:#fff}
+.gc-digits.bad i{background:#FBDCD3}
+.gc-digits input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;font-size:16px;cursor:text;z-index:1}
+.gc-digits input:disabled~i{opacity:.55}.gc-digits input:disabled{cursor:default}
+.gc-bad{font-weight:600;line-height:1.3;color:#B03A10}.gc-bad:empty{display:none}
+.gc-test{font-size:.95rem;line-height:1.4;font-weight:500;color:#3D3934}
+.gc-test button{border:0;background:none;padding:.2rem 0;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer}
+.gc-odds{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.gc-odds li{display:grid;justify-items:center;gap:.3rem;padding:.5rem .3rem .6rem;border-radius:16px;background:#EFEFEF;font-weight:600;font-size:.9rem;color:#3D3934}
+.gc-odds b{min-width:3.6rem;padding:.35rem .5rem;border-radius:10px;text-align:center;font:700 1.15rem/1 'Fredoka','Schibsted Grotesk',Arial,sans-serif}
+
+/* a phone, or any tall window: the stage on top, the panel under it */
+@media (max-aspect-ratio:1/1){
+  .gc[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .gc-panel{padding:1.1rem 1.2rem calc(1.2rem + env(safe-area-inset-bottom));max-height:72vh}
+  .gc-in{gap:.75rem;max-width:30rem}.gc h2{font-size:1.75rem;text-align:center}.gc-text,.gc-test,.gc-bad{text-align:center}.gc-text{font-size:1rem}
+  .gc-digits i{height:3.7rem;font-size:2.1rem}.gc-btn{min-height:3.25rem;font-size:1.2rem}
+  .gc-odds{gap:.4rem}.gc-odds li{padding:.4rem .2rem .45rem;border-radius:14px;font-size:.82rem}
+}
+/* short: a phone on its side, or the keyboard is up */
+@media (max-height:640px){.gc-in{gap:.6rem}.gc h2{font-size:1.5rem}.gc-digits i{height:3.1rem;font-size:1.8rem;border-radius:13px}.gc-btn{min-height:2.9rem;font-size:1.1rem}.gc-panel{padding-block:.8rem calc(.9rem + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){.gc,.gc *{animation:none!important;transition-duration:.01s!important}}

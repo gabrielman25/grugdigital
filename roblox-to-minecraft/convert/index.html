@@ -1053,6 +1053,8 @@ if (GRUG_IN) document.documentElement.classList.add('in');
 <script src="/skins/data.js"></script>
 <script src="/skins/skinfix.js"></script>
 <script src="/skins/after.js"></script>
+<script src="/static/grug-code/settings.js"></script>
+<script src="/static/grug-code/code.js"></script>
 <script src="vcursor.js"></script>
 <script src="headmaker.js"></script>
 <script src="play/gear.js"></script>
@@ -1064,6 +1066,8 @@ if (GRUG_IN) document.documentElement.classList.add('in');
 (() => {
 'use strict';
 const MC = window.GrugMinecraft, STORE = 'grug.rtm.v1';
+// the Grug Code step (src/grug-code/README.md): watermarks, the 4-digit code and the wheel before the download. null where it is off: the free download, as always
+const CODE = window.GrugCode && GrugCode.on && !window.GRUG_IN ? GrugCode : null;
 const $ = s => document.querySelector(s);
 const KINDS = ['shirt', 'tshirt', 'pants'];
 const TYPE = { Shirt: 'shirt', TShirt: 'tshirt', Pants: 'pants' };
@@ -1573,7 +1577,7 @@ function openSkin(){
 
   skinPic(); skinStep('look'); const rk = body !== 'mc'; document.querySelector('#skinLook').classList.toggle('two', !rk); if (!rk) skinTwo();
   $('#skTitle').textContent = rk ? 'Your Roblox clothes' : 'Your Minecraft skin';
-  document.querySelector('.skin-big').classList.toggle('tpl', rk); $('#skinGo').lastChild.textContent = rk ? 'Download shirt & pants' : 'Watch ad and download';
+  document.querySelector('.skin-big').classList.toggle('tpl', rk); $('#skinGo').lastChild.textContent = rk ? 'Download shirt & pants' : CODE ? codeWord() : 'Watch ad and download'; if (CODE) $('#ownGo').lastChild.textContent = codeWord();
   $('#skinCard').hidden = false; $('#skinGo').focus();
 }
 const closeSkin = () => { $('#skinCard').hidden = true; };
@@ -1589,7 +1593,16 @@ async function afterSkin(){
   } catch (x) { return false; }
 }
 $('#buyNo').addEventListener('click', () => closeSkin());
-async function getSkin(){ const r = await MC.download(); if (window.GrugAfterSkin) GrugAfterSkin(); if (!await afterSkin()) closeSkin(); toast('Saved ' + r.file, '#save'); visitAdd('dl'); visitAdd('res', db.res); }
+const codeWord = () => CODE.owned(cleanSkin()) ? CODE.words.save : CODE.words.get;
+async function codeSkin(){   // the Grug Code step: the file is made only once it is paid for; a skin that is yours already comes at once
+  const save = async () => { const r = await MC.download(); visitAdd('dl'); visitAdd('res', db.res); return r; }, next = async () => { $('#skinCard').hidden = false; if (!await afterSkin()) closeSkin(); };
+  if (CODE.owned(cleanSkin())) { await save(); return next(); }
+  closeSkin();
+  CODE.open({ skin: cleanSkin, save, done: next, sizes: async () => { if (fullNow) return [fullNow.cv[64], fullNow.cv[128]];
+    const cur = db.res, out = []; for (const r of [cur === 64 ? 128 : 64, cur]) { await MC.set({ res: r }); const k = MC.skinCanvas(), c = cnv(k.width, k.height); c.getContext('2d').drawImage(k, 0, 0); out.push(c); } return out; } });
+}
+if (CODE) addEventListener('grug:code', () => { sendSkin(); skinPic(); shareSkin(); });   // the logo is here, or a skin is yours now: draw it again
+async function getSkin(){ if (CODE) return codeSkin(); const r = await MC.download(); if (window.GrugAfterSkin) GrugAfterSkin(); if (!await afterSkin()) closeSkin(); toast('Saved ' + r.file, '#save'); visitAdd('dl'); visitAdd('res', db.res); }
 $('#save').addEventListener('click', openSkin);
 $('#skinX').addEventListener('click', closeSkin);
 $('#skinCard').addEventListener('click', e => { if (e.target === $('#skinCard')) closeSkin(); });
@@ -1885,12 +1898,13 @@ function fullOf(nid){
     const s = SKLIST.find(x => x.nid === nid) || {}, F = window.GrugSkinFix, im = await loadImg('/skins/tex/' + nid + '.png');
     const orig = cnv(64, 64); orig.getContext('2d').drawImage(im, 0, 0);
     const game = F.ready(orig, s.model === 'slim');
-    return { name: s.first || 'skin', 64: game.toDataURL('image/png'), 128: F.hd(game).toDataURL('image/png'), file: { 64: orig.toDataURL('image/png'), 128: F.hd(orig).toDataURL('image/png') } };
+    return { name: s.first || 'skin', 64: game.toDataURL('image/png'), 128: F.hd(game).toDataURL('image/png'), cv: { 64: game, 128: F.hd(game) }, file: { 64: orig.toDataURL('image/png'), 128: F.hd(orig).toDataURL('image/png') } };
   })());
   return FULL.get(nid);
 }
 const mcSkinURL = MC.skinDataURL, mcDownload = MC.download;
-MC.skinDataURL = () => fullNow ? fullNow[MC.get().res === 64 ? 64 : 128] : mcSkinURL();
+const cleanSkin = () => fullNow ? fullNow.cv[MC.get().res === 64 ? 64 : 128] : MC.skinCanvas();
+MC.skinDataURL = () => CODE ? CODE.preview(cleanSkin()) : fullNow ? fullNow[MC.get().res === 64 ? 64 : 128] : mcSkinURL();
 MC.download = async () => {
   if (!fullNow) return mcDownload();
   const res = MC.get().res === 64 ? 64 : 128, file = 'minecraft-skin-' + fullNow.name.replace(/[^A-Za-z0-9_]+/g, '') + (res === 128 ? '-hd' : '') + '.png';

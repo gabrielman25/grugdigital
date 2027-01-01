@@ -163,6 +163,11 @@ unasked.
 - `/history/` shows every earlier home page. The blank "under construction" home (December 4 to 8, 2026) is the last
   commit before this one on `main` if it ever needs a place there.
 
+## The Grug Code step (built, not live; December 31, 2026)
+
+The converter's last step: a watermarked 3D look, a 4-digit code from the owner's Roblox game, and a wheel that always pays for the skin. It shows on test links only.
+**Don't switch it on (`LIVE` in `static/grug-code/settings.js`) without the owner's yes and a public game.** Read `src/grug-code/README.md`; after a change run `node src/grug-code/test.mjs`.
+
 ## Offers and the finder (December 30, 2026)
 
 The site's goal, in the owner's words: visitors get a clear start, and end at something they can buy. Two shared files carry it.

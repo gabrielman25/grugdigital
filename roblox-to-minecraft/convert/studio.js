@@ -975,7 +975,7 @@ const api = window.GrugMinecraft = {
   convertRoblox: async (image, o) => { await whenReady; return convertRoblox(image, o); }, wearLayers: async o => { await whenReady; return wearLayers(o); },
   robloxExamples: () => RBX_EXAMPLES.map(e => ({ ...e, url: exSrc(e.id) })),
   wearIt, match: () => painted ? painted.match : null, autoAlign: () => painted ? autoAlign() : null,
-  skinDataURL: () => skin ? skin.toDataURL('image/png') : null, download,
+  skinDataURL: () => skin ? skin.toDataURL('image/png') : null, skinCanvas: () => skin || null, download,
   // self-test: the reference picture as if Gemini had painted the current skin onto it perfectly (feed it to wear() to check the round trip)
   _paintedFromSkin: () => { ensureReference(); return buildReference(skin).toDataURL('image/png'); }, cam: w => view.cam(w), walk: on => view.walk(on), spin: ms => view.spin(ms),
 };
