@@ -3,9 +3,11 @@
 (() => {
   const $ = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)];
   const claim = $('#claim'), bar = $('.jk-bar'), calm = matchMedia('(prefers-reduced-motion:reduce)');
-  const over = () => Date.now() >= Date.parse(document.body.dataset.ends);
+  const past = (k) => Date.now() >= Date.parse(document.body.dataset[k]), over = () => past('ends');
 
+  const sale = $('#packs-sale').href;
   for (const a of all('[data-claim]')) { a.href = claim.href; a.rel = 'noopener'; }
+  for (const a of all('[data-pack]')) { a.href = sale; a.rel = 'noopener'; }
 
   function end() {
     document.body.classList.add('is-over');
@@ -14,6 +16,8 @@
     $('.jk-over').hidden = false;
     bar.hidden = true;
   }
+  const packs = () => { if (past('packsEnd')) $('#packs').hidden = true; };
+  packs(); setInterval(packs, 60000);
   if (over()) end();
   else setInterval(() => over() && !bar.hidden && end(), 60000);
 
