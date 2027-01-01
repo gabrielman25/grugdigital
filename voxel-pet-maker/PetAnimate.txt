@@ -1,0 +1,48 @@
+-- Plays this pet's moves. Runs on each player's screen, with nothing to upload.
+-- Set the model's "Clip" attribute: idle, walk, run, jump, pet, dig, dance, shake, sleep or hatch. Click the pet to pet it.
+-- Move it with model:PivotTo(). It walks by itself while it's moving.
+local RunService = game:GetService("RunService")
+local model = script.Parent
+local PetMoves = require(script:WaitForChild("PetMoves"))
+local data = require(script:WaitForChild("Pet"))
+local parts = {}
+for i = 1, data.count do
+	for _, limb in model:GetChildren() do
+		local part = limb:IsA("Model") and limb:FindFirstChild("Block " .. i)
+		if part then
+			parts[i] = part
+			break
+		end
+	end
+end
+local pet = PetMoves.new(data.pet, data.clips, parts)
+local click = Instance.new("ClickDetector")
+click.MaxActivationDistance = 24
+click.Parent = model
+local patted = 0
+click.MouseClick:Connect(function()
+	patted = os.clock() + 2.5
+end)
+local last, going, idle = model:GetPivot(), 0, model:GetAttribute("Clip") or "idle"
+local once
+model:GetAttributeChangedSignal("Clip"):Connect(function()
+	local name = model:GetAttribute("Clip")
+	if data.clips[name] then
+		idle, once = name, name
+		pet:play(name)
+	end
+end)
+RunService.RenderStepped:Connect(function(dt)
+	local where = model:GetPivot()
+	local speed = (where.Position - last.Position).Magnitude / math.max(dt, 0.001)
+	going += (speed - going) * math.min(1, dt * 12)
+	last = where
+	local want = if os.clock() < patted then "pet" elseif going > 12 then "run" elseif going > 0.5 then "walk" else idle
+	if want ~= once then
+		once = want
+		pet:play(want)
+	end
+	if pet:step(dt, where) and want == idle then -- a move that plays once goes back to idle
+		idle = "idle"
+	end
+end)

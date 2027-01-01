@@ -1,0 +1,212 @@
+--!strict
+-- Plays a pet's moves on plain anchored parts: no uploads, no Motor6Ds, no Animator.
+-- pet = { studs, size, colors, boxes, lids, bones, kind, unit, leg, nod }, clips = { idle = {...}, walk = {...}, ... } for its kind.
+-- See ANIMATION-FORMAT.md. The pet looks along +Z in its data; here it is turned to look along -Z, the way Roblox models do.
+local PetMoves = {}
+PetMoves.__index = PetMoves
+
+local ABC = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_"
+local AT: { [number]: number } = {}
+for i = 1, #ABC do
+	AT[string.byte(ABC, i)] = i - 1
+end
+local REST = { rx = 0, ry = 0, rz = 0, px = 0, py = 0, pz = 0, l = 0, q = 1, u = 1, shut = 0 }
+local BOWS = { root = true, body = true, head = true, headL = true, headR = true }
+local TURN = CFrame.Angles(0, math.pi, 0)
+
+-- The value of a channel at t, 0 to 1. A channel is one number, or keys: time, value, ease, time, value, ease ...
+local function at(v: any, t: number): number
+	if type(v) == "number" then
+		return v
+	end
+	if t <= v[1] then
+		return v[2]
+	end
+	for i = 4, #v, 3 do
+		if t <= v[i] then
+			local x, e = (t - v[i - 3]) / (v[i] - v[i - 3]), v[i + 2]
+			if e == 0 then
+				x = (1 - math.cos(math.pi * x)) / 2
+			elseif e == 2 then
+				x = x * x
+			elseif e == 3 then
+				x = 1 - (1 - x) * (1 - x)
+			end
+			return v[i - 2] + (v[i + 1] - v[i - 2]) * x
+		end
+	end
+	return v[#v - 1]
+end
+PetMoves.at = at
+
+-- Makes the parts, or takes the ones it is given: parts[i] is box i, lids after the boxes.
+function PetMoves.new(pet: any, clips: any, parts: { BasePart }?, parent: Instance?)
+	local self = setmetatable({}, PetMoves) :: any
+	local u = pet.studs / math.max(pet.size[1], pet.size[2], pet.size[3])
+	self.clips, self.bones, self.u = clips, {}, u
+	self.unit, self.leg, self.nod = pet.unit * u, pet.leg * u, pet.nod or 1
+	self.parts, self.sizes, self.spots, self.owner = parts or {}, {}, {}, {}
+	self.now, self.was, self.fade, self.t, self.speed = {}, nil, 1, 0, 1
+	for i, b in pet.bones do
+		local joint = Vector3.new(b[3], b[4], b[5]) * u
+		local p = b[2] > 0 and pet.bones[b[2]] or nil
+		local hair = b[6] and Vector3.new(b[6], b[7], b[8]) * u or Vector3.zero -- a hair toward what it hangs on, so no two limbs share a face
+		local hook = b[9] and Vector3.new(b[9], b[10], b[11]) * u or nil -- where it's joined, and how far that may slide
+		self.bones[i] = { name = b[1], parent = b[2], joint = joint, from = p and joint - Vector3.new(p[3], p[4], p[5]) * u + hair or joint, slide = b[1] == "lids" and u or nil, mine = hook and hook - joint, held = hook and p and hook - Vector3.new(p[3], p[4], p[5]) * u, free = (b[12] or 0) * u, way = b[13] or 0, reach = {}, feet = nil, lo = nil, hi = nil }
+		self.now[i] = table.clone(REST)
+	end
+	local function box(x: number, y: number, z: number, w: number, h: number, d: number, color: number, bone: number)
+		local B, n = self.bones[bone], #self.sizes + 1
+		local size, mid = Vector3.new(w, h, d) * u, Vector3.new(x + w / 2, y + h / 2, z + d / 2) * u - B.joint
+		self.sizes[n], self.spots[n], self.owner[n] = size, mid, bone
+		if B.way ~= 0 then
+			table.insert(B.reach, { mid - size / 2, mid + size / 2 })
+		end
+		if B.name == "body" or string.find(B.name, "^leg") or string.find(B.name, "^seg") then -- what stands on the ground
+			local lo, hi = mid - size / 2, mid + size / 2
+			B.lo = B.lo and B.lo:Min(lo) or lo
+			B.hi = B.hi and B.hi:Max(hi) or hi
+		end
+		if not parts then
+			local p = Instance.new("Part")
+			p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow, p.Massless = true, false, false, false, false, true
+			p.Material, p.TopSurface, p.BottomSurface = Enum.Material.SmoothPlastic, Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+			p.Color, p.Size, p.Name = Color3.fromHex(pet.colors[color + 1]), size, B.name
+			p.Parent = parent
+			self.parts[n] = p
+		end
+	end
+	for i = 1, #pet.boxes, 8 do
+		if type(pet.boxes) == "table" then -- a very fine pet has its numbers written out
+			local n = pet.boxes
+			box(n[i], n[i + 1], n[i + 2], n[i + 3], n[i + 4], n[i + 5], n[i + 6], n[i + 7] + 1)
+		else
+			local a, b, c, d, e, f, g, h = string.byte(pet.boxes, i, i + 7)
+			box(AT[a], AT[b], AT[c], AT[d], AT[e], AT[f], AT[g], AT[h] + 1)
+		end
+	end
+	for _, l in pet.lids or {} do
+		box(l[1], l[2], l[3], l[4], l[5], l[6], l[7], #self.bones)
+	end
+	self.cframes = table.create(#self.parts)
+	self.last = {} -- the squash each limb was last drawn with
+	self.clip, self.name = clips.idle, "idle"
+	return self
+end
+
+-- Starts a clip. The pose it was in melts into the new one over "fade" seconds.
+function PetMoves:play(name: string, fade: number?)
+	if self.name == name and self.clip.loop then
+		return
+	end
+	self.was = {}
+	for i, c in self.now do
+		self.was[i] = table.clone(c)
+	end
+	self.name, self.clip, self.t, self.fade, self.fadeTime = name, self.clips[name], 0, 0, fade or 0.15
+	self.ended = false
+end
+
+-- Moves time on and puts every part in its place. "where" is where the pet stands: on the ground, looking along -Z.
+-- plain = true leaves the sizes alone (no squash), which is cheaper: good for pets far away.
+function PetMoves:step(dt: number, where: CFrame, plain: boolean?)
+	local clip = self.clip
+	self.t += dt * self.speed / clip.len
+	if clip.loop then
+		self.t %= 1
+	elseif self.t >= 1 then
+		self.t, self.ended = 1, true
+	end
+	if self.fade < 1 then
+		self.fade = math.min(1, self.fade + dt / math.max(self.fadeTime, 0.001))
+	end
+	local f = self.fade * self.fade * (3 - 2 * self.fade)
+	local P, S, low = {}, {}, 0
+	local rootScale = Vector3.one
+	for i, b in self.bones do
+		local k, c = clip.bones[b.name], self.now[i]
+		for ch, rest in REST do
+			local v = k and k[ch] and at(k[ch], self.t) or rest
+			if f < 1 then
+				v = self.was[i][ch] + (v - self.was[i][ch]) * f
+			end
+			c[ch] = v
+		end
+		local up = P[b.parent]
+		if b.slide then -- eyelids: tiny inside the head while the eyes are open, then out by one cell
+			local s = S[b.parent]
+			P[i] = up * CFrame.new(s * (b.from + Vector3.new(0, 0, c.shut * b.slide)))
+			S[i] = c.shut < 0.02 and s * 0.02 or s
+		else
+			local rx, py = c.rx, c.py
+			if self.nod < 1 and BOWS[b.name] then
+				rx, py = rx > 0 and rx * self.nod or rx, py < 0 and py * self.nod or py
+			end
+			local wide = plain and 1 or c.u / math.sqrt(c.q)
+			local own = Vector3.new(wide, plain and 1 or c.u * c.q, wide)
+			local move = Vector3.new(c.px * self.unit, py * self.unit - c.l * self.leg, c.pz * self.unit)
+			local turn = CFrame.fromEulerAnglesYXZ(math.rad(rx), math.rad(c.ry), math.rad(c.rz))
+			if i == 1 then
+				rootScale = own
+				P[i], S[i] = CFrame.new(move) * turn, own
+			else
+				P[i] = up * CFrame.new(S[b.parent] * b.from + rootScale * move) * turn
+				S[i] = own * rootScale
+				if b.mine then -- a limb never leaves what it hangs on
+					local hold = (up * CFrame.new(S[b.parent] * b.held)).Position
+					if b.way ~= 0 then -- an arm is pushed in just far enough to still reach the body
+						local side = math.sign(b.way) * Vector3.new(b.way ^ 2 == 1 and 1 or 0, b.way ^ 2 == 4 and 1 or 0, b.way ^ 2 == 9 and 1 or 0)
+						local push = (up * CFrame.new(side)).Position - up.Position
+						local _, _, _, a, b1, c1, d, e, f1, g, h, k = P[i]:GetComponents()
+						local x, y, z = push.X * a + push.Y * d + push.Z * g, push.X * b1 + push.Y * e + push.Z * h, push.X * c1 + push.Y * f1 + push.Z * k
+						x, y, z = x * S[i].X, y * S[i].Y, z * S[i].Z
+						local far = -math.huge
+						for _, r in b.reach do
+							far = math.max(far, math.max(x * r[1].X, x * r[2].X) + math.max(y * r[1].Y, y * r[2].Y) + math.max(z * r[1].Z, z * r[2].Z))
+						end
+						local off = P[i].Position - hold
+						local short = b.free * (b.way ^ 2 == 4 and rootScale.Y or rootScale.X) - far - (off.X * push.X + off.Y * push.Y + off.Z * push.Z)
+						if short > 0 and short < math.huge then
+							P[i] = CFrame.new(push * short) * P[i]
+						end
+					else -- the others may slide only as far as they run on inside
+						local off = hold - (P[i] * CFrame.new(S[i] * b.mine)).Position
+						local far = off.Magnitude
+						if far > b.free and far > 0 then
+							P[i] = CFrame.new(off * (1 - b.free / far)) * P[i]
+						end
+					end
+				end
+			end
+		end
+		if b.lo then -- whatever would sink into the ground lifts the whole pet
+			local _, _, _, _, _, _, r10, r11, r12 = P[i]:GetComponents()
+			local s = S[i]
+			local x, y, z = r10 * s.X, r11 * s.Y, r12 * s.Z
+			low = math.min(low, P[i].Y + math.min(x * b.lo.X, x * b.hi.X) + math.min(y * b.lo.Y, y * b.hi.Y) + math.min(z * b.lo.Z, z * b.hi.Z))
+		end
+	end
+	local base = where * TURN * CFrame.new(0, -low, 0)
+	for i = 1, #P do
+		P[i] = base * P[i]
+	end
+	local cframes, parts, sizes, spots, owner = self.cframes, self.parts, self.sizes, self.spots, self.owner
+	-- A limb takes on a new squash as a whole or not at all: its places and its sizes always use the same one, so its boxes never part.
+	local last, fresh = self.last, {}
+	for i, s in S do
+		if not last[i] or (last[i] - s).Magnitude > 0.004 then
+			last[i], fresh[i] = s, true
+		end
+	end
+	for n = 1, #parts do
+		local b = owner[n]
+		cframes[n] = P[b] * CFrame.new(last[b] * spots[n])
+		if fresh[b] then
+			parts[n].Size = sizes[n] * last[b]
+		end
+	end
+	workspace:BulkMoveTo(parts, cframes, Enum.BulkMoveMode.FireCFrameChanged)
+	return self.ended
+end
+
+return PetMoves

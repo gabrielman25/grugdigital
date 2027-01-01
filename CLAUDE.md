@@ -221,6 +221,9 @@ wide card (the Roblox skyboxes, the owner's call). `/roblox-skyboxes/` has its s
 dialogs: one screen, no page scroll, hardly any words. The comment at its top lists the pieces; `maker.js` beside it has the pills and tabs. After a change
 to a maker page or the kit run `python3 src/brand/stamp.py` (it gives the css and js a new `?v=`). First page: `/roblox-custom-chain-maker/`.
 
+**The Voxel Pet Maker** (`/voxel-pet-maker/`, January 1, 2027, the owner's call: on the site and on the home page) is in **Experimental**. Its code is `src/voxel-pets/`,
+built into the page's `app.js`: change it there and read its README. Ten ready pets are free, everything else comes with the commercial license, like the cats in the Asset Studio.
+
 **The level editor** (`/level-editor/`, December 2026) is in **Experimental** too. It is built
 elsewhere and copied in: change nothing in that folder but the lines between `<!-- site: … -->` and `<!-- /site -->`, the `.home` rules and
 the mark's link home, and put those back when a new build comes. `CREDITS.txt` has to stay beside the page (the palette's licence).

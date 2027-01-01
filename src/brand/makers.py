@@ -40,8 +40,15 @@ js = lambda s: "'" + s.replace('\\', '\\\\').replace("'", "\\'") + "'"
 h = html.escape
 links = lambda rows: ',\n'.join(f'      [{js(r[0])}, {js(r[1])}, {js(r[2])}]' for r in rows) + '\n'
 low = lambda s: s[0].lower() + s[1:]
+def art(i, alt):
+    """the card's picture; with a moving copy beside it (<name>-moving.webp), that one plays unless the visitor turned motion off"""
+    img = f'<img class="s-art" loading="lazy" src="{h(i)}" alt="{h(alt)}" width="1840" height="552">'
+    moving = i.replace('.webp', '-moving.webp')
+    return f'<picture><source media="(prefers-reduced-motion: no-preference)" srcset="{h(moving)}" type="image/webp">{img}</picture>' if (ROOT / moving.strip('/')).is_file() else img
+
+
 cards = lambda rows: ''.join(f'''        <a class="g-item" data-g-accent="ink" href="{h(p)}">
-          <div class="g-cover"><img class="s-art" loading="lazy" src="{h(i)}" alt="{h(alt)}" width="1840" height="552">{f'<span class="g-cover-word is-logo"><img src="{h(logo[0])}" alt="{h(n)}" width="960" height="375" loading="lazy"></span>' if logo and logo[0] else f'<span class="g-cover-word">{h(n)}</span>'}</div>
+          <div class="g-cover">{art(i, alt)}{f'<span class="g-cover-word is-logo"><img src="{h(logo[0])}" alt="{h(n)}" width="960" height="375" loading="lazy"></span>' if logo and logo[0] else f'<span class="g-cover-word">{h(n)}</span>'}</div>
           <h3 class="g-title"><b>{h(b)}</b> <span class="g-by">{h(rest)}</span></h3>
         </a>
 ''' for n, p, i, b, rest, alt, *logo in rows)

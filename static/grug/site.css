@@ -147,6 +147,7 @@ img{max-width:100%}
 
 /* Games and Experimental on the home page: a picture with the name on it. One line of src/brand/games.txt or experimental.txt is one card.
    The first card is wide, the others stand two in a row, and one left over is wide again */
+.s-exp .g-cover>picture{z-index:0}
 .s-exp .g-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(12,12,22,.78))}
 .s-exp .g-cover-word{position:absolute;z-index:1;left:0;right:0;bottom:4.5cqi;padding:0 5cqi;font-size:clamp(1.2rem,8.4cqi,2.6rem);line-height:.95;text-align:left;color:#fff}
 @media (min-width:641px){.s-exp>:first-child,.s-exp>:last-child:nth-child(even){grid-column:1/-1}.s-exp>:first-child .g-cover,.s-exp>:last-child:nth-child(even) .g-cover{aspect-ratio:10/3}.s-exp>:first-child .g-cover-word,.s-exp>:last-child:nth-child(even) .g-cover-word{font-size:clamp(1.4rem,6.2cqi,3.6rem);bottom:3cqi;padding:0 3.2cqi}}

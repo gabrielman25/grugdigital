@@ -563,7 +563,7 @@
     '/book-restoration-simulator/': 'Book Restoration', '/agents/asset-studio/': 'AI agents', '/grug-flatpack/': 'Flatpack',
     '/': '', '/store/': 'Store', '/packs/': 'Packs', '/pack-shack/': 'Pack Shack', '/toolbox/': 'Tools', '/gold/': 'Grug Gold', '/wallet/': 'Wallet', '/mcskins/': 'Minecraft', '/skins/': 'Roblox to Minecraft',
     '/minecraft-skins/': 'Minecraft skins', '/roblox-classic-clothing/': 'Roblox wearables', '/roblox-skyboxes/': 'Skyboxes', '/roblox-faces/': 'Face Maker', '/research/': 'Research', '/roblox-to-minecraft/': 'Skin converter',
-    '/roblox-pet-maker/': 'Pet Maker', '/living-wallpaper/': 'Living wallpaper', '/aquarium-studio/': 'Aquarium', '/avatar-maker/': 'Avatar Maker', '/miniature-horse-tack/': 'Horse tack', '/grug-glass-kit/': 'Glass Kit',
+    '/roblox-pet-maker/': 'Pet Maker', '/voxel-pet-maker/': 'Voxel Pets', '/living-wallpaper/': 'Living wallpaper', '/aquarium-studio/': 'Aquarium', '/avatar-maker/': 'Avatar Maker', '/miniature-horse-tack/': 'Horse tack', '/grug-glass-kit/': 'Glass Kit',
     '/pack-shack/animals/': 'Animals', '/pack-shack/clocks/': 'Totems and clocks', '/pack-shack/home/': 'Home', '/pack-shack/finish/': 'Finish', '/pack-shack/done/': 'Your pack',
     '/packs/grug-characters-general-1/': 'Characters', '/asmongold-game-jam/': 'Free jam kit', '/asmongold-game-jam/unlocked/': 'Free jam kit'
   };
