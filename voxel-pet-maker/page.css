@@ -80,4 +80,4 @@ body[data-view=steps] .keep{visibility:hidden}body[data-view=steps] .mk-tiles,#t
 body[data-view=start] .mk-panel{visibility:hidden}#start{border-radius:0}
 @media(max-width:760px),(max-height:560px){body[data-view=steps] .steponly .mk-tiles{--cols:3}body[data-view=steps][data-make=pack] .steponly .mk-tiles{--cols:4}}
 .terms{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;min-height:44px;font:650 15px/1.3 var(--g-font)}.terms p{margin:0}.terms .mk-btn{flex:none;background:var(--soft)}
-#kinds button{align-content:center}
+#kinds button{grid-template-rows:auto auto;align-content:center}#kinds button>i{grid-row:1/3;align-self:center;line-height:0}
