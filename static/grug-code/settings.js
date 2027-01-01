@@ -27,7 +27,7 @@
       get: 'Get my skin', save: 'Download',
       codeTitle: 'Enter your Grug Code', codeText: 'Get it in our Roblox game. It works for 1 hour.',
       play: 'Play the game', use: 'Use code', field: 'Grug Code, 4 digits',
-      wrong: 'That code doesn’t work. Get a fresh one in the game.', slow: 'Too many tries. Wait ten minutes.', net: 'No connection. Try again.', off: 'Codes aren’t open yet.',
+      wrong: 'That code doesn’t work. Get a fresh one in the game.', same: 'You used that code already. Get a fresh one in the game.', slow: 'Too many tries. Wait ten minutes.', net: 'No connection. Try again.', off: 'Codes aren’t open yet.',
       used: 'You used today’s code. The next one works in {h}.',
       soon: 'The game isn’t out yet. This is the test link, and the code right now is {code}.', again: 'Start the test over',
       wheelTitle: 'Spin the wheel', wheelText: 'A skin costs {c}, and every slice pays for it.', spin: 'Spin', odds: '{n} in 12',

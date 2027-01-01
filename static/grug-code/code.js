@@ -18,7 +18,7 @@ const cnv = (w, h) => { const c = document.createElement('canvas'); c.width = w;
 const fill = (t, o) => t.replace(/\{(\w)\}|\{(\w+)\}/g, (_, a, b) => o[a || b]);
 
 /* ---------- the wallet ---------- */
-let db = { points: 0, day: '', spin: null, owned: [] };
+let db = { points: 0, day: '', last: null, spin: null, owned: [] };
 const read = () => { try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o === 'object') db = Object.assign(db, o); } catch (e) {} if (!Array.isArray(db.owned)) db.owned = []; db.points = Math.max(0, Math.floor(+db.points || 0)); };
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
 read();
@@ -144,12 +144,14 @@ function codeStep() {
   i.oninput = () => { bad(''); draw(); }; i.onfocus = i.onblur = draw;
   if ($('#gcPlay')) $('#gcPlay').onclick = async () => { const p = $('#gcTest'); try { test = await (await fetch('/api/grug-code', { cache: 'no-store' })).json(); } catch (e) { test = null; }
     p.textContent = test && test.code ? fill(W.soon, { code: test.code }) : W.off; p.hidden = false;
-    if (TEST && test && test.test) { const b = document.createElement('button'); b.type = 'button'; b.textContent = W.again; b.onclick = () => { db = { points: 0, day: '', spin: null, owned: [] }; keep(); dispatchEvent(new CustomEvent('grug:code')); stand(); codeStep(); }; p.append(' ', b); } };
+    if (TEST && test && test.test) { const b = document.createElement('button'); b.type = 'button'; b.textContent = W.again; b.onclick = () => { db = { points: 0, day: '', last: null, spin: null, owned: [] }; keep(); dispatchEvent(new CustomEvent('grug:code')); stand(); codeStep(); }; p.append(' ', b); } };
   $('#gcForm').onsubmit = async e => {
-    e.preventDefault(); if (busy || i.value.length < 4) return; busy = true; draw(); let d;
+    e.preventDefault(); if (busy || i.value.length < 4) return;
+    if (db.last && db.last.code === i.value && Date.now() - db.last.at < 144e5) { i.value = ''; draw(); return bad(W.same); }   // a code lives for two windows, and midnight can fall between them
+    busy = true; draw(); let d;
     try { d = await (await fetch('/api/grug-code', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: i.value }) })).json(); } catch (x) { d = { why: 'net' }; }
     busy = false;
-    if (d.ok && S.WHEEL[d.slice]) { db.day = d.day; db.spin = { slice: d.slice, day: d.day }; keep(); i.blur(); return wheelStep(); }
+    if (d.ok && S.WHEEL[d.slice]) { db.day = d.day; db.last = { code: i.value, at: Date.now() }; db.spin = { slice: d.slice, day: d.day }; keep(); i.blur(); return wheelStep(); }
     bad(W[d.why] || W.net); if (d.why === 'wrong') i.value = ''; draw(); i.focus();
   };
 }
@@ -193,6 +195,7 @@ function open(o) {
   if (db.spin && S.WHEEL[db.spin.slice]) wheelStep(); else if (has() >= S.COST) payStep(0); else codeStep();
   $('#gcTitle').focus();
 }
+addEventListener('grug:code', () => { if (dlg && dlg.open && dlg.dataset.step !== 'own') stand(); });   // the logo has come: on with the real one
 function close() { if (busy) return; run++; if (view) view.rest(); document.documentElement.classList.remove('gc-open'); dlg.close(); }
 return { on, owned, shown, preview, open, close, cost: S.COST, points: has, words: W };
 })();

@@ -22,7 +22,7 @@ html.gc-open{overflow:hidden}
 .gc-in.in>*{animation:gc-up .4s cubic-bezier(.2,.8,.2,1) both}
 @keyframes gc-up{from{opacity:0;transform:translateY(.7rem)}}
 .gc h2{margin:0;font:700 clamp(1.9rem,3.4vw,2.7rem)/1.05 'Fredoka','Schibsted Grotesk',Arial,sans-serif;letter-spacing:-.01em;outline:0;text-wrap:balance}
-.gc p{margin:0}.gc-text{font-size:1.1rem;line-height:1.35;font-weight:500;color:#3D3934}
+.gc p{margin:0}.gc-text{text-wrap:balance;font-size:1.1rem;line-height:1.35;font-weight:500;color:#3D3934}
 .gc-btn{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:3.5rem;padding:0 1rem;border:0;border-radius:16px;font:700 1.3rem/1 'Fredoka','Schibsted Grotesk',Arial,sans-serif;text-decoration:none;cursor:pointer;touch-action:manipulation;transition:transform .12s,box-shadow .12s,background-color .2s,color .2s}
 .gc-btn svg{width:1.35rem;height:1.35rem;flex:none}
 .gc-btn.go{background:var(--lime);color:var(--ink);box-shadow:0 4px 0 var(--lip)}.gc-btn.ink{background:var(--ink);color:#fff;box-shadow:0 4px 0 #57504A}
