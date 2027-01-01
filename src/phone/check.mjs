@@ -18,7 +18,7 @@ const look = () => {
   const tabs = document.querySelector('#pa-tabs')?.shadowRoot?.querySelector('.tabs'), low = tabs && seen(tabs) ? tabs.getBoundingClientRect().top : innerHeight;
   const maker = document.body.classList.contains('mk');
   return {
-    wide: H.scrollWidth - innerWidth, back: shown('.pa-back') || shown('[aria-label^="Back"]') || shown('a[href="/"] svg'), root: H.classList.contains('pa-root'), app: H.classList.contains('pa'), maker,
+    wide: H.scrollWidth - innerWidth, back: shown('.pa-back') || shown('[aria-label^="Back"]') || shown('a[href="/"] svg'), root: H.classList.contains('pa-root'), game: document.body.hasAttribute('data-game'), app: H.classList.contains('pa'), maker,
     scroll: maker ? H.scrollHeight - innerHeight : 0,
     under: maker ? all.filter(e => e.matches('.mk-act') && seen(e) && e.getBoundingClientRect().bottom > low).length : 0,
     small: all.filter(e => e.matches('button,a[href]') && seen(e) && !e.closest('p,li') && Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height) < 24).map(e => (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 24)).slice(0, 4)
@@ -42,7 +42,7 @@ async function phone(p, w, h, framed) {
       const r = await f.evaluate(look);
       if (!r.app) say(p, where, 'phone-app.js did not run on this page');
       if (r.wide > 1) say(p, where, `${r.wide}px wider than the screen`);
-      if (!r.back && !r.root) say(p, where, 'no way back in the bar');
+      if (!r.back && !r.root && !r.game) say(p, where, 'no way back in the bar');
       if (r.scroll > 1) say(p, where, `a maker must fit one screen: ${r.scroll}px too tall`);
       if (r.under) say(p, where, `${r.under} round button(s) under the bars at the bottom`);
       if (r.small.length) console.log(`   note: small to tap on ${p} at ${w}: ${r.small.join(' | ')}`);

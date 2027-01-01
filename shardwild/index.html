@@ -12,13 +12,9 @@
 <script src="/static/grug/menu.js" defer></script>
 <style>
 body.g-root{height:100dvh;display:flex;flex-direction:column;margin:0;overflow:hidden}
-.g-nav{flex:none}iframe{flex:1;min-height:0;width:100%;border:0;display:block}
+iframe{flex:1;min-height:0;width:100%;border:0;display:block}
 </style>
 </head>
-<body class="g-root">
-<nav class="g-nav" aria-label="Grug Digital">
-<a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
-<div class="g-nav-links"><button type="button" class="gm-open" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button></div>
-</nav>
+<body class="g-root" data-game>
 <iframe src="./play.html" title="Shardwild solo adventure" allow="fullscreen; gamepad" autofocus></iframe>
 </body></html>

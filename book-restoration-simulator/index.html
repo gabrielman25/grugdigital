@@ -26,17 +26,12 @@
 <style>
 html,body{height:100%;margin:0;overflow:hidden}
 body.g-root{height:100vh;height:100dvh;display:flex;flex-direction:column}
-.g-nav{flex:none}
 iframe{flex:1;min-height:0;width:100%;border:0;display:block;background:#2b1b17}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 </head>
-<body class="g-root">
-<!-- The game itself is play.html, with its covers/ and gens/ beside it: one build, made elsewhere. Replace the three together. -->
-<nav class="g-nav" aria-label="Grug Digital">
-<a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
-<div class="g-nav-links"><button type="button" class="gm-open" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button></div>
-</nav>
+<body class="g-root" data-game>
+<!-- No site bar on a game page (the owner's call, January 1, 2027): "Visit site" is in the game's own menu. The game itself is play.html, with its covers/ and gens/ beside it: one build, made elsewhere. Replace the three together. -->
 <h1>Book Restoration Simulator</h1>
 <iframe src="play.html" title="Book Restoration Simulator" allow="fullscreen; autoplay" autofocus></iframe>
 </body>

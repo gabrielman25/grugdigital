@@ -204,8 +204,10 @@ marks by hand. Finished makers only, no placeholders. "Flint and steel" keeps it
 **Games work the same way** (the owner's call, January 1, 2027): one line in `src/brand/games.txt` and one picture from the game
 (1840 x 552, up to about 200 KB) in `static/grug/games/`, then `python3 src/brand/makers.py games`. A game also gets a line in
 `static/grug/finder.js` (x: 2) and one in `static/grug/store.mjs` (group `games`). Only games the owner puts there: not the Arcade, and
-Shardwild stays in Experimental until the owner moves it. `/book-restoration-simulator/` is a page with the site's bar around
-`play.html`, and `play.html`, `covers/` and `gens/` are one build of a game made elsewhere: replace the three together, never by hand.
+Shardwild stays in Experimental until the owner moves it. **No site top bar on any game page** (the owner's call, January 1, 2027:
+"Screen space is vitally important"): no `.g-nav`, `<body class="g-root" data-game>`, the game in the whole window, and a "Visit site"
+link in the game's own settings menu instead, which saves first. On phones the bar at the bottom stays. Every new game follows this;
+the unlinked Arcade is left as it is. `/book-restoration-simulator/` is a small page around `play.html`, and `play.html`, `covers/` and `gens/` are one build of a game made elsewhere: replace the three together, never by hand.
 
 **Experimental works the same way** (home page, menu and directory): one line in `src/brand/experimental.txt` and one picture
 (1840 x 552, up to about 200 KB) in `static/grug/experimental/`, then `python3 src/brand/makers.py`. The first line gets the
