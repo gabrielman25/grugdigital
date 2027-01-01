@@ -81,7 +81,7 @@ function figure(c) {
     for (const { B, P } of parts) for (const layer of [0, 1]) {
       const [u, w] = B[1 + layer], bw = B[3], h = B[4], d = B[5], g = layer ? .5 : 0, X = bw / 2 + g, Y = h / 2 + g, Z = d / 2 + g;
       const face = (ux, uy, fw, fh, p0, p1, p2, shade) => { const [x0, y0] = P(...p0), [x1, y1] = P(...p1), [x2, y2] = P(...p2);
-        if ((x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0) <= .01) return;   // it looks away
+        if ((x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0) <= (layer ? .1 * fw * fh * s * s : .01)) return;   // it looks away, or the outer layer is seen on its edge (that drew stray hairlines)
         const k = .35 / s; x.setTransform((x1 - x0) / fw, (y1 - y0) / fw, (x2 - x0) / fh, (y2 - y0) / fh, x0, y0); x.drawImage(tex[shade], (u + ux) * S0 + .4, (w + uy) * S0 + .4, fw * S0 - .8, fh * S0 - .8,   // a hair inside its part, or the next one shines through
            -k, -k, fw + 2 * k, fh + 2 * k); };
       face(d, d, bw, h, [-X, Y, Z], [X, Y, Z], [-X, -Y, Z], 0); face(2 * d + bw, d, bw, h, [X, Y, -Z], [-X, Y, -Z], [X, -Y, -Z], 0);
