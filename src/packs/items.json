@@ -900,6 +900,258 @@
     "desc": "Kawaii pink headband with round monkey ears and cream centres.",
     "tris": 116,
     "free": true
+   },
+   {
+    "k": "headband_lace_pink",
+    "name": "Pink Lace Coquette Headband",
+    "desc": "Pink headband with a white lace frill and a satin bow on top.",
+    "tris": 192,
+    "free": false
+   },
+   {
+    "k": "beret_bow_pink",
+    "name": "Pink Beret with Bow",
+    "desc": "Dusty-pink wool beret with a brown satin bow and lace trim.",
+    "tris": 284,
+    "free": false
+   },
+   {
+    "k": "hennin_princess",
+    "name": "Princess Hennin",
+    "desc": "Tall pink medieval princess cone hat with a gold band and a flowing lace veil.",
+    "tris": 232,
+    "free": false
+   },
+   {
+    "k": "bows_twin_pink",
+    "name": "Twin Pigtail Bows",
+    "desc": "Matching pink satin bows clipped on both sides of the head.",
+    "tris": 216,
+    "free": false
+   },
+   {
+    "k": "headband_cat_maid",
+    "name": "Cat Maid Headband",
+    "desc": "Frilly white maid headband with black cat ears and a little bell.",
+    "tris": 264,
+    "free": false
+   },
+   {
+    "k": "bow_valentine_lace",
+    "name": "Valentine Lace Bow",
+    "desc": "Big pink lace bow on the back of the head with a red heart charm.",
+    "tris": 206,
+    "free": false
+   },
+   {
+    "k": "crown_princess_pink",
+    "name": "Pink Princess Crown",
+    "desc": "Pastel-pink princess crown with pearl tips and heart gems.",
+    "tris": 186,
+    "free": false
+   },
+   {
+    "k": "clips_pearl_pink",
+    "name": "Pearl Hair Clips",
+    "desc": "Pair of silver barrettes studded with pearls and pink gems, clipped above the ear.",
+    "tris": 24,
+    "free": false
+   },
+   {
+    "k": "headband_doll_ruffle",
+    "name": "Doll Ruffle Headband",
+    "desc": "White doll headband with a pleated ruffle and a big side bow.",
+    "tris": 278,
+    "free": false
+   },
+   {
+    "k": "veil_lace",
+    "name": "Lace Veil",
+    "desc": "Short white lace veil on a pearl comb, draped over the back of the head.",
+    "tris": 268,
+    "free": false
+   },
+   {
+    "k": "tiara_bows",
+    "name": "Bow Tiara",
+    "desc": "Silver tiara with tiny pink bows and a heart-cut pink gem.",
+    "tris": 136,
+    "free": false
+   },
+   {
+    "k": "headband_pearl",
+    "name": "Pearl Headband",
+    "desc": "Classic headband lined with a row of glossy pearls.",
+    "tris": 56,
+    "free": false
+   },
+   {
+    "k": "crown_star_silver",
+    "name": "Silver Star Crown",
+    "desc": "Polished silver crown with star-tipped points and sapphire gems.",
+    "tris": 216,
+    "free": false
+   },
+   {
+    "k": "crown_angelic",
+    "name": "Angelic Floating Crown",
+    "desc": "Golden crown hovering above the head, with feathered white wings and glowing gems.",
+    "tris": 302,
+    "free": false
+   },
+   {
+    "k": "crown_lunar",
+    "name": "Opal Lunar Crown",
+    "desc": "Iridescent opal crown with a glowing crescent moon and tiny stars.",
+    "tris": 236,
+    "free": false
+   },
+   {
+    "k": "horns_steel",
+    "name": "Black Steel Horns",
+    "desc": "Huge black steel horns sweeping out and up from a dark iron band.",
+    "tris": 252,
+    "free": false
+   },
+   {
+    "k": "hat_captain_goth",
+    "name": "Goth Captain Hat",
+    "desc": "Black captain hat with a glossy peak, silver chain and a silver bat emblem.",
+    "tris": 306,
+    "free": false
+   },
+   {
+    "k": "bonnet_lace_black",
+    "name": "Gothic Lace Bonnet",
+    "desc": "Black gothic maid bonnet with white lace ruffles and ribbon bows at the ears.",
+    "tris": 288,
+    "free": false
+   },
+   {
+    "k": "tiara_heart_pink",
+    "name": "Pastel Heart Tiara",
+    "desc": "Pearl tiara with a big pastel-pink heart gem and little sparkling hearts.",
+    "tris": 138,
+    "free": false
+   },
+   {
+    "k": "hat_samurai",
+    "name": "Straw Samurai Hat",
+    "desc": "Wide conical woven-straw samurai hat with a red rim and chin cords.",
+    "tris": 380,
+    "free": false
+   },
+   {
+    "k": "bucket_lost_souls",
+    "name": "Bucket of Lost Souls",
+    "desc": "Rusty iron bucket worn upside-down, with glowing green ghost wisps escaping from the top.",
+    "tris": 336,
+    "free": false
+   },
+   {
+    "k": "headband_sakura",
+    "name": "Sakura Branch",
+    "desc": "Cherry-blossom branch tucked over the ear, pink blooms and drifting petals.",
+    "tris": 334,
+    "free": false
+   },
+   {
+    "k": "crown_checker",
+    "name": "Checkerboard Crown",
+    "desc": "Chunky black-and-white checkerboard crown with pompom tips.",
+    "tris": 210,
+    "free": false
+   },
+   {
+    "k": "hat_cooking_pot",
+    "name": "Cooking Pot Hat",
+    "desc": "Upside-down steel cooking pot worn as a helmet, black handle sticking out the side.",
+    "tris": 136,
+    "free": false
+   },
+   {
+    "k": "cap_fitted_white",
+    "name": "White Fitted Cap",
+    "desc": "Crisp white fitted cap with a flat black brim, embroidered star and a gold sticker.",
+    "tris": 234,
+    "free": false
+   },
+   {
+    "k": "snapback_plaid",
+    "name": "Studded Plaid Snapback",
+    "desc": "Red-and-black plaid scene snapback with silver studs and a flat black brim.",
+    "tris": 298,
+    "free": false
+   },
+   {
+    "k": "cap_cat_grunge",
+    "name": "Grunge Cat Cap",
+    "desc": "Distressed charcoal cap with little cat ears, frayed patches and a worn brim.",
+    "tris": 174,
+    "free": false
+   },
+   {
+    "k": "beanie_worn_black",
+    "name": "Worn Black Beanie",
+    "desc": "Slouchy, worn-in black beanie with a folded cuff and frayed knit.",
+    "tris": 130,
+    "free": false
+   },
+   {
+    "k": "beanie_leopard",
+    "name": "White Leopard Y2K Beanie",
+    "desc": "Cuffed white beanie in a Y2K snow-leopard print.",
+    "tris": 104,
+    "free": false
+   },
+   {
+    "k": "beret_leather_brown",
+    "name": "Brown Leather Beret",
+    "desc": "Brown leather beret with a gold chain brooch on the side.",
+    "tris": 286,
+    "free": false
+   },
+   {
+    "k": "beret_buckle_black",
+    "name": "Black Buckle Beret Cap",
+    "desc": "Black beret cap with a short peak and a belt strap with a silver buckle.",
+    "tris": 254,
+    "free": false
+   },
+   {
+    "k": "goggles_ski_raised",
+    "name": "White Ski Goggles (Raised)",
+    "desc": "White ski goggles pushed up on the forehead: wide mirrored lens, white frame, black strap.",
+    "tris": 74,
+    "free": false
+   },
+   {
+    "k": "headphones_spike",
+    "name": "Spiked Headphones",
+    "desc": "Black over-ear headphones studded with silver spikes.",
+    "tris": 244,
+    "free": false
+   },
+   {
+    "k": "mask_ski_rolled",
+    "name": "Rolled-Up Ski Mask",
+    "desc": "Black knit ski mask rolled up into a beanie, eye holes peeking from the roll.",
+    "tris": 220,
+    "free": false
+   },
+   {
+    "k": "cap_backwards_black",
+    "name": "Backwards Black Cap",
+    "desc": "Black baseball cap worn backwards, snapback strap showing at the front.",
+    "tris": 214,
+    "free": false
+   },
+   {
+    "k": "shades_flame_raised",
+    "name": "Flame Shades (Raised)",
+    "desc": "Grey shades with flame-painted frames, pushed up on the forehead.",
+    "tris": 86,
+    "free": false
    }
   ],
   "source": "zoo.json / items.json from the pack's asset zoo on itch.io"

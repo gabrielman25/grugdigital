@@ -114,14 +114,17 @@
       "price": "$3.99",
       "blocky": true,
       "kw": "blocky-headwear",
-      "kind": "blocky Y2K and pastel goth headbands, ears and hoods",
-      "short": "Headbands, bunny ears, hoods, a halo and butterfly clips.",
-      "intro": "Twelve Y2K and pastel goth pieces for a blocky 8x8 head: fluffy and polka-dot headbands, plaid bunny ears, a studded emo bow, a striped bunny hood, a pastel halo, a black ribbon, butterfly clips and a bunny beanie with heart goggles. The fluffy fur headband and the pink monkey ears are free.",
+      "kind": "blocky Y2K, goth, princess and streetwear hats and headbands",
+      "short": "Headbands, bunny ears, tiaras, crowns, horns, caps and beanies.",
+      "intro": "Forty-eight pieces for a blocky 8x8 head, in four styles: Y2K and pastel goth headbands, bunny ears and hoods, princess bows, tiaras and a lace veil, crowns, horns and goth hats, and streetwear caps, beanies and ski goggles. The fluffy fur headband and the pink monkey ears are free.",
       "best": "Fashion and dress-up games, and avatar shops with a style theme.",
       "formats": "OBJ in metres and in Roblox studs",
       "guide": "Roblox, Blender, Unity and Godot",
       "groups": [
-        ["Every piece", []]
+        ["Y2K and pastel goth", ["Silk Bandana Headband", "Gyaru Polka Dot Headband", "Plaid Goth Bunny Ears", "Pastel Goth Bear Headband", "Studded Emo Bow Headband", "Emo Striped Bunny Hood", "Pastel Divine Halo", "Black Head Ribbon", "Heart Goggles Bunny Beanie", "Y2K Butterfly Clips", "Fluffy Fur Headband", "Pink Monkey Ear Headband"]],
+        ["Princess and coquette", ["Pink Lace Coquette Headband", "Pink Beret with Bow", "Princess Hennin", "Twin Pigtail Bows", "Cat Maid Headband", "Valentine Lace Bow", "Pink Princess Crown", "Pearl Hair Clips", "Doll Ruffle Headband", "Lace Veil", "Bow Tiara", "Pearl Headband"]],
+        ["Crowns, horns and goth hats", ["Silver Star Crown", "Angelic Floating Crown", "Opal Lunar Crown", "Black Steel Horns", "Goth Captain Hat", "Gothic Lace Bonnet", "Pastel Heart Tiara", "Straw Samurai Hat", "Bucket of Lost Souls", "Sakura Branch", "Checkerboard Crown", "Cooking Pot Hat"]],
+        ["Streetwear caps and beanies", []]
       ]
     },
     {

@@ -294,7 +294,7 @@ def hub():
     N = sum(len(items(p)) for p in BLOCKY); FR = sum(len(free(p)) for p in BLOCKY)
     which = [('Classic hats, crowns, helmets, glasses and masks', 'hats-headgear'), ('Hairstyles, bows, clips, flowers and tiaras', 'bows-buns-blooms'),
              ('Wings, capes, backpacks, pet hats and emotes', 'wings-capes-pet-gear'), ('Cute animal hoods and critters that sit on your head', 'kawaii-critter-hats'),
-             ('Winter and Christmas hats', 'winter-wonderland-hats'), ('Y2K and pastel goth headbands, bunny ears and hoods', 'y2k-pastel-goth-headwear')]
+             ('Winter and Christmas hats', 'winter-wonderland-hats'), ('Y2K, goth, princess and streetwear hats and headbands', 'y2k-pastel-goth-headwear')]
     byslug = {p['slug']: p for p in PACKS}
     freeblocks = ''.join(f'<div><h3><a href="/packs/{p["slug"]}/">{e(p["name"])}</a> <span class="mute">({len(free(p))} free)</span></h3>'
                          f'<p>{e(", ".join(i["name"] for i in free(p)))}.</p>'

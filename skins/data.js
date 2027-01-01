@@ -1705,8 +1705,8 @@ window.GS_DATA={
    "kind": "acc",
    "title": "Y2K & Pastel Goth Headwear",
    "url": "https://polysw.itch.io/y2k-pastel-goth-headwear",
-   "cover": "https://img.itch.zone/aW1nLzMyNDA4ODkxLnBuZw==/315x250%23c/I4Ix0%2F.png",
-   "text": "12 Y2K and pastel goth headbands, bunny ears, hoods, halos and clips for a blocky 8x8 head."
+   "cover": "https://img.itch.zone/aW1nLzM1NjUzMTIwLmdpZg==/315x250%23c/N8nGBa.gif",
+   "text": "48 Y2K, goth, princess and streetwear hats for 8×8 heads. Two free headbands in OBJ for Roblox and other game engines."
   },
   {
    "kind": "acc",
