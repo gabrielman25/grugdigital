@@ -42,6 +42,7 @@ body.sr{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:tr
 .fine{font-weight:500;font-size:11px;line-height:1.35;color:var(--g-muted)}.fine a{color:inherit}
 /* the finished picture */
 #out{position:fixed;inset:0 0 var(--pa-in,0px) 0;z-index:50;background:#1F1A17;display:flex;flex-direction:column;gap:12px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+body.pa-short #out{bottom:0}   /* the page is already shorter there, and holds its fixed pieces */
 #view{position:relative;flex:1;min-height:0}
 #view :is(canvas,img){position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;border-radius:8px;display:block}#view img{-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}
 #view.clear canvas{background:repeating-conic-gradient(#8f8c88 0 25%,#a9a6a1 0 50%) 0 0/24px 24px}
@@ -52,7 +53,7 @@ body.sr{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:tr
 @media(min-width:761px) and (max-height:760px){.sr .mk-scroll{gap:12px;padding-top:8px}#poses .caption{display:none}}
 /* a phone held upright: choices in rows that slide sideways */
 @media(max-width:760px){
- .sr .mk-main{grid-template-rows:minmax(0,1fr) clamp(236px,40dvh,330px)}
+ .sr .mk-main{grid-template-rows:minmax(0,1fr) clamp(228px,44%,330px)}
  .sr .mk-tabs>button{padding:4px 2px 7px}.sr .mk-tabs .i{font-size:20px}
  .sr .mk-scroll{gap:12px;padding:8px 12px 12px}
  :is(#skins,#poses,#scenes){display:flex;overflow:auto hidden;scrollbar-width:none;margin:0 -12px;padding:0 12px}:is(#skins,#poses,#scenes)::-webkit-scrollbar{display:none}
