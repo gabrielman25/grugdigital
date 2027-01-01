@@ -224,7 +224,7 @@ to a maker page or the kit run `python3 src/brand/stamp.py` (it gives the css an
 **The Voxel Pet Maker** (`/voxel-pet-maker/`, January 1, 2027, the owner's call: on the site and on the home page) is in **Experimental**. Its code is `src/voxel-pets/`,
 built into the page's `app.js`: change it there and read its README. Ten ready pets are free, everything else comes with the commercial license, like the cats in the Asset Studio.
 
-**The Minecraft Skin Renderer** (`/minecraft-skin-renderer/`, January 1, 2027, the owner's call) belongs in **Experimental** (its card and menu line come with the next Megan sync). Its code is `src/skin-renderer/`: change it there,
+**The Minecraft Skin Renderer** (`/minecraft-skin-renderer/`, January 1, 2027, the owner's call) belongs in **Experimental** (Megan doesn't know it, by the owner's choice on January 1, 2027: the named exception is `LEFT_OUT` in `src/megan/pages.mjs`). Its code is `src/skin-renderer/`: change it there,
 run `node src/skin-renderer/build.js`, and read its README. Render must stay light (the 3D view drawn many times over, in short pieces): a heavier way froze two devices.
 
 **The level editor** (`/level-editor/`, December 2026) is in **Experimental** too. It is built
