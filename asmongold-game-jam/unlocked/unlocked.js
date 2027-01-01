@@ -45,8 +45,8 @@
         delay: 260 + rnd(i) * 900 + Math.hypot(tx - ox, ty - oy) / far * 620, time: 850 + rnd(i + 99) * 500, turn: (rnd(i + 7) - .5) * 2.4, up: 60 + rnd(i + 3) * H * .3 });
     }
   }
-  function zone() {   // where the words are: models fade out before they reach them
-    const r = stage.getBoundingClientRect(), b = [chest, ...mid.querySelectorAll('#n,#h,#p,#go,#note'), ...document.querySelectorAll('#people a')].map((e) => e.getBoundingClientRect()).filter((q) => q.width);
+  function zone() {   // where the words are: models fade out before they reach them (they pass behind the pictured characters)
+    const r = stage.getBoundingClientRect(), b = [chest, ...mid.querySelectorAll('#n,#h,#p,#go,#note')].map((e) => e.getBoundingClientRect()).filter((q) => q.width);
     clear = b.map((q) => [q.left - r.left, q.top - r.top, q.right - r.left, q.bottom - r.top]);
   }
   function draw(now) {

@@ -50,7 +50,7 @@ html.pa-tabs body.un{padding-bottom:calc(var(--pa-tab) + var(--pa-in) + env(safe
 
 /* the four kinds of characters: two on each side of the words, a row under them on a smaller window, two by two on a phone */
 .un-people{position:relative;z-index:3;display:grid;gap:1rem}
-.un-people a{display:flex;flex-direction:column;border-radius:1rem;overflow:hidden;background:#24264A;color:var(--cream)!important;text-decoration:none;text-align:center;transition:transform .2s,background .2s}
+.un-people a{animation:un-in .7s .7s cubic-bezier(.2,.8,.3,1) backwards;display:flex;flex-direction:column;border-radius:1rem;overflow:hidden;background:#24264A;color:var(--cream)!important;text-decoration:none;text-align:center;transition:transform .2s,background .2s}
 .un-people a:hover{background:#34376A;transform:translateY(-3px)}.un-people a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .un-people img{display:block;width:100%;height:auto;aspect-ratio:5/4;object-fit:cover}
 .un-people b{padding:.6rem .4rem .7rem;font-size:1.13rem;line-height:1.15;letter-spacing:-.02em}
@@ -70,4 +70,4 @@ html.pa-tabs body.un{padding-bottom:calc(var(--pa-tab) + var(--pa-in) + env(safe
   .un-people{grid-template-columns:1fr 1fr;gap:.6rem}.un-people img{aspect-ratio:16/9;object-position:50% 30%}.un-people b{font-size:.98rem;padding:.4rem .2rem .5rem}
 }
 @media(max-width:760px) and (max-height:700px){.un-full .un-chest{display:none}.un-people img{aspect-ratio:2/1}}
-@media(prefers-reduced-motion:reduce){.un-people a{transition:none}.un-people a:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.un-people a{transition:none;animation:none}.un-people a:hover{transform:none}}
