@@ -37,18 +37,18 @@ function words() {   // until the logo is here: the same words, typed. Never an 
 }
 if (on) {
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/static/grug-code/code.css'; document.head.appendChild(css);
-  const i = new Image(); i.src = '/static/grug/logo-lockup.svg';
-  i.onload = () => { const c = cnv(995, 175), x = c.getContext('2d'); x.drawImage(i, 0, 0, 995, 175); x.globalCompositeOperation = 'source-in';
-    x.fillStyle = '#fff'; x.fillRect(0, 0, 995, 175);
-    mark = c; dispatchEvent(new CustomEvent('grug:code', { detail: 'mark' })); };
+  // white words and a white tile with the creature cut out of it: the kit's own drawing, in one colour
+  const draw = t => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data:image/svg+xml,' + encodeURIComponent(t); });
+  fetch('/static/grug/logo-lockup.svg').then(r => r.text()).then(async t => { const [a, b] = await Promise.all([draw(t.replace(/#1F1A17/gi, 'none').replace(/fill="#\w+"/g, 'fill="#fff"')), draw(t.replace(/fill="#(?!1F1A17)\w+"/gi, 'fill="none"'))]);
+    const c = cnv(995, 175), x = c.getContext('2d'); x.drawImage(a, 0, 0, 995, 175); x.globalCompositeOperation = 'destination-out'; x.drawImage(b, 0, 0, 995, 175); mark = c; dispatchEvent(new CustomEvent('grug:code')); }).catch(() => {});
 }
 function cover(skin) {
   const N = 64 * UNIT, out = cnv(N, N), x = out.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(skin, 0, 0, N, N);
   const m = mark || words(), w = 8 * UNIT, h = w * m.height / m.width, ink = cnv(m.width, m.height), k = ink.getContext('2d');
   k.drawImage(m, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#1F1A17'; k.fillRect(0, 0, ink.width, ink.height);
   x.globalCompositeOperation = 'source-atop'; x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';   // on the skin only: see-through stays see-through
-  for (let r = 0, y = UNIT * .6; y < N; y += UNIT * 2.5, r++) for (let X = (r % 2 ? 4 : 0) * UNIT - w; X < N; X += w + UNIT) {
-    x.globalAlpha = .5; x.drawImage(ink, X + 1, y + 1, w, h); x.globalAlpha = .82; x.drawImage(m, X, y, w, h); }
+  for (let r = 0, y = UNIT * 1.3; y < N; y += UNIT * 4, r++) for (let X = (r % 2 ? 0 : 4) * UNIT - w; X < N; X += w) {
+    x.globalAlpha = .55; x.drawImage(ink, X + 1, y + 1, w, h); x.globalAlpha = .85; x.drawImage(m, X, y, w, h); }
   return out;
 }
 function print(c) {   // a fingerprint of the skin's pixels
