@@ -21,7 +21,7 @@
 .jk h1{font-size:clamp(4.2rem,7.6vw,8rem);line-height:.74;margin:.16em 0 .2em;color:var(--cream)}
 .jk h1 b{display:block;font-weight:400;font-size:1.5em;color:var(--gold)}
 .jk-price{display:flex;align-items:baseline;gap:.35em;font:400 clamp(2.6rem,4vw,3.8rem)/1 var(--pix);margin-bottom:.35em}
-.jk-price s{color:#A9A4C4;text-decoration-thickness:.09em}
+.jk-price s{color:#CFCBE2;font:800 .72em/1 var(--g-font);text-decoration-thickness:.1em}
 .jk-price strong{font-weight:400;color:var(--gold)}
 .jk-until{margin-top:.8rem;font-size:1rem}
 .jk-over{font:700 var(--g-fs-lg)/1.3 var(--g-font)}
