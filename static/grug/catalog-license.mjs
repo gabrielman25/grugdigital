@@ -83,7 +83,7 @@ export async function licenseDialog(){
    </form>
    <p id="gcInviteStatus" role="status" aria-live="polite"></p>
    <div class="gci-actions">
-    <a href="${purchase}" target="_blank" rel="noopener noreferrer" aria-description="Commercial license in USD. Opens itch.io in a new tab.">Get license · $15<svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15 15 5M5 5h10v10"/></svg></a>
+    <a href="${purchase}" target="_blank" rel="noopener noreferrer" aria-description="Commercial license in USD. Opens itch.io in a new tab.">Get license · $40<svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15 15 5M5 5h10v10"/></svg></a>
     <button type="button" data-browse>Continue browsing</button>
    </div>
    <p id="gcInviteHelp">After purchase, open <b>Pack-Shack-License-Key.html</b> and paste its current code here. Refresh access free every 30 days with the same file.</p>

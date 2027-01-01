@@ -7,7 +7,7 @@ Experimental · [Connect your agent](https://grugdigital.com/agents/asset-studio
 - Use `https://grugdigital.com/api/asset-studio/v1/mcp` for Streamable HTTP MCP.
 - Use `https://grugdigital.com/api/asset-studio/v1/` as the REST base. REST and MCP share the same catalog, export code, limits and license checks.
 - First call `grug_status` or GET `status`. Missing authorization gives free access. An invalid, expired or revoked token is rejected. No browser cookie or local Studio unlock is accepted by the API.
-- Public discovery and three featured downloads require no account or key. Free files are for non-commercial use. Grug's existing $15 one-time license covers the catalog, with visible credit required. There is no per-model charge. [Get a license](https://grugdigital.com/asset-studio/#cart).
+- Public discovery and three featured downloads require no account or key. Free files are for non-commercial use. Grug's existing $40 one-time license covers the catalog, with visible credit required. There is no per-model charge. [Get a license](https://grugdigital.com/asset-studio/#cart).
 
 For commercial access, open [License check](https://grugdigital.com/agents/asset-studio/#license). Enter the current hourly code from your key file in the browser. Set the issued agent token as `GRUG_AGENT_TOKEN` in the private environment that launches your agent. Restart the client. Use the website's Commercial config, then check `grug_status` again. A token is scoped to Asset Studio exports for up to 30 days. The license itself does not expire. To disconnect, use **Check or revoke an agent token** on the same page, or POST `revoke` with `{}` and the bearer header. Remove the variable afterward.
 

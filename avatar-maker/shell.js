@@ -220,7 +220,7 @@ window.AMAccess = (() => {
       '<p>' + lead + '</p>' +
       (notice ? '<p role="status" class="am-note">' + notice + '</p>' : '') +
       (ok ? '' : '<p>' + (ended ? 'To create or edit characters, use' : 'After the trial, new edits require') +
-        ' the Pack Shack + Asset Studio commercial license. Regular price $15. No subscription or automatic charge.</p>' +
+        ' the Pack Shack + Asset Studio commercial license. Regular price $40. No subscription or automatic charge.</p>' +
         '<a class="am-buy" href="' + buy + '" ' + external + '>See current price and terms on itch.io</a>' +
         '<form><label for="amCode">Have it already? Paste your code</label>' +
         '<div><input type="text" id="amCode" placeholder="GRUG-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="amCodeMessage" required>' +

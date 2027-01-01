@@ -494,7 +494,7 @@ export function marketplace(app, dialogs) {
     const licence = el(
       'p',
       'gm-usage',
-      'Free models are for non-commercial use. The $15 commercial license covers the whole studio.'
+      'Free models are for non-commercial use. The $40 commercial license covers the whole studio.'
     );
     side.querySelector('.fh').after(licence);
     // Native select options retain every full label, even in the docked view.
@@ -532,7 +532,7 @@ export function marketplace(app, dialogs) {
     author.textContent = 'By ' + (app.sets?.makerOf?.(app.S.by[it.k])?.name || 'Grug Digital');
     const note = free
       ? 'Free for non-commercial use'
-      : 'Commercial license required. $15 once for all models.';
+      : 'Commercial license required. $40 once for all models.';
     price.title = note;
     price.setAttribute('aria-label', note);
     price.textContent = free ? 'Free' : 'License';

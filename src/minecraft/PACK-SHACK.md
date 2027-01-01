@@ -116,7 +116,7 @@ made for and doesn't promise newer ones.
 
 ## The commercial license
 
-$15 once, on itch.io (`GAME_FILES` in `data.js`). It covers every game file the buyer has made and will make with Pack
+$40 once, on itch.io (`GAME_FILES` in `data.js`). It covers every game file the buyer has made and will make with Pack
 Shack: say so wherever the license is offered (the owner's call). The buyer gets a key file that makes a new code every hour; pasting a code
 on the finish page opens the game files. The browser keeps that code for 30 days (`localStorage
 'grug.packshack.license.v1'`) and checks it again on every visit. The site holds a fingerprint of each hour's code, never the

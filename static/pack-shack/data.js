@@ -12,11 +12,11 @@ var SHOW_SOON = false;
 
 var PACK_READY = true;   // the pack builder (the free Minecraft download) works: needed before any maker can be ready
 
-/* The commercial license (the owner's plan, December 24, 2026): $15 once on itch.io, for every
+/* The commercial license (the owner's plan, December 24, 2026; $40 since December 31): $40 once on itch.io, for every
    game file the buyer has made and will make here. Its
    key file makes a new code every hour, and a code opens the game files of the pack being finished.
    ready: the game files really download AND the itch.io page is public. Until then grugdigital.com doesn't offer it. */
-var GAME_FILES = { ready: true, price: 15, url: 'https://polysw.itch.io/pack-shack-license', makers: ['tools', 'totem', 'spyglass', 'shields'] };   // a shield's game file is its custom shape, a body of our own
+var GAME_FILES = { ready: true, price: 40, url: 'https://polysw.itch.io/pack-shack-license', makers: ['tools', 'totem', 'spyglass', 'shields'] };   // a shield's game file is its custom shape, a body of our own
 
 /* Which Minecraft the finished pack is for (the owner's plan, December 24, 2026). Java packs are made for 1.20.1, unless
    the pack holds something that only exists in a later version: then the whole pack moves up to that one.
