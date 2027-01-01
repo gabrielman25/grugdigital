@@ -94,8 +94,9 @@ export async function licenseDialog(){
   d.dataset.active='true';
   form.hidden=true;$('a',d).hidden=true;
   text($('h2',d),'Your library is unlocked');
-  text($('#gcInviteIntro',d),'Your commercial license is active on this browser. Use the files in games and videos, free or paid. You can’t resell or share them.');
-  text(status,'');text($('#gcInviteHelp',d),'When access expires, use a fresh code from your key file. There’s no extra charge.');
+  const jam=String(read(KEY)?.code).startsWith('JAM');
+  text($('#gcInviteIntro',d),(jam?'Your jam kit':'Your commercial license')+' is active on this browser. Use the files in games and videos, free or paid. You can’t resell or share them.');
+  text(status,'');text($('#gcInviteHelp',d),jam?'What you download stays yours to use after the jam.':'When access expires, use a fresh code from your key file. There’s no extra charge.');
   if(d.open)browse.focus({preventScroll:true});
  }
  function issue(message){
