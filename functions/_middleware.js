@@ -189,8 +189,10 @@ const DIRLINK = `<script data-grug-dirlink>(function(){
 // every page's <body>. On a computer or a tablet they do nothing. The restaurants' section is left as it is.
 // Some makers carry a strict security policy of their own in a <meta>: it is told about these lines, and that this site's
 // own pages may open in a frame.
+// The second line is for computers too: a browser that opened the Asmongold jam kit before it had terms (static/pack-shack/jam-codes.js) is shown them once. It can go after February 1, 2027.
 const PHONE = `<script data-grug-phone>(function(w,d){try{
   if (w.top !== w && !(w.frameElement && w.frameElement.id === 'pa-frame')) return;
+  if (/^\\/(asset-studio|avatar-maker|pack-shack|minecraft-skins|roblox-classic-clothing)\\//.test(location.pathname) && Date.now() < Date.UTC(2027, 1, 2, 6) && /"JAMASMONGOLD027"/.test(localStorage.getItem('grug.packshack.license.v1') || '') && !/"terms":1\\b/.test(localStorage.getItem('grug.jam.terms.v1') || '')) { location.replace('/asmongold-game-jam/unlocked/'); return; }
   if (!(navigator.maxTouchPoints > 0 && w.matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600)) return;
   d.documentElement.classList.add('pa');
   var add = function (t, o) { var e = d.createElement(t), k; for (k in o) e.setAttribute(k, o[k]); d.head.appendChild(e); };
