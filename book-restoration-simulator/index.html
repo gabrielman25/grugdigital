@@ -16,22 +16,25 @@
 <meta property="og:image" content="https://grugdigital.com/book-restoration-simulator/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Customers reading and browsing in a cozy bookstore with two cats and autumn trees outside">
+<meta property="og:image:alt" content="The game's logo over an evening workbench with restored books, a lamp, a press and a sleeping orange cat, autumn trees behind">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Book Restoration Simulator","url":"https://grugdigital.com/book-restoration-simulator/","description":"Play a cozy online book restoration game. Clean worn books, repair their pages and covers, then run your own little bookstore full of cats. Free in your browser.","image":"https://grugdigital.com/book-restoration-simulator/share.jpg","genre":["Simulation","Cozy"],"playMode":"SinglePlayer","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any (web browser)","inLanguage":["en","es","zh","hi","ar","fr","bn","pt","ru","ur","id","de","ja"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"Grug Digital","url":"https://grugdigital.com/"}}</script>
 <link rel="stylesheet" href="/static/grug/grug.css">
 <link rel="stylesheet" href="/static/grug/menu.css">
 <script src="/static/grug/grug.js" defer></script>
 <script src="/static/grug/menu.js" defer></script>
+<link rel="preload" as="image" href="front/w.webp" media="(min-aspect-ratio:4/5)">
+<link rel="preload" as="image" href="front/t.webp" media="(max-aspect-ratio:4/5)">
 <style>
 html,body{height:100%;margin:0;overflow:hidden}
-body.g-root{height:100vh;height:100dvh;display:flex;flex-direction:column}
-iframe{flex:1;min-height:0;width:100%;border:0;display:block;background:#2b1b17}
+body.g-root{height:100vh;height:100dvh;display:flex;flex-direction:column;background:#4a2a1c url(front/w.webp) center/cover}
+@media (max-aspect-ratio:4/5){body.g-root{background-image:url(front/t.webp)}}
+iframe{flex:1;min-height:0;width:100%;border:0;display:block}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 </head>
 <body class="g-root" data-game>
-<!-- No site bar on a game page (the owner's call, January 1, 2027): "Visit site" is in the game's own menu. The game itself is play.html, with its covers/ and gens/ beside it: one build, made elsewhere. Replace the three together. -->
+<!-- No site bar on a game page (the owner's call, January 1, 2027): "Visit site", Full screen and Install are in the game's own menu, so phones get no bar at the bottom either. The game itself is play.html, with its covers/, gens/ and front/ beside it: one build, made elsewhere. Replace the four together. -->
 <h1>Book Restoration Simulator</h1>
 <iframe src="play.html" title="Book Restoration Simulator" allow="fullscreen; autoplay" autofocus></iframe>
 </body>

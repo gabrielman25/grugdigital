@@ -10,35 +10,41 @@ picture, or a mark is missing, nothing is written."""
 import html, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-def read(name, folder, parts):
+def read(name, folder, parts, more=0):
     """[name, address, the picture's address, ...] for every line of the list"""
     rows = []
     for line in pathlib.Path(__file__).with_name(name).read_text(encoding='utf-8').splitlines():
         if line.strip() and not line.startswith('#'):
             row = [x.strip() for x in line.split('|')]
-            if len(row) != parts or not all(row):
+            if len(row) not in (parts, parts + more) or not all(row):
                 sys.exit(f'{name}: this line needs {parts} parts: {line}. Nothing was written.')
             if not (ROOT / row[1].strip('/') / 'index.html').is_file():
                 sys.exit(f'{row[0]}: there is no page at {row[1]}. Nothing was written.')
             row[2] = folder + row[2]
             if not (ROOT / row[2].strip('/')).is_file():
                 sys.exit(f'{row[0]}: there is no picture {row[2]}. Nothing was written.')
+            if more and len(row) == parts:
+                row.append('')
+            if more and row[-1]:
+                row[-1] = folder + row[-1]
+                if not (ROOT / row[-1].strip('/')).is_file():
+                    sys.exit(f'{row[0]}: there is no logo {row[-1]}. Nothing was written.')
             rows.append(row)
     return rows
 
 
 makers = read('makers.txt', '/static/pack-shack/pics/makers/', 3)
-games = read('games.txt', '/static/grug/games/', 6)
+games = read('games.txt', '/static/grug/games/', 6, 1)
 pages = read('experimental.txt', '/static/grug/experimental/', 6)
 js = lambda s: "'" + s.replace('\\', '\\\\').replace("'", "\\'") + "'"
 h = html.escape
 links = lambda rows: ',\n'.join(f'      [{js(r[0])}, {js(r[1])}, {js(r[2])}]' for r in rows) + '\n'
 low = lambda s: s[0].lower() + s[1:]
 cards = lambda rows: ''.join(f'''        <a class="g-item" data-g-accent="ink" href="{h(p)}">
-          <div class="g-cover"><img class="s-art" loading="lazy" src="{h(i)}" alt="{h(alt)}" width="1840" height="552"><span class="g-cover-word">{h(n)}</span></div>
+          <div class="g-cover"><img class="s-art" loading="lazy" src="{h(i)}" alt="{h(alt)}" width="1840" height="552">{f'<span class="g-cover-word is-logo"><img src="{h(logo[0])}" alt="{h(n)}" width="960" height="375" loading="lazy"></span>' if logo and logo[0] else f'<span class="g-cover-word">{h(n)}</span>'}</div>
           <h3 class="g-title"><b>{h(b)}</b> <span class="g-by">{h(rest)}</span></h3>
         </a>
-''' for n, p, i, b, rest, alt in rows)
+''' for n, p, i, b, rest, alt, *logo in rows)
 
 # file, the mark before the lines, the mark after them, the lines
 PLACES = [
@@ -51,7 +57,7 @@ PLACES = [
     ('index.html', '<!-- games: src/brand/makers.py -->\n', '        <!-- /games -->', cards(games)),
     ('static/grug/menu.js', '// games: src/brand/makers.py\n', '      // /games', links(games)),
     ('directory/index.html', '<!-- games: src/brand/makers.py -->\n', '<!-- /games -->',
-     ''.join(f'<LI><B><A HREF="{h(p)}">{h(n)}</A></B> - {h(low(b))} {h(rest)}</LI>\n' for n, p, i, b, rest, alt in games)),
+     ''.join(f'<LI><B><A HREF="{h(p)}">{h(n)}</A></B> - {h(low(b))} {h(rest)}</LI>\n' for n, p, i, b, rest, alt, *logo in games)),
     ('index.html', '<!-- experimental: src/brand/makers.py -->\n', '        <!-- /experimental -->',
      cards(pages)),
     ('static/grug/menu.js', '// experimental: src/brand/makers.py\n', '      // /experimental', links(pages)),

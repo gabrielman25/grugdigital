@@ -32,7 +32,7 @@
       At the end of the menu people pick Off, Light, Medium or Strong; Strong is the default.
 
    A page with steps of its own (the store) sets window.GRUG_STEP(url, y): Back and links inside it stay in the page.
-   window.GrugPhone: go(url), back(), full(), feel(name), ask(text) */
+   window.GrugPhone: go(url), back(), full(), canFull(), turnFull(), install(), feel(name), ask(text) */
 (function () {
   if (window.GrugPhone) return;
   var W = window, D = document, H = D.documentElement, framed = W.top !== W, path = location.pathname;
@@ -60,7 +60,7 @@
   function icon(n) { return '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="' + ICON[n] + '"/></svg>'; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var OWN = /^\/(avatar-maker|roblox-to-minecraft\/convert)\//;               // apps with their own manifest
-  var BARE = /^\/(arcade\/.|living-wallpaper\/play\/|sketch\/)/;             // full-screen games: no install bar
+  var BARE = /^\/(arcade\/.|living-wallpaper\/play\/|sketch\/|book-restoration-simulator\/)/;   // full-screen games: no install bar. A game page of the Games section has Full screen and Install in its own menu instead (the owner's call, January 1, 2027): GrugPhone.canFull(), .full(), .turnFull(), .offered(), .install()
   function store(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
 
   /* ---------- haptics ---------- */
@@ -494,7 +494,7 @@
     try { now = W.GrugApp ? W.GrugApp.tool : null; } catch (e) {}
     bottom(path);
     return {
-      feel: feel, again: again, haptics: haptics, go: go, full: full, adopt: adopt, sync: sync, active: active, installed: installed, install: install, offered: function () { return !!offer; },
+      feel: feel, again: again, haptics: haptics, go: go, full: full, adopt: adopt, sync: sync, active: active, installed: installed, install: install, canFull: function () { return can && !installed; }, turnFull: function () { if (full()) exit(); else enter(); }, offered: function () { return !!offer; },
       ask: ask, tab: tab, moved: function () { if (strip) arrows(); }, swipeStart: swipeStart, swipeMove: swipeMove, swipeEnd: swipeEnd,
       ready: function (w) { [view, drag && drag.view].forEach(function (v) { if (v && v.win() === w) v.ready(); }); },
       back: function () {

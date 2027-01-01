@@ -202,12 +202,15 @@ in `static/pack-shack/pics/makers/`; then `python3 src/brand/makers.py` writes a
 marks by hand. Finished makers only, no placeholders. "Flint and steel" keeps its first address, `/pack-shack/fire-wands/`.
 
 **Games work the same way** (the owner's call, January 1, 2027): one line in `src/brand/games.txt` and one picture from the game
-(1840 x 552, up to about 200 KB) in `static/grug/games/`, then `python3 src/brand/makers.py games`. A game also gets a line in
+(1840 x 552, up to about 200 KB) in `static/grug/games/`, then `python3 src/brand/makers.py games`. A game with a logo of its own
+names it at the end of its line, and the card shows it in place of the name. A game also gets a line in
 `static/grug/finder.js` (x: 2) and one in `static/grug/store.mjs` (group `games`). Only games the owner puts there: not the Arcade, and
 Shardwild stays in Experimental until the owner moves it. **No site top bar on any game page** (the owner's call, January 1, 2027:
 "Screen space is vitally important"): no `.g-nav`, `<body class="g-root" data-game>`, the game in the whole window, and a "Visit site"
-link in the game's own settings menu instead, which saves first. On phones the bar at the bottom stays. Every new game follows this;
-the unlinked Arcade is left as it is. `/book-restoration-simulator/` is a small page around `play.html`, and `play.html`, `covers/` and `gens/` are one build of a game made elsewhere: replace the three together, never by hand.
+link in the game's own settings menu instead, which saves first. **No bar at the bottom on phones either** (the owner's call, January 1, 2027): the page's address goes into `BARE` in `static/grug/phone-app.js`, and
+the game's menu gets Full screen (`GrugPhone.canFull()`, `.full()`, `.turnFull()`) and Install (`.offered()`, `.install()`, on iPhones a few words on how).
+Shardwild has no menu of its own yet, so it keeps the bottom bar. Every new game follows this;
+the unlinked Arcade is left as it is. `/book-restoration-simulator/` is a small page around `play.html`, and `play.html`, `covers/`, `gens/` and `front/` are one build of a game made elsewhere: replace the four together, never by hand.
 
 **Experimental works the same way** (home page, menu and directory): one line in `src/brand/experimental.txt` and one picture
 (1840 x 552, up to about 200 KB) in `static/grug/experimental/`, then `python3 src/brand/makers.py`. The first line gets the

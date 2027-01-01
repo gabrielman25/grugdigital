@@ -51,7 +51,7 @@ After a change to a phone-app file, a maker page or the kit: `python3 src/brand/
 4. **Its name.** Two words at most in the bar: from the menu's list, or a line in `NAMES` in `phone-app.js`.
 5. **Tabs or not.** A page people browse and scroll gets them: add its address to `TABS`. A maker or a game doesn't.
 6. **Links to it, with a picture:** a line in the menu (it is then in the store and Megan finds it), the home page and `/directory/`. CLAUDE.md says how.
-   **A game page has no bar at the top** (the owner's call, January 1, 2027): `<body data-game>`, no `.g-nav`, and "Visit site" in the game's own menu. The bar at the bottom stays.
+   **A game page has no bar at the top** (the owner's call, January 1, 2027): `<body data-game>`, no `.g-nav`, and "Visit site" in the game's own menu. **No bar at the bottom either** (same day): its address is in `BARE` (phone-app.js), and Full screen and Install are in the game's menu. Shardwild keeps the bottom bar until it has a menu.
 7. **A tool gets its store entry and its own page:** the next section.
 
 ## The store: how a new tool gets in

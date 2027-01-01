@@ -2,6 +2,7 @@
 # A new game is one line here and one picture from the game, 1840 x 552, up to about 200 KB, in static/grug/games/.
 # One game gets a wide card. With more, the first is wide, the others stand two in a row, and one left over is wide again.
 # Phones show the middle of the picture, so keep the best part there, and nothing important at the lower left: the name goes there.
-# The line: name | address | picture | the bold words | the rest of the sentence | what the picture shows
+# The line: name | address | picture | the bold words | the rest of the sentence | what the picture shows | the game's own logo
+# The logo is optional: 960 wide, a clear background, in static/grug/games/. It takes the place of the name on the card.
 # Then run: python3 src/brand/makers.py games      The owner says which games stand here. The Arcade stays unlinked.
-Book Restoration Simulator | /book-restoration-simulator/ | book-restoration-simulator.webp | Fix up old books | and run a bookstore full of cats | Customers read and browse between full bookshelves, with one cat asleep on a red armchair and another sitting on the rug
+Book Restoration Simulator | /book-restoration-simulator/ | book-restoration-simulator.webp | Fix up old books | and run a bookstore full of cats | Customers read and browse between full bookshelves, with one cat asleep on a red armchair and another sitting on the rug | book-restoration-simulator-logo.webp

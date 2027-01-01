@@ -31,7 +31,7 @@ async function phone(p, w, h, framed) {
   try {
     await g.goto(HOME + (framed ? '/wallet/' : p), { waitUntil: 'domcontentloaded' }); await g.waitForTimeout(1500);
     const gate = await g.$('#pa-install .fs');
-    if (!gate) say(p, where, 'the Full screen button is missing'); else await gate.tap();
+    if (!gate) { if (!await g.evaluate(() => document.body.hasAttribute('data-game'))) say(p, where, 'the Full screen button is missing'); } else await gate.tap();   // a game has it in its own menu
     await g.waitForTimeout(900);
     if (gate && !await g.evaluate(() => !!document.fullscreenElement)) say(p, where, 'a tap on Full screen did not go to full screen');
     if (framed) await g.evaluate(u => GrugPhone.go(u), p);
