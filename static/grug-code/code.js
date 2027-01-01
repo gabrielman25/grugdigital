@@ -94,7 +94,7 @@ function figure(c) {
   c.addEventListener('pointerdown', e => { hold = e.clientX; c.setPointerCapture(e.pointerId); });
   c.addEventListener('pointermove', e => { if (hold == null) return; yaw += (e.clientX - hold) * .012; hold = e.clientX; wake(); });
   for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, () => { hold = null; });
-  return { wear(k) { tex = [k, lit(k, .2), lit(k, .42)]; draw(); }, go: wake, rest() { cancelAnimationFrame(raf); raf = 0; },
+  return { wear(k, front) { if (front) yaw = -.5; if (k.width < 512) { const o = cnv(1024, 1024), g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(k, 0, 0, 1024, 1024); k = o; } tex = [k, lit(k, .2), lit(k, .42)]; draw(); }, go: wake, rest() { cancelAnimationFrame(raf); raf = 0; },
     size(w, h) { const r = Math.min(2, devicePixelRatio || 1); const W = Math.round(w * r), H = Math.round(h * r); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; draw(); } } };
 }
 
@@ -123,9 +123,9 @@ function build() {
   new ResizeObserver(size).observe($('.gc-stage'));
 }
 function size() { const b = $('.gc-skin'); if (view && b.clientWidth) view.size(b.clientWidth, b.clientHeight); }
-function stand() {   // the skin in 3D, watermarked unless it is owned
+function stand(front) {   // the skin in 3D, watermarked unless it is owned
   const c = opt.skin(), box = $('.gc-skin'); if (!view) { const k = cnv(2, 2); box.appendChild(k); view = figure(k); }
-  size(); view.wear(shown(c, 16)); view.go();
+  size(); view.wear(shown(c, 16), front); view.go();
 }
 function show(name, html) {
   dlg.dataset.step = name; const box = $('.gc-in'); box.innerHTML = html; box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
@@ -184,7 +184,7 @@ function payStep(won) {
 }
 function ownStep() {   // the watermarks go
   show('own', title(W.ownTitle, fill(W.ownText, { n: has() })) + `<button class="gc-btn go" id="gcDone" type="button">${W.done}</button>`);
-  const b = $('.gc-skin'); b.classList.add('swap'); setTimeout(() => { stand(); b.classList.remove('swap'); }, CALM.matches ? 0 : 260);
+  const b = $('.gc-skin'); b.classList.add('swap'); setTimeout(() => { stand(true); b.classList.remove('swap'); }, CALM.matches ? 0 : 260);
   $('#gcDone').focus(); $('#gcDone').onclick = () => { const o = opt; close(); if (o.done) o.done(); };
 }
 function open(o) {
