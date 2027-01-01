@@ -1745,7 +1745,7 @@ $('#bodySw').addEventListener('click', e => { const b = e.target.closest('[data-
 /* ---------- walking while you dress: keys pressed with the panel in focus go to the world (not while typing) ---------- */
 const GAME_KEYS = /^(Key[WASDR]|Arrow(Up|Down|Left|Right)|Space|Shift(Left|Right))$/;
 const typing = e => e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable);
-const modalOpen = () => !$('#start').hidden || !$('#skinCard').hidden || !$('#rewardCard').hidden || $('#marketCard').classList.contains('open') || !!document.querySelector('#sheet.open, .shop.open');
+const modalOpen = () => !$('#start').hidden || document.documentElement.classList.contains('gc-open') || !$('#skinCard').hidden || !$('#rewardCard').hidden || $('#marketCard').classList.contains('open') || !!document.querySelector('#sheet.open, .shop.open');
 ['keydown', 'keyup'].forEach(t => addEventListener(t, e => {
   if (typing(e) || modalOpen() || !GAME_KEYS.test(e.code)) return;
   e.preventDefault();
