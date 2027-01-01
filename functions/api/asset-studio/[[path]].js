@@ -24,10 +24,12 @@ export async function onRequest(ctx) {
     await throttle(ctx);
     if (path === 'bake') return await browserDocument(ctx);
     if (path === 'redeem') {
+      // Chrome 158 sends no Origin with a page's own POST, only Sec-Fetch-Site, which a page can't set or change.
+      const site = headers.get('Sec-Fetch-Site');
       if (
-        origin !== url.origin ||
         headers.has('Authorization') ||
-        (headers.has('Sec-Fetch-Site') && headers.get('Sec-Fetch-Site') !== 'same-origin')
+        (site !== null && site !== 'same-origin') ||
+        (origin !== url.origin && !(origin === null && site === 'same-origin'))
       )
         stop(403, 'browser_required', 'Enter your current code on the Grug website.');
       return json(await redeem(ctx, await body(request, 512)));

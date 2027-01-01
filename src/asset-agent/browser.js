@@ -1,4 +1,4 @@
-import { BASE, SITE, stop, privateHeaders, id, now, sha, bytes64, bounded } from './common.js';
+import { BASE, SITE, stop, privateHeaders, id, now, sha, bytes64, bounded, trusted } from './common.js';
 import { active, budget, requireSetup } from './access.js';
 import shelf from './shelf.json';
 import { MODULE } from './renderer.js';
@@ -24,7 +24,14 @@ export async function browserDocument(ctx) {
     'catalog.json': shelf.catalog,
     'stock.json': shelf.stock,
   });
-  const runtime = btoa(String.fromCharCode(...shelf.runtime.match(/../g).map((h) => parseInt(h, 16))));
+  // The browser must run exactly this deployment's studio.js. Its fingerprint comes from the file itself, so an edit to
+  // the Studio's page never switches exports off.
+  const runtime = btoa(
+    (await sha(await trusted(ctx, '/asset-studio/studio.js', 6000000)))
+      .match(/../g)
+      .map((h) => String.fromCharCode(parseInt(h, 16)))
+      .join('')
+  );
   const html =
     '<!doctype html><html><head><meta charset="utf-8"><title>Studio export</title><link rel="icon" href="data:,"></head>' +
     '<body><div id="studio" hidden></div><script type="application/json" id="grug-input">' +

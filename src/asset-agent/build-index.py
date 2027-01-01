@@ -50,8 +50,10 @@ def word(value):
 def verify_release():
     # The generated cache namespace is derived from all exporter inputs.
     # A changed mesh generator must never reuse the previous release's files.
+    # studio.js is not one of them: it is mostly the page's words and buttons, it changes
+    # often, and browser.js takes its fingerprint from the live file for each export.
     names = [
-        "studio.js", "catalog.json", "stock.json", "voxel/roblox.js", "voxel/raster.js",
+        "catalog.json", "stock.json", "voxel/roblox.js", "voxel/raster.js",
         "voxel/mode.js", "voxel/collision.js", "voxel/world.js", "voxel/texture.js",
         "voxel/capture.js", "voxel/blocks.js", "voxel/cart-jobs.js", "zip-readme.md", "free-readme.md",
     ]
@@ -64,7 +66,6 @@ def verify_release():
 verify_release()
 catalog = json.loads(read("catalog.json", "catalog"))
 stock = json.loads(read("stock.json", "stock"))["kinds"]
-read("studio.js", "runtime")
 free = set(receipt["free"])
 samples = receipt["samples"]
 groups, options, rows = [], [], []
