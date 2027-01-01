@@ -119,6 +119,8 @@ nothing on the storefront, the Tools page or the Character Studio links to them.
   packs. The repo has no hat models (the pack pages only list them) and the Avatar Studio has no hat slot, so it needs
   the hat `.glb` files from the owner first; a Minecraft skin is a flat picture, so a hat there can only be painted on
   the head.
+- **The game jam banner** is the first thing in the home page's `<main>` (the owner's call, January 1, 2027): it opens the kit's itch.io page and takes itself down at midnight
+  Central after February 1, 2027, the same moment the free kit closes (`ENDED` in `static/pack-shack/jam-codes.js`; change the two together). Every visitor sees it, license or not. Keep it on top, in its own block, until then.
 - **Keep it simple enough for a five-year-old**: one column, big colour cards with one word and one picture, titles
   under the covers, a few words per card. No paragraphs, no explainer text, no pop-ups.
 - **No accounts, no sign-ups, no server that stores anything about a visitor. This is the owner's rule and it comes
@@ -211,6 +213,10 @@ link in the game's own settings menu instead, which saves first. **No bar at the
 the game's menu gets Full screen (`GrugPhone.canFull()`, `.full()`, `.turnFull()`) and Install (`.offered()`, `.install()`, on iPhones a few words on how).
 Shardwild has no menu of its own yet, so it keeps the bottom bar. Every new game follows this;
 the unlinked Arcade is left as it is. `/book-restoration-simulator/` is a small page around `play.html`, and `play.html`, `covers/`, `gens/` and `front/` are one build of a game made elsewhere: replace the four together, never by hand.
+
+**The Asset Studio's zones on the home page** (the owner's call, January 1, 2027: "big buttons that take them to certain zones"): nine pictured buttons and See all, first under the jam banner,
+on phones too (`.az` in `index.html`, one block). Each opens one of the studio's own filters in Standard mode. Their pictures are `static/grug/zones/`, made by `src/asset-zones/pictures.py` from the
+studio's own PS1 style cards: run it again with other models, never draw one.
 
 **Experimental works the same way** (home page, menu and directory): one line in `src/brand/experimental.txt` and one picture
 (1840 x 552, up to about 200 KB) in `static/grug/experimental/`, then `python3 src/brand/makers.py`. The first line gets the

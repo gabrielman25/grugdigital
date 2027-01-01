@@ -51,6 +51,7 @@
 <script src="/static/grug/offers.js?v=b63c4e0de1" defer></script>
 <script src="/static/grug/finder.js?v=1c9f952c06" defer></script>
 <script src="/static/grug/site.js?v=e3d536e2eb" defer></script>
+<link rel="stylesheet" href="/static/grug/jam.css?v=82f196036d">
 <link rel="stylesheet" href="/static/grug/examples/gallery.css?v=9631d1cae4">
 <script src="/static/grug/examples/gallery.js?v=4353802911" defer></script>
 </head>
@@ -64,39 +65,26 @@
 </nav>
 
 <main>
-  <!-- the game jam banner (the owner's call, January 1, 2027). It takes itself down: the script draws it only while the free kit is open, until midnight Central after
-       February 1, 2027, the same moment as ENDED in static/pack-shack/jam-codes.js. Change the two together. After that this block can go, and nothing breaks if it stays. -->
-  <template id="jam-t">
-    <style>
-      @font-face{font-family:'Jersey 10';src:url(/asmongold-game-jam/jersey-10.woff2) format('woff2');font-display:block}
-      .jam{position:relative;display:block;overflow:hidden;background:#16172B;color:#FFF3D6!important;text-decoration:none!important}
-      .jam picture{position:absolute;top:0;right:0;height:100%;aspect-ratio:1840/552;-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%);mask-image:linear-gradient(90deg,transparent,#000 34%)}
-      .jam img{display:block;width:100%;height:100%;object-fit:cover;transform-origin:72% 100%}
-      .jam-in{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:15.5rem;max-width:var(--g-col);margin:0 auto;padding:1.25rem}
-      .jam b{font:400 clamp(3.6rem,7vw,5.4rem)/.76 'Jersey 10',var(--g-font);color:#FFC833}
-      .jam b span{display:block}
-      .jam-p{margin:.9rem 0 1rem;max-width:22rem;font:700 1.15rem/1.25 var(--g-font);letter-spacing:-.01em;text-wrap:balance}
-      .jam .g-btn{--_bg:#FFC833;--_fg:#1F1A17;--_bd:transparent;min-height:3rem;padding:.4em 1.2em;font-size:1.15rem;font-weight:800}
-      @media (prefers-reduced-motion:no-preference){.jam img{animation:jam 16s ease-in-out infinite alternate}}
-      @keyframes jam{to{transform:scale(1.06)}}
-      @media (max-width:640px){
-        .jam picture{left:0;height:auto;top:auto;bottom:0;aspect-ratio:1050/560;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
-        .jam-in{min-height:0;justify-content:flex-start;padding:1.1rem 1.25rem 10.2rem}
-        .jam b{font-size:clamp(3.4rem,17.5vw,5rem)}
-        .jam-p{margin:.7rem 0 .8rem;font-size:1.05rem}
-      }
-    </style>
-    <a class="jam" href="/asmongold-game-jam/unlocked/">
-      <picture><source media="(max-width: 640px)" srcset="/static/grug/jam/jam-hoard-phone.webp" width="1050" height="630"><img src="/static/grug/jam/jam-hoard.webp" alt="" width="1840" height="552" fetchpriority="high"></picture>
-      <span class="jam-in"><b><span>Asmongold’s</span> AI Game Jam</b><span class="jam-p">10,000+ free 3D assets for your jam game, from Grug Digital</span><span class="g-btn">Unlock them all</span></span>
-    </a>
-  </template>
+  <!-- the game jam banner (the owner's call, January 1, 2027): for every visitor, license or not, and it opens the kit's itch.io page. Only the date takes it down: it is hidden
+       until the script shows it, which it does until midnight Central after February 1, 2027, the same moment as ENDED in static/pack-shack/jam-codes.js. Change the two together.
+       After that this block can go, and nothing breaks if it stays. -->
+  <a class="g-jam" id="g-jam" href="https://polysw.itch.io/asmongold-ai-game-jam" rel="noopener" hidden>
+    <picture><source media="(max-width: 640px)" srcset="/static/grug/jam/jam-hoard-phone.webp" width="1050" height="630"><img src="/static/grug/jam/jam-hoard.webp" alt="" width="1840" height="552"></picture>
+    <span class="g-jam-in"><b><span>Asmongold’s</span> AI Game Jam</b><span class="g-jam-p">10,000+ free 3D assets for your jam game, from Grug Digital</span><span class="g-btn">Get the free kit</span></span>
+  </a>
   <script>
   (function () {
-    var END = Date.UTC(2027, 1, 2, 6), t = document.getElementById('jam-t'), box;
-    if (Date.now() >= END) return;
-    box = document.createElement('div'); box.appendChild(t.content.cloneNode(true)); t.parentNode.insertBefore(box, t);
-    function look() { if (box && Date.now() >= END) { box.remove(); box = null; } }   // a page left open closes it too
+    var END = Date.UTC(2027, 1, 2, 6), a = document.getElementById('g-jam'), home = a.parentNode;
+    function look() {   // on until the end, whatever else happens on the page; a page left open takes it down too
+      var on = Date.now() < END;
+      if (a.hidden === on) a.hidden = !on;
+      if (on && a.parentNode !== home) home.insertBefore(a, home.firstChild);
+    }
+    look();
+    // a reload opens at the top, where the banner is, not where the page was last scrolled to
+    var nav = (performance.getEntriesByType('navigation')[0] || {}).type;
+    if (!a.hidden && nav === 'reload' && 'scrollRestoration' in history) { history.scrollRestoration = 'manual'; addEventListener('load', function () { setTimeout(function () { history.scrollRestoration = 'auto'; }, 1000); }); }
+    [500, 2000, 5000].forEach(function (ms) { setTimeout(look, ms); });
     setInterval(look, 15000); document.addEventListener('visibilitychange', look); addEventListener('pageshow', look);
   })();
   </script>
@@ -132,15 +120,15 @@
     <section class="az" aria-labelledby="h-az">
       <div class="az-head"><h2 class="g-h2" id="h-az">Asset Studio</h2><span>3D models for your game</span></div>
       <nav class="az-grid" aria-label="Asset Studio">
-        <a data-g-accent="orange" href="/asset-studio/#search-everything&amp;type=weapons-and-tools"><img src="/static/grug/zones/weapons.webp" alt="" width="560" height="320"><b>Weapons</b></a>
-        <a data-g-accent="purple" href="/asset-studio/#search-everything&amp;type=monsters"><img src="/static/grug/zones/monsters.webp" alt="" width="560" height="320"><b>Monsters</b></a>
-        <a data-g-accent="teal" href="/asset-studio/#search-everything&amp;type=people"><img src="/static/grug/zones/people.webp" alt="" width="560" height="320"><b>People</b></a>
-        <a data-g-accent="blue" href="/asset-studio/#search-everything&amp;type=treasure"><img src="/static/grug/zones/treasure.webp" alt="" width="560" height="320"><b>Treasure</b></a>
-        <a data-g-accent="green" href="/asset-studio/#search-everything&amp;type=rooms"><img src="/static/grug/zones/rooms.webp" alt="" width="560" height="320"><b>Rooms</b></a>
-        <a data-g-accent="pink" href="/asset-studio/#search-everything&amp;type=furniture"><img src="/static/grug/zones/furniture.webp" alt="" width="560" height="320"><b>Furniture</b></a>
-        <a data-g-accent="lime" href="/asset-studio/#search-everything&amp;type=nature"><img src="/static/grug/zones/nature.webp" alt="" width="560" height="320"><b>Nature</b></a>
-        <a data-g-accent="yellow" href="/asset-studio/#search-everything&amp;type=food-and-drink"><img src="/static/grug/zones/food.webp" alt="" width="560" height="320"><b>Food</b></a>
-        <a class="is-wide" data-g-accent="blue" href="/asset-studio/#search-everything&amp;type=landscapes"><picture><source media="(max-width:640px)" srcset="/static/grug/zones/landscapes-phone.webp" width="560" height="320"><img src="/static/grug/zones/landscapes.webp" alt="" width="1120" height="320"></picture><b>Landscapes</b></a>
+        <a data-g-accent="orange" href="/asset-studio/?mode=standard#search-everything&amp;type=weapons-and-tools"><img src="/static/grug/zones/weapons.webp" alt="" width="560" height="320"><b>Weapons</b></a>
+        <a data-g-accent="purple" href="/asset-studio/?mode=standard#search-everything&amp;type=monsters"><img src="/static/grug/zones/monsters.webp" alt="" width="560" height="320"><b>Monsters</b></a>
+        <a data-g-accent="teal" href="/asset-studio/?mode=standard#search-everything&amp;type=people"><img src="/static/grug/zones/people.webp" alt="" width="560" height="320"><b>People</b></a>
+        <a data-g-accent="blue" href="/asset-studio/?mode=standard#search-everything&amp;type=treasure"><img src="/static/grug/zones/treasure.webp" alt="" width="560" height="320"><b>Treasure</b></a>
+        <a data-g-accent="green" href="/asset-studio/?mode=standard#search-everything&amp;type=rooms"><img src="/static/grug/zones/rooms.webp" alt="" width="560" height="320"><b>Rooms</b></a>
+        <a data-g-accent="pink" href="/asset-studio/?mode=standard#search-everything&amp;type=furniture"><img src="/static/grug/zones/furniture.webp" alt="" width="560" height="320"><b>Furniture</b></a>
+        <a data-g-accent="lime" href="/asset-studio/?mode=standard#search-everything&amp;type=nature"><img src="/static/grug/zones/nature.webp" alt="" width="560" height="320"><b>Nature</b></a>
+        <a data-g-accent="yellow" href="/asset-studio/?mode=standard#search-everything&amp;type=food-and-drink"><img src="/static/grug/zones/food.webp" alt="" width="560" height="320"><b>Food</b></a>
+        <a class="is-wide" data-g-accent="blue" href="/asset-studio/?mode=standard#search-everything&amp;type=landscapes"><picture><source media="(max-width:640px)" srcset="/static/grug/zones/landscapes-phone.webp" width="560" height="320"><img src="/static/grug/zones/landscapes.webp" alt="" width="1120" height="320"></picture><b>Landscapes</b></a>
         <a class="is-wide" data-g-accent="ink" href="/asset-studio/"><picture><source media="(max-width:640px)" srcset="/static/grug/zones/everything-phone.webp" width="560" height="320"><img src="/static/grug/zones/everything.webp" alt="" width="1120" height="320"></picture><b>See all<i data-g-icon="arrow_right"></i></b></a>
       </nav>
     </section>
