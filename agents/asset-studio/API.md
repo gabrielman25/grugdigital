@@ -5,6 +5,7 @@
 ## Connect
 
 - Use `https://grugdigital.com/api/asset-studio/v1/mcp` for Streamable HTTP MCP.
+- In the Claude app or on claude.ai, open **Customize**, then **Connectors**, choose **Add custom connector**, paste that address and pick **No sign-in**. It then works in chats and in Claude Code. A free plan can add one custom connector. On a Team or Enterprise plan an owner adds it.
 - Use `https://grugdigital.com/api/asset-studio/v1/` as the REST base. REST and MCP share the same catalog, export code, limits and license checks.
 - First call `grug_status` or GET `status`. Missing authorization gives free access. An invalid, expired or revoked token is rejected. No browser cookie or local Studio unlock is accepted by the API.
 - Public discovery and three featured downloads require no account or key. Free files are for non-commercial use. Grug's existing $40 one-time license covers the catalog, with visible credit required. There is no per-model charge. [Get a license](https://grugdigital.com/asset-studio/#cart).

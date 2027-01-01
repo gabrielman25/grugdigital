@@ -13,55 +13,71 @@
       ? JSON.stringify({ mcpServers: { grug } }, null, 2)
       : '{\n  "mcpServers": {\n    "grug": { "url": "' + mcp + '" }\n  }\n}';
   };
+  // What to paste into an app that can change its own settings. Plain on purpose: it says who we are, the address and
+  // nothing else to do, and the AI asks first. Careful agents turn down pasted text that reads like a trick.
+  // Given to two fresh agents on January 1, 2027, as Codex and as Cursor: both showed the change, asked, and wrote the right setting.
+  const prompt = (where) =>
+    'Please add Grug Digital’s 3D models to ' + where + '. It’s a remote MCP server that finds models and gets me files or links (Streamable HTTP, no sign-in): ' + mcp +
+    '\nCall it grug, for all my projects, and keep any servers I have. Show me the change and ask before you make it. Then tell me if I need to restart.';
   const terminal = 'Paste this in your terminal',
+    chat = 'Paste this in a new chat',
     where = 'Terminal on a Mac, PowerShell on Windows. ';
-  // For each AI: the heading, what to paste and what comes after. The three commands were tried with Claude Code 2.1,
-  // Codex 0.180 and Gemini CLI on January 1, 2027. Cursor's file is from its docs.
+  // For each AI, in its app and in a terminal: the heading, what to paste (null: the three clicks) and what comes after.
+  // The commands were tried with Claude Code 2.1, Codex 0.180 and Gemini CLI on January 1, 2027. Claude's three clicks
+  // (claude.com/docs/connectors/custom/add-unlisted) and Cursor's file are from their docs of that week.
   const clients = {
-    claude: (paid) =>
-      paid
-        ? ['Put this in .mcp.json', json('claude', true), 'The file goes in your project. Then restart Claude Code and say yes to grug.']
-        : [terminal, 'claude mcp add --scope user --transport http grug ' + mcp, where + 'Then restart Claude Code.'],
-    codex: (paid) => [
-      terminal,
-      'codex mcp add grug --url ' + mcp + (paid ? ' --bearer-token-env-var GRUG_AGENT_TOKEN' : ''),
-      where + 'Then restart Codex.',
-    ],
-    gemini: (paid) =>
-      paid
-        ? ['Put this in ~/.gemini/settings.json', json('gemini', true), 'Then restart Gemini CLI.']
-        : [terminal, 'gemini mcp add --scope user --transport http grug ' + mcp, where + 'Then restart Gemini CLI.'],
-    cursor: (paid) => ['Put this in ~/.cursor/mcp.json', json('cursor', paid), 'Then restart Cursor.'],
-    other: (paid) => [
-      'Add this address',
-      mcp,
-      'As a remote MCP server (Streamable HTTP), ' + (paid ? 'with your token as the bearer token.' : 'with no sign-in.'),
-    ],
+    claude: {
+      app: ['Add Grug in Claude', null, 'In the Claude app it’s under Customize, then Connectors. Free plans can add one.'],
+      terminal: [terminal, 'claude mcp add --scope user --transport http grug ' + mcp, 'For Claude Code. ' + where + 'Then restart it.'],
+      paid: ['Put this in .mcp.json', () => json('claude', true), 'The file goes in your project. Then restart Claude Code and say yes to grug.'],
+    },
+    codex: {
+      app: [chat, prompt('Codex'), 'Say yes when it asks, then restart the app.'],
+      terminal: [terminal, 'codex mcp add grug --url ' + mcp, where + 'Then restart Codex.'],
+      paid: [terminal, 'codex mcp add grug --url ' + mcp + ' --bearer-token-env-var GRUG_AGENT_TOKEN', where + 'Then restart Codex.'],
+    },
+    gemini: {
+      terminal: [terminal, 'gemini mcp add --scope user --transport http grug ' + mcp, where + 'Then restart Gemini CLI.'],
+      paid: ['Put this in ~/.gemini/settings.json', () => json('gemini', true), 'Then restart Gemini CLI.'],
+    },
+    cursor: {
+      app: [chat, prompt('Cursor'), 'Say yes when it asks, then restart Cursor.'],
+      terminal: ['Put this in ~/.cursor/mcp.json', () => json('cursor'), 'Then restart Cursor.'],
+      paid: ['Put this in ~/.cursor/mcp.json', () => json('cursor', true), 'Then restart Cursor.'],
+      by: 'Settings file',
+    },
+    other: {
+      app: [chat, prompt('this app'), 'Works if your AI can change its own settings. If not, use the address.'],
+      terminal: ['Add this address', mcp, 'As a remote MCP server (Streamable HTTP), with no sign-in.'],
+      paid: ['Add this address', mcp, 'As a remote MCP server (Streamable HTTP), with your token as the bearer token.'],
+      by: 'Address',
+    },
   };
   // What to ask for, and what comes back. The first three are the free samples; anything else comes as a link to the Studio.
   const asks = {
     chest: {
-      say: 'Use grug to get the free treasure chest and put it in my game.',
+      say: 'Use Grug to get the free treasure chest for my game.',
       alt: 'A teal treasure chest full of gold',
       id: 'chest-r5',
     },
     toad: {
-      say: 'Use grug to get the free toast toad and put it in my game.',
+      say: 'Use Grug to get the free toast toad for my game.',
       alt: 'A purple and orange toad with a toaster on its back',
       id: 'monstertoad-rk',
     },
     potion: {
-      say: 'Use grug to get the free potion and put it in my game.',
+      say: 'Use Grug to get the free potion for my game.',
       alt: 'An orange potion in a glass flask',
       id: 'potion-r1',
     },
     new: {
-      say: 'Use grug to make three new magic swords for my game.',
+      say: 'Use Grug to make three new magic swords for my game.',
       alt: 'Three magic swords, each a new design',
       link: '/asset-studio/?mode=standard#item-magicsword-gm2b',
     },
   };
   let client = 'claude',
+    way = 'app',
     ask = 'chest',
     licensed = false;
   const press = (group, name, value) =>
@@ -70,9 +86,16 @@
       .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[name] === value)));
   function configuration() {
     const paid = licensed && $('paid').checked;
-    const [title, text, hint] = clients[client](paid);
+    const c = clients[client];
+    const [title, text, hint] = paid ? c.paid : c[way] || c.terminal;
     $('where').textContent = title;
-    $('config').textContent = text;
+    $('config').textContent = typeof text === 'function' ? text() : text || '';
+    $('paste').classList.toggle('chat', !paid && way === 'app' && !!c.app);
+    $('clicks').hidden = text !== null;
+    $('paste').hidden = text === null;
+    $('ways').hidden = paid || !c.app;
+    $('ways').lastElementChild.textContent = c.by || 'Terminal';
+    press('ways', 'way', way);
     $('hint').textContent = hint;
     $('env').hidden = !paid;
     press('clients', 'client', client);
@@ -92,7 +115,7 @@
     $('example').textContent = a.say;
     $('art').src = './pics/' + ask + '.webp';
     $('art').alt = a.alt;
-    $('got').textContent = a.id ? 'Your AI saves it in your project.' : 'Your AI sends you links. Change them and download them there.';
+    $('got').textContent = a.id ? 'Your AI gets you the file.' : 'Your AI sends you links. Change them and download them there.';
     $('files').replaceChildren(
       ...(a.id
         ? [button('GLB', api + 'files/' + a.id + '.glb', true), button('Roblox', api + 'files/' + a.id + '.rbxmx', true)]
@@ -104,6 +127,13 @@
     const b = e.target.closest('button');
     if (b) {
       client = b.dataset.client;
+      configuration();
+    }
+  });
+  $('ways').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (b) {
+      way = b.dataset.way;
       configuration();
     }
   });
@@ -143,6 +173,7 @@
     });
   }
   copy('copy-config', () => $('config').textContent);
+  copy('copy-address', () => mcp);
   copy('copy-prompt', () => $('example').textContent);
   copy('copy-token', () => $('new-token').value, 'token-feedback');
 
@@ -330,6 +361,7 @@
       if (status.tier !== 'free') throw new Error();
       licensed = status.redemptionAvailable === true;
       $('access').hidden = !licensed;
+      $('only').hidden = licensed;
       $('get-token').disabled = $('code').disabled = !licensed;
       $('check').disabled = $('revoke').disabled = $('existing').disabled = !licensed;
       note('state', licensed ? 'For every model, and for games you sell.' : '');

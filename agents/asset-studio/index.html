@@ -6,7 +6,7 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' blob: data:; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
   <title>Connect Claude or Codex to 3D game models · Grug Digital</title>
-  <meta name="description" content="Connect Claude Code, Codex, Gemini CLI or Cursor to Grug Digital and ask for 3D models for your game. Free, no account.">
+  <meta name="description" content="Connect Claude, Codex or Cursor to Grug Digital and ask for 3D models for your game. No terminal needed, no Grug account.">
   <link rel="canonical" href="https://grugdigital.com/agents/asset-studio/">
   <meta property="og:site_name" content="Grug Digital">
   <meta property="og:type" content="website">
@@ -18,10 +18,10 @@
   <link rel="icon" href="/static/grug/logo-tile.svg">
   <link rel="stylesheet" href="/static/grug/grug.css">
   <link rel="stylesheet" href="/static/grug/menu.css">
-  <link rel="stylesheet" href="./setup.css?v=2">
+  <link rel="stylesheet" href="./setup.css?v=3">
   <script src="/static/grug/grug.js" defer></script>
   <script src="/static/grug/menu.js" defer></script>
-  <script src="./setup.js?v=2" defer></script>
+  <script src="./setup.js?v=3" defer></script>
 </head>
 <body class="g-root">
   <nav class="g-nav" aria-label="Grug Digital">
@@ -41,7 +41,7 @@
         <img id="art" src="./pics/chest.webp" width="900" height="900" alt="A teal treasure chest full of gold">
       </div>
       <div class="got">
-        <p id="got">Your AI saves it in your project.</p>
+        <p id="got">Your AI gets you the file.</p>
         <div class="files" id="files"></div>
       </div>
     </section>
@@ -50,7 +50,7 @@
       <section aria-labelledby="s1">
         <h2 id="s1"><span>1</span>Pick your AI</h2>
         <div class="tiles five" id="clients" role="group" aria-labelledby="s1">
-          <button type="button" data-client="claude" aria-pressed="true"><img src="./pics/ai-claude.webp" alt="" width="280" height="200"><b>Claude Code</b></button>
+          <button type="button" data-client="claude" aria-pressed="true"><img src="./pics/ai-claude.webp" alt="" width="280" height="200"><b>Claude</b></button>
           <button type="button" data-client="codex" aria-pressed="false"><img src="./pics/ai-codex.webp" alt="" width="280" height="200"><b>Codex</b></button>
           <button type="button" data-client="gemini" aria-pressed="false"><img src="./pics/ai-gemini.webp" alt="" width="280" height="200"><b>Gemini CLI</b></button>
           <button type="button" data-client="cursor" aria-pressed="false"><img src="./pics/ai-cursor.webp" alt="" width="280" height="200"><b>Cursor</b></button>
@@ -59,17 +59,28 @@
       </section>
 
       <section aria-labelledby="s2">
-        <h2 id="s2"><span>2</span><em id="where">Paste this in your terminal</em></h2>
+        <div class="head">
+          <h2 id="s2"><span>2</span><em id="where">Add Grug in Claude</em></h2>
+          <div class="ways" id="ways" role="group" aria-label="How">
+            <button type="button" data-way="app" aria-pressed="true">In the app</button>
+            <button type="button" data-way="terminal" aria-pressed="false">Terminal</button>
+          </div>
+        </div>
         <fieldset class="access" id="access" hidden>
           <legend class="hidden-text">What you have</legend>
           <label><input type="radio" name="tier" value="free" checked><span>Free</span></label>
           <label><input type="radio" name="tier" value="paid" id="paid"><span>I have a license</span></label>
         </fieldset>
-        <div class="copy dark">
-          <pre><code id="config" tabindex="0">claude mcp add --scope user --transport http grug https://grugdigital.com/api/asset-studio/v1/mcp</code></pre>
+        <ol class="clicks" id="clicks">
+          <li><div><a class="g-btn g-btn--sm" href="https://claude.ai/customize/connectors" target="_blank" rel="noopener noreferrer">Connectors<i data-g-icon="arrow_up_right"></i></a></div><b>Open this in Claude</b></li>
+          <li><div><code>grugdigital.com/…/mcp</code><button type="button" class="g-btn g-btn--brand g-btn--sm" id="copy-address">Copy</button></div><b>Add custom connector, then paste this</b></li>
+          <li><div><span class="pick">No sign-in</span></div><b>Pick No sign-in, then Add</b></li>
+        </ol>
+        <div class="copy dark" id="paste" hidden>
+          <pre><code id="config" tabindex="0"></code></pre>
           <button type="button" class="g-btn g-btn--brand" id="copy-config">Copy</button>
         </div>
-        <p class="hint" id="hint">Terminal on a Mac, PowerShell on Windows. Then restart Claude Code.</p>
+        <p class="hint" id="hint">In the Claude app it’s under Customize, then Connectors. Free plans can add one.</p>
         <p class="hint" id="env" hidden>First <button type="button" class="link" id="open-license">get your token</button>. Keep it in <code>GRUG_AGENT_TOKEN</code>, never in the command.</p>
         <p class="hint" id="nolicense" hidden>A license doesn’t work through an AI yet. It works in the <a href="/asset-studio/">Asset Studio</a>.</p>
       </section>
@@ -83,12 +94,12 @@
           <button type="button" data-ask="new" aria-pressed="false"><img src="./pics/new-small.webp" alt="" width="280" height="200"><b>New designs</b></button>
         </div>
         <div class="copy">
-          <p id="example">Use grug to get the free treasure chest and put it in my game.</p>
+          <p id="example">Use Grug to get the free treasure chest for my game.</p>
           <button type="button" class="g-btn g-btn--brand" id="copy-prompt">Copy</button>
         </div>
         <p class="feedback" id="feedback" role="status"></p>
       </section>
-      <p class="small">Free models are for games you don’t sell. <a href="/asset-studio/#cart">$40 once</a> covers every model. <a href="./API.md" download="Grug-API.md">Full guide</a></p>
+      <p class="small">Free models are for games you don’t sell. <a href="/asset-studio/#cart">$40 once</a> covers every model in the Asset Studio<span id="only">, not through your AI yet</span>. <a href="./API.md" download="Grug-API.md">Full guide</a></p>
     </div>
   </main>
   <noscript><p class="small">This page needs JavaScript. The full guide above works without it.</p></noscript>

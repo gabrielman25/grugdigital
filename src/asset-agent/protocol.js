@@ -117,7 +117,7 @@ const modern = '2026-07-28',
   protocolKey = 'io.modelcontextprotocol/protocolVersion';
 const serverInfo = { name: 'grug-asset-studio', version: '1.0.0', websiteUrl: SETUP };
 const instructions =
-  'Call grug_status first. Keep credentials in the client environment. Search and inspect before requesting files. Save files into the project for the user. Free samples are non-commercial. For a model you cannot save, give the user its preview link, or newDesign links from inspect when they want something new. For licensed exports, use the same bearer on grugdigital.com only, keep the README and include the required visible credit.';
+  'Call grug_status first. Keep credentials in the client environment. Search and inspect before requesting files. Save files into the project for the user. If you cannot save files, give the user the file url from grug_download: free samples open in any browser. Free samples are non-commercial. For a model you cannot save, give the user its preview link, or newDesign links from inspect when they want something new. For licensed exports, use the same bearer on grugdigital.com only, keep the README and include the required visible credit.';
 const capabilities = { tools: { listChanged: false } };
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const rpc = (id, result) => json({ jsonrpc: '2.0', id, result });

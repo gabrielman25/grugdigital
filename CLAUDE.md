@@ -235,7 +235,7 @@ run `node src/skin-renderer/build.js`, and read its README. Render must stay lig
 
 **Connect your AI** (`/agents/asset-studio/`, January 1, 2027, the owner's call: easy for a beginner, and out of Experimental) shows visitors how to connect Claude Code, Codex, Gemini CLI or Cursor
 to the Asset Studio's MCP server (`functions/api/asset-studio/`, `src/asset-agent/`). Ways in: the top bar and the wide card under the zones on the home page, the menu's Asset studio section, the
-Studio's own bar (`asset-studio/voxel/switch.js`). One screen: pick your AI, copy one line, ask. Pictures: `src/asset-agent/pictures.py`. **Agents can save three free models today and get links for everything else**, because
+Studio's own bar (`asset-studio/voxel/switch.js`). One screen: pick your AI, add Grug, ask. **The way with no terminal comes first** (the owner's ask, January 1, 2027): three clicks for Claude (a custom connector, which also reaches Claude Code), a prompt to paste for Codex and Cursor; the terminal line is behind a switch. Pictures: `src/asset-agent/pictures.py`. **Agents can save three free models today and get links for everything else**, because
 the site has no `GRUG_AGENT_DB`, `GRUG_AGENT_SECRET`, `GRUG_ACCOUNT_ID` and `GRUG_BROWSER_TOKEN` in Cloudflare yet. The license part of the page stays hidden until `status` says `redemptionAvailable`. Before switching it on, refresh
 the receipt in `src/asset-agent/shelf.json` (`runtime` and `release` are behind `studio.js`) and test a real export. Promise nothing on the page that an agent can't do.
 
