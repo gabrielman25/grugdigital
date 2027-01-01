@@ -1,7 +1,7 @@
 """Renew the exporter's receipt (shelf.json) after a Studio generator, the catalog or the stock changed.
 
-Until then the connector keeps its free samples, but the search index can't be rebuilt. First check, in the Studio, that
-the three free samples still export the same and that the free list still holds. Then run this, and src/megan/sync.py.
+First check, in the Studio, that the free list still holds. Then run this, free.mjs (it writes the free files again) and
+src/megan/sync.py.
   python3 src/asset-agent/receipt.py"""
 from hashlib import sha256
 from pathlib import Path

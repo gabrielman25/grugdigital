@@ -18,10 +18,10 @@
   <link rel="icon" href="/static/grug/logo-tile.svg">
   <link rel="stylesheet" href="/static/grug/grug.css">
   <link rel="stylesheet" href="/static/grug/menu.css">
-  <link rel="stylesheet" href="./setup.css?v=4">
+  <link rel="stylesheet" href="./setup.css?v=5">
   <script src="/static/grug/grug.js" defer></script>
   <script src="/static/grug/menu.js" defer></script>
-  <script src="./setup.js?v=4" defer></script>
+  <script src="./setup.js?v=5" defer></script>
 </head>
 <body class="g-root">
   <nav class="g-nav" aria-label="Grug Digital">
@@ -48,14 +48,7 @@
 
     <div class="steps">
       <section aria-labelledby="s1">
-        <div class="head">
-          <h2 id="s1"><span>1</span>Pick your AI</h2>
-          <fieldset class="access" id="access" hidden>
-            <legend class="hidden-text">What you have</legend>
-            <label><input type="radio" name="tier" value="free" checked><span>Free</span></label>
-            <label><input type="radio" name="tier" value="paid" id="paid"><span>I have a license</span></label>
-          </fieldset>
-        </div>
+        <h2 id="s1"><span>1</span>Pick your AI</h2>
         <div class="tiles five" id="clients" role="group" aria-labelledby="s1">
           <button type="button" data-client="claude" aria-pressed="true"><img src="./pics/ai-claude.webp" alt="" width="280" height="200"><b>Claude</b></button>
           <button type="button" data-client="codex" aria-pressed="false"><img src="./pics/ai-codex.webp" alt="" width="280" height="200"><b>Codex</b></button>
@@ -76,14 +69,13 @@
         <ol class="clicks" id="clicks">
           <li><div><a class="g-btn g-btn--sm" href="https://claude.ai/customize/connectors" target="_blank" rel="noopener noreferrer">Connectors<i data-g-icon="arrow_up_right"></i></a></div><b>Open this in Claude</b></li>
           <li><div><code>grugdigital.com/…/mcp</code><button type="button" class="g-btn g-btn--brand g-btn--sm" id="copy-address">Copy</button></div><b>Add custom connector, then paste this</b></li>
-          <li><div><span class="pick" id="signin">No sign-in</span></div><b id="signin-say">Pick No sign-in, then Add</b></li>
+          <li><div><span class="pick">No sign-in</span></div><b>Pick No sign-in, then Add</b></li>
         </ol>
         <div class="copy dark" id="paste" hidden>
           <pre><code id="config" tabindex="0"></code></pre>
           <button type="button" class="g-btn g-btn--brand" id="copy-config">Copy</button>
         </div>
         <p class="hint" id="hint">In the Claude app it’s under Customize, then Connectors. Free plans can add one.</p>
-        <p class="hint" id="nolicense" hidden>A license doesn’t work through an AI yet. It works in the <a href="/asset-studio/">Asset Studio</a>.</p>
       </section>
 
       <section aria-labelledby="s3">
@@ -100,67 +92,21 @@
         </div>
         <p class="feedback" id="feedback" role="status"></p>
       </section>
-      <p class="small" id="mine-hint" hidden>Your code goes on Grug’s page only, never in a chat. <button type="button" class="link" id="open-mine">Your connections</button></p>
-      <p class="small" id="free-hint">Free models are for games you don’t sell. <a href="/asset-studio/#cart">$40 once</a> covers every model in the Asset Studio<span id="only">, not through your AI yet</span>. <a href="./API.md" download="Grug-API.md">Full guide</a></p>
+      <!-- An AI that can use this browser reads this line to see whether its person has the license (setup.js writes it). -->
+      <p class="small" id="license"><span role="status"><b>License:</b> <span id="has">not checked. Open this page in your own browser with JavaScript on.</span></span> <span id="get" hidden><button type="button" class="link" id="enter">Enter your code</button> or <a href="/asset-studio/#cart">get it, $40 once</a>.</span> <a href="./API.md" download="Grug-API.md">Full guide</a></p>
     </div>
   </main>
   <noscript><p class="small">This page needs JavaScript. The full guide above works without it.</p></noscript>
 
-  <dialog id="mine" aria-labelledby="mine-title">
-    <div class="dialog">
-      <div class="top"><h2 id="mine-title"><i data-g-icon="link"></i>Your connections</h2><button type="button" class="x" id="close-mine" aria-label="Close"><i data-g-icon="cross"></i></button></div>
-      <ul class="mine" id="mine-list"></ul>
-      <p id="mine-say" role="status"></p>
-    </div>
-  </dialog>
-
-  <dialog id="license" aria-labelledby="license-title">
-    <div class="dialog">
-      <div class="top"><h2 id="license-title"><i data-g-icon="key"></i>A token for scripts</h2><button type="button" class="x" id="close-license" aria-label="Close"><i data-g-icon="cross"></i></button></div>
-      <p id="state" role="status">Checking the service…</p>
-      <details id="unlock" open>
-        <summary>Get a token</summary>
-        <form class="stack" id="claim" autocomplete="off">
-          <label for="code">Current code from your key file</label>
-          <input type="password" id="code" maxlength="64" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="privacy">
-          <p id="privacy">Use your hourly code only here. Keep your key file, codes and tokens out of chat, source files and shared settings.</p>
-          <button class="g-btn g-btn--ink" type="submit" id="get-token" disabled>Get token</button>
-        </form>
-        <p class="feedback" id="claim-feedback" role="status"></p>
-      </details>
-      <div class="stack" id="issued" hidden>
-        <strong>Save your token now</strong>
-        <p>Put it in your private <code>GRUG_AGENT_TOKEN</code> environment variable. This page forgets it when you leave. It works for up to 30 days. The <a href="./API.md" download="Grug-API.md">full guide</a> shows how.</p>
-        <label class="hidden-text" for="new-token">New agent token</label>
-        <input type="password" autocomplete="off" readonly id="new-token" spellcheck="false">
-        <div class="actions">
-          <button type="button" id="copy-token" class="g-btn g-btn--brand">Copy token</button>
-          <button type="button" id="reveal" class="plain" aria-pressed="false">Show</button>
-          <button type="button" id="clear" class="plain">Clear</button>
-        </div>
-        <p class="feedback" id="token-feedback" role="status"></p>
-      </div>
-      <details id="manage">
-        <summary>Check or revoke a token</summary>
-        <form class="stack" id="verify" autocomplete="off">
-          <label for="existing">Existing agent token</label>
-          <input type="password" id="existing" maxlength="90" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-          <div class="actions">
-            <button class="g-btn g-btn--ink" id="check" type="submit">Check token</button>
-            <button class="plain" id="revoke" type="button">Revoke</button>
-          </div>
-          <div class="stack" id="confirm" hidden>
-            <p>Revoke this token and all its download links? Your license and other tokens will still work.</p>
-            <div class="actions">
-              <button class="g-btn g-btn--danger" type="button" id="yes">Revoke token</button>
-              <button class="plain" type="button" id="no">Cancel</button>
-            </div>
-          </div>
-        </form>
-        <p class="feedback" id="verification" role="status"></p>
-      </details>
-      <p class="small" id="availability"></p>
-    </div>
+  <dialog id="sheet" aria-labelledby="sheet-title">
+    <form class="dialog" id="claim" autocomplete="off">
+      <div class="top"><h2 id="sheet-title"><i data-g-icon="key"></i>Your license</h2><button type="button" class="x" id="close" aria-label="Close"><i data-g-icon="cross"></i></button></div>
+      <label for="code">The code from your key file</label>
+      <input id="code" maxlength="64" placeholder="GRUG-XXXX-XXXX-XXXX" required autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+      <p class="feedback" id="claim-feedback" role="alert"></p>
+      <button class="g-btn g-btn--brand" type="submit">Unlock every model</button>
+      <p>It works for 30 days in this browser, here and in the Asset Studio. No license yet? <a href="/asset-studio/#cart">It’s $40 once</a>.</p>
+    </form>
   </dialog>
 </body>
 </html>

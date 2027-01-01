@@ -1,16 +1,18 @@
-// Shared boundary for the remote connector and the documented REST endpoints.
+// Shared by the connector and the plain web addresses. No accounts, secrets, tokens, database or paid service anywhere
+// (the owner's rule, January 1, 2027): free files for everyone, and links to the Studio for the rest.
 export const BASE = '/api/asset-studio/v1';
 export const SITE = 'https://grugdigital.com';
 export const SETUP = SITE + '/agents/asset-studio/';
+// Where an AI that can use the person's browser reads, in words, whether that browser has the license (setup.js)
+export const LICENSE = SETUP + '#license';
+export const STORE = SITE + '/asset-studio/#cart';
 export const CREDIT = '3D models by Grug Digital (grugdigital.com)';
-export const encoder = new TextEncoder();
-export const hex = (data) =>
+const encoder = new TextEncoder();
+const hex = (data) =>
   Array.from(new Uint8Array(data), (b) => b.toString(16).padStart(2, '0')).join('');
-export const sha = async (value) =>
-  hex(await crypto.subtle.digest('SHA-256', typeof value === 'string' ? encoder.encode(value) : value));
-export const now = () => Math.floor(Date.now() / 1000);
-export const iso = (value) => new Date(value * 1000).toISOString();
-export const id = () => hex(crypto.getRandomValues(new Uint8Array(32)));
+const sha = async (value) => hex(await crypto.subtle.digest('SHA-256', encoder.encode(value)));
+const now = () => Math.floor(Date.now() / 1000);
+const id = () => hex(crypto.getRandomValues(new Uint8Array(32)));
 export const object = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 export const own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 
@@ -45,7 +47,6 @@ export function problem(e) {
     code,
     message,
     ...(wait ? { retryAfter: wait } : {}),
-    ...([401, 403, 503].includes(status) && code !== 'studio_download' ? { setup: SETUP + '#license' } : {}),
   };
 }
 export const privateHeaders = {
@@ -66,7 +67,6 @@ export function json(value, status = 200, extra = {}) {
 export function fail(e) {
   const err = problem(e);
   return json({ error: err }, err.status, {
-    ...(err.status === 401 ? { 'WWW-Authenticate': 'Bearer realm="Grug Asset Studio"' } : {}),
     ...(err.retryAfter ? { 'Retry-After': String(err.retryAfter) } : {}),
   });
 }
@@ -110,9 +110,20 @@ export const trusted = async (ctx, path, max) => {
   if (r.status !== 200) stop(503, 'source_unavailable', 'The current Asset Studio files are unavailable.');
   return bounded(r, max);
 };
-export function bytes64(s) {
-  const b = atob(s),
-    data = new Uint8Array(b.length);
-  for (let i = 0; i < b.length; i++) data[i] = b.charCodeAt(i);
-  return data;
+
+// Limit each isolate's traffic in memory only: nothing about a visitor is kept.
+const counts = new Map();
+let prefix;
+export async function throttle(ctx) {
+  prefix ||= id();
+  const key = (await sha(prefix + (ctx.request.headers.get('CF-Connecting-IP') || 'no-ip'))).slice(0, 24),
+    stamp = now(),
+    old = counts.get(key);
+  if (!old || old.end <= stamp) {
+    if (counts.size >= 1024) {
+      for (const [k, v] of counts) if (v.end <= stamp) counts.delete(k);
+      if (counts.size >= 1024) stop(429, 'rate_limit', 'Please try again shortly.', 60);
+    }
+    counts.set(key, { n: 1, end: stamp + 60 });
+  } else if (++old.n > 120) stop(429, 'rate_limit', 'Please try again shortly.', old.end - stamp);
 }

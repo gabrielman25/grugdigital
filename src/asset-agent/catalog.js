@@ -1,54 +1,25 @@
-// One catalog, original seeds, and a small eligibility snapshot made by the
-// unmodified Studio cost() and Download buttons. No client-supplied prices.
+// One catalog with the Studio's own seeds, and the free models as files (free.json, written by free.mjs).
 import shelf from './shelf.json';
 import table from './search-index.json';
-import { SITE, fields, invalid, object, own, stop } from './common.js';
-import { requireGrant, provisioned } from './access.js';
-export const VERSION = 'v1-' + shelf.release;
+import ready from './free.json';
+import { SITE, LICENSE, fields, invalid, own, stop } from './common.js';
+import { direct as packed } from './kinds.js';
 export const formats = ['glb', 'rbxmx'];
-const defaults = { colors: 8, scalePercent: 100, collision: 'box', density: 26.38 };
-// Only the tested single-model workflow. Scene graphs, sidecars, doors and
-// assets requiring supplemental notices stay with their specialist exporters.
-const supported = new Set([
-  'arms',
-  'computers',
-  'consoles',
-  'displays',
-  'fixtures',
-  'furniture',
-  'globes',
-  'handhelds',
-  'hobby-aquariums',
-  'hobby-knitting',
-  'hobby-model-kits',
-  'hobby-painting',
-  'hobby-pottery',
-  'hobby-sewing',
-  'hobby-stained-glass',
-  'keys',
-  'kitchen',
-  'monsters',
-  'pixels',
-  'plants',
-  'posters',
-  'shelf',
-  'shop',
-  'terrain',
-  'torches',
-  'treasure',
-  'workplaces',
-]);
-const direct = (k) => supported.has(k.pack);
-export const samples = shelf.samples;
+const direct = (k) => packed(k.pack);
 const free = new Set(shelf.free);
+export const isFree = (id) => own(ready.files, id);
+export const inStudio = (id) => free.has(id) && !isFree(id);
+export const meta = (id, format, all = false) => {
+  const { at, ...m } = (isFree(id) && ready.files[id][format]) || {};
+  return m.name ? (all ? { ...m, at } : m) : null;
+};
+export const previewOf = (id) => SITE + '/asset-studio/?mode=standard#item-' + id;
 const word = (s) =>
   s
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
-const kindId = /^[a-z0-9]{1,32}$/;
 const stockId = /^([a-z0-9]{1,32})-([A-Za-z0-9]{1,32})$/;
-export const isSample = (id) => own(samples, id) && free.has(id);
 // build-index.py projects the actual native rows once. A Worker does not
 // parse multi-megabyte arrays or load a generator for a public search.
 let index;
@@ -56,36 +27,29 @@ export function catalog() {
   if (index) return index;
   if (table.release !== shelf.release) stop(503, 'catalog_changed', 'Refresh the Studio search index.');
   const kinds = new Map();
-  let total = 0,
-    supportedKinds = 0,
-    models = 0;
+  let total = 0;
   for (const [id, name, group, pack, seq, preferred, text, fields, credit] of table.rows) {
     const k = { id, group, pack, credit },
       seeds = table.seeds[seq];
     kinds.set(id, { k, name, seeds, preferred, text, options: table.choices[fields] });
     total += seeds.length;
-    if (direct(k)) {
-      supportedKinds++;
-      models += seeds.length;
-    }
   }
-  index = { kinds, total, supportedKinds, models };
+  index = { kinds, total };
   return index;
 }
-export function describe(row, seed) {
+function describe(row, seed) {
   const { k, name } = row,
     id = k.id + '-' + seed,
-    sample = isSample(id);
+    file = isFree(id);
   return {
     id,
     kind: k.id,
-    name: sample ? samples[id].title : name,
+    name: file ? ready.files[id].title : name,
     category: k.group,
-    seed,
-    studioLicense: free.has(id) ? 'free-noncommercial' : 'commercial',
-    access: sample ? 'sample' : direct(k) ? 'commercial' : 'studio-only',
-    formats: direct(k) ? formats : [],
-    preview: SITE + '/asset-studio/?mode=standard#item-' + id,
+    // free: save the file now. free-in-studio: free too, from its preview link. license: from its preview link, with the license.
+    access: file ? 'free' : inStudio(id) ? 'free-in-studio' : 'license',
+    formats: file ? formats.filter((f) => ready.files[id][f]) : [],
+    preview: previewOf(id),
   };
 }
 // Words people put around the thing they want: "make me a treasure chest for my game".
@@ -126,7 +90,7 @@ function count(value, min, max, fallback) {
     invalid('Choose an integer between ' + min + ' and ' + max + '.');
   return value;
 }
-export function search(ctx, args) {
+export function search(args) {
   fields(args, ['query', 'category', 'format', 'access', 'limit', 'offset']);
   const q = word(string(args.query, 80)),
     typed = q.split(' ').filter(Boolean),
@@ -134,7 +98,7 @@ export function search(ctx, args) {
   const category = word(string(args.category, 54));
   const { format, access } = args;
   if (format !== undefined && !formats.includes(format)) invalid('Format must be glb or rbxmx.');
-  if (access !== undefined && !['sample', 'commercial', 'studio-only', 'free-in-studio'].includes(access))
+  if (access !== undefined && !['free', 'free-in-studio', 'license'].includes(access))
     invalid();
   const limit = count(args.limit, 1, 12, 6),
     offset = count(args.offset, 0, 5000, 0);
@@ -155,18 +119,18 @@ export function search(ctx, args) {
     const exact = named(row);
     if (!exact && !(close ? close.rows.has(row) : every(row))) continue;
     const seed =
-      exact || (access === 'commercial' ? seeds.find((s) => !free.has(k.id + '-' + s)) : preferred);
+      exact ||
+      (access === 'license' ? seeds.find((s) => !free.has(k.id + '-' + s)) : seeds.find((s) => isFree(k.id + '-' + s)) || preferred);
     if (!seed) continue;
     const item = describe(row, seed);
-    if (access === 'free-in-studio' ? item.studioLicense === 'commercial' : access && access !== item.access)
-      continue;
+    if ((access && access !== item.access) || (format && item.access === 'free' && !item.formats.includes(format))) continue;
     const rank =
       (exact ? 500 : 0) +
       (label && (label === k.id || label === word(name)) ? 240 : 0) +
       (label && word(name).includes(label) ? 80 : 0) +
       (label && (' ' + word(name) + ' ').includes(' ' + label + ' ') ? 60 : 0) +
       (label && [label, label + 's'].includes(word(k.group || '')) ? 70 : 0) +
-      (item.access === 'sample' ? 45 : direct(k) ? 10 : 0);
+      (item.access === 'free' ? 45 : direct(k) ? 10 : 0);
     matches.push({ rank, item: { ...item, variants: seeds.length } });
   }
   matches.sort((a, b) => b.rank - a.rank || (a.item.id < b.item.id ? -1 : a.item.id > b.item.id ? 1 : 0));
@@ -174,9 +138,7 @@ export function search(ctx, args) {
     catalog: {
       kinds: c.kinds.size,
       stock: c.total,
-      exportKinds: c.supportedKinds,
-      exportStock: c.models,
-      samples: Object.keys(samples).length,
+      freeFiles: Object.keys(ready.files).length,
     },
     matchingKinds: matches.length,
     ...(close && matches.length
@@ -184,25 +146,23 @@ export function search(ctx, args) {
       : {}),
     offset,
     nextOffset: offset + limit < matches.length ? offset + limit : null,
+    ...(matches.some((m) => m.item.access === 'license') ? { license: 'Before you take a model marked license, read the "License:" line at ' + LICENSE + ' in the user\'s own browser.' } : {}),
     results: matches.slice(offset, offset + limit).map((r) => r.item),
   };
 }
-function constraints(row) {
-  return direct(row.k) ? row.options : {};
-}
-function lookup(c, value) {
-  const m = stockId.exec(string(value, 65));
+export function find(value) {
+  const c = catalog(),
+    m = stockId.exec(string(value, 65));
   if (!m) invalid('Use a stock ID returned by search, such as chest-r5.');
   const row = c.kinds.get(m[1]);
   if (!row || !row.seeds.includes(m[2]))
     stop(404, 'unknown_asset', 'No such stock ID. Search the current catalog.');
   return { row, seed: m[2] };
 }
-export function inspect(ctx, args) {
+export function inspect(args) {
   fields(args, ['id', 'offset', 'limit']);
-  const c = catalog(),
-    { row, seed } = lookup(c, args.id);
-  const item = describe(row, seed),
+  const { row, seed } = find(args.id),
+    item = describe(row, seed),
     k = row.k,
     offset = count(args.offset, 0, 5000, 0),
     limit = count(args.limit, 1, 20, 10);
@@ -211,7 +171,7 @@ export function inspect(ctx, args) {
     stockCount: row.seeds.length,
     stock: row.seeds
       .slice(offset, offset + limit)
-      .map((s) => ({ id: k.id + '-' + s, freeInStudio: free.has(k.id + '-' + s) })),
+      .map((s) => ({ id: k.id + '-' + s, free: free.has(k.id + '-' + s) })),
     nextOffset: offset + limit < row.seeds.length ? offset + limit : null,
     ...(!shelf.missingArt.includes(k.id)
       ? {
@@ -219,108 +179,17 @@ export function inspect(ctx, args) {
           thumbnailNote: 'Kind contact sheet. Open preview for the exact stock model.',
         }
       : {}),
-    ...(direct(k)
-      ? {
-          constraints: constraints(row),
-          variantNote: provisioned(ctx)
-            ? 'Use kind, a new seed and at most three listed choices. Custom generation requires a commercial token.'
-            : 'Agents cannot export new designs yet. Use newDesign to make one the user opens in the Studio.',
-        }
-      : { variantNote: 'Open the preview in Asset Studio. This type needs a specialist exporter.' }),
+    ...(direct(k) ? { choices: row.options } : {}),
     ...(/^[a-z]+$/.test(k.id) && direct(k)
       ? {
           newDesign: {
             link: SITE + '/asset-studio/?mode=standard#item-' + k.id + '-{seed}',
-            note: 'Replace {seed} with 1 to 16 lowercase letters or digits. Each new seed is a new design, made when the user opens the link. They can change it and download it there. The Studio checks the license.',
+            note: 'Replace {seed} with 1 to 16 lowercase letters or digits. Each new seed is a new design, made when the user opens the link. They can change it there, and download it with the license.',
           },
         }
       : {}),
-    ...(isSample(item.id)
-      ? { sample: { glb: publicMeta(samples[item.id].glb), rbxmx: publicMeta(samples[item.id].rbxmx) } }
-      : {}),
+    ...(item.access === 'free' ? { files: Object.fromEntries(item.formats.map((f) => [f, meta(item.id, f)])) } : {}),
     ...(k.credit ? { additionalCredit: k.credit } : {}),
-    roblox: direct(k)
-      ? {
-          staticPose: true,
-          defaults,
-          preview: SITE + '/asset-studio/?mode=roblox#item-' + item.id,
-        }
-      : null,
+    ...(direct(k) ? { robloxPreview: SITE + '/asset-studio/?mode=roblox#item-' + item.id } : {}),
   };
-}
-export function publicMeta(item) {
-  const { packed, digest, ...safe } = item;
-  return safe;
-}
-function settings(args) {
-  if (!formats.includes(args.format)) invalid('Format must be glb or rbxmx.');
-  if (args.format === 'glb' && args.roblox !== undefined) invalid('Roblox settings require rbxmx.');
-  if (args.roblox === undefined) return {};
-  fields(args.roblox, ['density', 'scalePercent', 'colors', 'collision']);
-  const { density, scalePercent, colors, collision } = args.roblox;
-  if (
-    density !== undefined &&
-    (typeof density !== 'number' ||
-      !Number.isFinite(density) ||
-      density < 1 ||
-      density > 40 ||
-      Number(density.toFixed(2)) !== density)
-  )
-    invalid('Use 1–40 cells per meter, up to two decimals.');
-  if (colors !== undefined && ![8, 16, 32, 64].includes(colors)) invalid('Choose 8, 16, 32 or 64 colors.');
-  if (collision !== undefined && !['off', 'box', 'areas'].includes(collision))
-    invalid('Choose off, box or areas.');
-  return {
-    roblox: {
-      density: density ?? defaults.density,
-      scalePercent: count(scalePercent, 25, 400, defaults.scalePercent),
-      colors: colors ?? defaults.colors,
-      collision: collision ?? defaults.collision,
-    },
-  };
-}
-export async function plan(ctx, args, grant, generate = false) {
-  fields(args, generate ? ['kind', 'seed', 'constraints', 'format', 'roblox'] : ['id', 'format', 'roblox']);
-  const options = settings(args);
-  if (generate) {
-    requireGrant(grant, ctx);
-    if (
-      typeof args.kind !== 'string' ||
-      !kindId.test(args.kind) ||
-      typeof args.seed !== 'string' ||
-      !/^[a-z0-9]{1,16}$/.test(args.seed)
-    )
-      invalid('Provide a kind and a 1–16 character lowercase alphanumeric seed.');
-    const c = catalog(),
-      row = c.kinds.get(args.kind);
-    if (!row || !direct(row.k)) stop(422, 'studio_only', 'That model type needs the Studio exporter.');
-    const choices = constraints(row),
-      locks = {};
-    if (args.constraints !== undefined) {
-      if (!object(args.constraints) || Object.keys(args.constraints).length > 3)
-        invalid('Choose at most three constraints from inspect.');
-      for (const key of Object.keys(args.constraints).sort()) {
-        if (!own(choices, key) || !choices[key].includes(args.constraints[key]))
-          invalid('Use only the exact constraint choices returned by inspect.');
-        locks[key] = args.constraints[key];
-      }
-    }
-    return { kind: row.k.id, seed: args.seed, constraints: locks, format: args.format, ...options };
-  }
-  if (typeof args.id !== 'string' || !stockId.test(args.id)) invalid('Use a stock ID from search.');
-  if (isSample(args.id) && args.roblox === undefined)
-    return { id: args.id, format: args.format, sample: true };
-  requireGrant(grant, ctx);
-  const { row, seed } = lookup(catalog(), args.id);
-  if (!direct(row.k)) stop(422, 'studio_only', 'Open the preview in Asset Studio for this type.');
-  const job = { id: args.id, kind: row.k.id, seed, format: args.format, ...options };
-  // Clients may serialize every default. This is still a licensed request,
-  // but the approved sample already contains precisely this stock grid.
-  if (
-    isSample(args.id) &&
-    options.roblox &&
-    Object.keys(defaults).every((key) => options.roblox[key] === defaults[key])
-  )
-    job.sample = true;
-  return job;
 }

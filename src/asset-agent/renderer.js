@@ -1,6 +1,5 @@
-// Executed only inside a short-lived, authorized Browser Run document.
-// Keep imports in this constant module native to the deployed Studio. No user
-// scripts, source URLs, renderer selectors or executable recipe data.
+// The Studio's own exporter, run by free.mjs in a headless browser on the maker's computer to write the free files.
+// Nothing on the site runs it.
 export const MODULE = String.raw`
 import { mountRoblox } from '/asset-studio/voxel/startup.js';
 import { readSettings } from '/asset-studio/voxel/mode.js';
@@ -53,7 +52,7 @@ async function make(app, recipe, withFile) {
 }
 
 // The generator's initial, unposed mesh packet is the standing pose used
-// by the cart. Browser Run Quick Actions have no WebGL. Reproduce the
+// by the cart. This page needs no WebGL. Reproduce the
 // source data that Studio passes to rasterWorld without creating a canvas
 // renderer. Unsupported materials/sidecars stay in Studio.
 function source({ data, it }) {
@@ -199,7 +198,7 @@ async function record(app, model, recipe) {
     const result = merge(cells, settings.limit),
       info = exportInfo(result, settings);
     if (info.invalid || info.total > 6500) fail('too_complex');
-    const readme = await fileActions(app, () => true, { credit: kind.credit }).readme('commercial');
+    const readme = await fileActions(app, () => true, { credit: kind.credit }).readme('free');
     raw = new Uint8Array(
       await modelFile(result, {
         name: title,
@@ -231,7 +230,7 @@ async function run() {
   if (!Array.isArray(recipes) || recipes.length < 1 || recipes.length > 3) fail('input');
   const hashes = JSON.parse(document.getElementById('grug-release').textContent);
   // Only the catalog and optional stock rows are required by a renderer.
-  // Studio itself was loaded with subresource integrity. Feed the same verified
+  // Feed the same verified
   // bytes to its native loader instead of downloading and parsing them twice.
   if (!globalThis.GrugStudio?.mount) fail('stale_catalog');
   const inputs = new Map();
