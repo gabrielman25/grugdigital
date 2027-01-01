@@ -45,7 +45,7 @@
     }
   }
   function zone() {   // where the words are: models fade out before they reach them
-    const r = stage.getBoundingClientRect(), b = [chest, ...mid.querySelectorAll('#n,#h,#p,#go,#note')].map((e) => e.getBoundingClientRect()).filter((q) => q.width);
+    const r = stage.getBoundingClientRect(), b = [chest, ...mid.querySelectorAll('#n,#h,#p,#go,#note,#terms')].map((e) => e.getBoundingClientRect()).filter((q) => q.width);
     clear = b.map((q) => [q.left - r.left, q.top - r.top, q.right - r.left, q.bottom - r.top]);
   }
   function draw(now) {
@@ -92,10 +92,11 @@
     if (calm) return lid(11);
     for (let f = 1; f < 12; f++) { lid(f); await wait(38); }
   }
-  function say({ n = '', h, p, go: label, icon, href, note }) {
+  function say({ n = '', h, p, go: label, icon, href, note, terms }) {
     $('#n').textContent = n; $('#h').textContent = h; $('#p').textContent = p;
     const b = $('#go'), i = document.createElement('i'); i.dataset.gIcon = icon; b.href = href; b.replaceChildren(i, label);
     $('#note').textContent = note || '';
+    $('#terms').hidden = !terms;
     for (const e of [$('.un-say'), b, ...(note ? [$('#note')] : [])]) { e.hidden = false; e.classList.add('un-in'); }
     window.GRUG?.hydrate?.(b);
   }
@@ -111,7 +112,7 @@
       addEventListener('pointerdown', () => { skip = true; }, { once: true });
       await Promise.all([wait(650), pics]);
       say({ n: '0', h: 'models unlocked', p: 'Use them free in your game for Asmongold’s AI Game Jam.', go: 'Open the Asset Studio', icon: 'arrow_right', href: '/asset-studio/',
-        note: got === 'paid' ? 'You already have the license here, so nothing changes.' : `Everything stays open in this browser through ${until}.` });
+        note: got === 'paid' ? 'You already have the license here, so nothing changes.' : `Everything stays open in this browser through ${until}.`, terms: got === 'open' });
       zone(); lay(); count();   // the words have their place before the models are aimed around them
       start = performance.now() + 220; if (skip) start = -1e9; go(); openLid();
       return;
