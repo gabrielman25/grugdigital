@@ -5,7 +5,7 @@
   const claim = $('#claim'), bar = $('.jk-bar'), calm = matchMedia('(prefers-reduced-motion:reduce)');
   const over = () => Date.now() >= Date.parse(document.body.dataset.ends);
 
-  for (const a of all('[data-claim]')) { a.href = claim.href; a.rel = 'noopener'; }
+  for (const a of all('[data-claim]')) { a.setAttribute('href', claim.getAttribute('href')); a.rel = 'noopener'; }
 
   function end() {
     document.body.classList.add('is-over');
