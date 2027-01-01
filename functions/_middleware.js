@@ -18,6 +18,7 @@
    (GUEST: the shop's website and its stamp card) get no bar at all. */
 
 import APPS from '../static/grug/store/apps.mjs';
+import { discovery } from '../src/asset-agent/connect.js';
 
 const LEGACY_ORIGIN = 'https://legacy.grugdigital.pages.dev';
 
@@ -61,6 +62,13 @@ export async function onRequest(ctx) {
   // The agent API owns its responses, including 404s. Never forward its
   // credentials to legacy or inject the phone shell into a render document.
   if (/^\/api\/asset-studio(?:\/|$)/.test(url.pathname)) return next();
+  // Where an AI app finds the sign-in page for license owners (src/asset-agent/connect.js). Nothing until that is switched on.
+  if (url.pathname.startsWith('/.well-known/oauth-')) {
+    const doc = discovery(ctx, url.pathname);
+    if (doc) return doc;
+  }
+  // The sign-in page itself opens from an app, in a window of its own: no phone app around it, no link under it.
+  if (url.pathname === '/agents/asset-studio/connect/') return next();
   // These modules are bundled into the Worker. The public site needs only
   // the setup page, skill, docs and six designated sample files.
   if (/^\/src\/asset-agent(?:\/|$)/.test(url.pathname)) {

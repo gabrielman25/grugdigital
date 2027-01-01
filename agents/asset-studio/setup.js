@@ -3,53 +3,59 @@
   const $ = (id) => document.getElementById(id);
   const api = '/api/asset-studio/v1/';
   const mcp = 'https://grugdigital.com' + api + 'mcp';
-  const json = (key, paid) => {
-    const grug = key === 'gemini' ? { httpUrl: mcp } : key === 'cursor' ? { url: mcp } : { type: 'http', url: mcp };
-    if (paid)
-      grug.headers = {
-        Authorization: 'Bearer $' + (key === 'cursor' ? '{env:GRUG_AGENT_TOKEN}' : '{GRUG_AGENT_TOKEN}'),
-      };
-    return paid
-      ? JSON.stringify({ mcpServers: { grug } }, null, 2)
-      : '{\n  "mcpServers": {\n    "grug": { "url": "' + mcp + '" }\n  }\n}';
-  };
+  // License owners use another address: there the app opens Grug's page (connect/) and they type their code on it.
+  const own = 'https://grugdigital.com' + api + 'licensed';
+  const json = (url) => '{\n  "mcpServers": {\n    "grug": { "url": "' + url + '" }\n  }\n}';
   // What to paste into an app that can change its own settings. Plain on purpose: it says who we are, the address and
   // nothing else to do, and the AI asks first. Careful agents turn down pasted text that reads like a trick.
   // Given to two fresh agents on January 1, 2027, as Codex and as Cursor: both showed the change, asked, and wrote the right setting.
-  const prompt = (where) =>
-    'Please add Grug Digital’s 3D models to ' + where + '. It’s a remote MCP server that finds models and gets me files or links (Streamable HTTP, no sign-in): ' + mcp +
-    '\nCall it grug, for all my projects, and keep any servers I have. Show me the change and ask before you make it. Then tell me if I need to restart.';
+  const prompt = (where, paid) =>
+    'Please add Grug Digital’s 3D models to ' + where + '. It’s a remote MCP server that finds models and gets me files or links (Streamable HTTP, ' + (paid ? 'I sign in on their page' : 'no sign-in') + '): ' + (paid ? own : mcp) +
+    '\nCall it grug, for all my projects, and keep any ' + (paid ? 'other ' : '') + 'servers I have. Show me the change and ask before you make it. Then tell me if I need to restart.';
   const terminal = 'Paste this in your terminal',
     chat = 'Paste this in a new chat',
     where = 'Terminal on a Mac, PowerShell on Windows. ';
   // For each AI, in its app and in a terminal: the heading, what to paste (null: the three clicks) and what comes after.
-  // The commands were tried with Claude Code 2.1, Codex 0.180 and Gemini CLI on January 1, 2027. Claude's three clicks
-  // (claude.com/docs/connectors/custom/add-unlisted) and Cursor's file are from their docs of that week.
+  // paid is the same for a license owner. The commands were tried with Claude Code 2.1, Codex 0.180 and Gemini CLI on
+  // January 1, 2027. Claude's three clicks (claude.com/docs/connectors/custom/add-unlisted), Codex's Authenticate button
+  // (learn.chatgpt.com/docs/extend/mcp) and Cursor's file are from their docs of that week.
   const clients = {
     claude: {
       app: ['Add Grug in Claude', null, 'In the Claude app it’s under Customize, then Connectors. Free plans can add one.'],
       terminal: [terminal, 'claude mcp add --scope user --transport http grug ' + mcp, 'For Claude Code. ' + where + 'Then restart it.'],
-      paid: ['Put this in .mcp.json', () => json('claude', true), 'The file goes in your project. Then restart Claude Code and say yes to grug.'],
+      paid: {
+        app: ['Add Grug in Claude', null, 'Then Grug’s page opens for your code. Have the free one already? Remove it first.'],
+        terminal: [terminal, 'claude mcp add --scope user --transport http grug ' + own, 'For Claude Code. Then type /mcp in it, pick grug and sign in.'],
+      },
     },
     codex: {
       app: [chat, prompt('Codex'), 'Say yes when it asks, then restart the app.'],
       terminal: [terminal, 'codex mcp add grug --url ' + mcp, where + 'Then restart Codex.'],
-      paid: [terminal, 'codex mcp add grug --url ' + mcp + ' --bearer-token-env-var GRUG_AGENT_TOKEN', where + 'Then restart Codex.'],
+      paid: {
+        app: [chat, prompt('Codex', true), 'Restart the app. Then open Settings, MCP servers and press Authenticate next to grug.'],
+        terminal: [terminal, 'codex mcp add grug --url ' + own, where + 'Grug’s page opens for your code.'],
+      },
     },
     gemini: {
       terminal: [terminal, 'gemini mcp add --scope user --transport http grug ' + mcp, where + 'Then restart Gemini CLI.'],
-      paid: ['Put this in ~/.gemini/settings.json', () => json('gemini', true), 'Then restart Gemini CLI.'],
+      paid: { terminal: [terminal, 'gemini mcp add --scope user --transport http grug ' + own, 'Then open Gemini CLI and type /mcp auth grug.'] },
     },
     cursor: {
       app: [chat, prompt('Cursor'), 'Say yes when it asks, then restart Cursor.'],
-      terminal: ['Put this in ~/.cursor/mcp.json', () => json('cursor'), 'Then restart Cursor.'],
-      paid: ['Put this in ~/.cursor/mcp.json', () => json('cursor', true), 'Then restart Cursor.'],
+      terminal: ['Put this in ~/.cursor/mcp.json', json(mcp), 'Then restart Cursor.'],
+      paid: {
+        app: [chat, prompt('Cursor', true), 'Restart Cursor. Then open Customize and sign in to grug.'],
+        terminal: ['Put this in ~/.cursor/mcp.json', json(own), 'Restart Cursor. Then open Customize and sign in to grug.'],
+      },
       by: 'Settings file',
     },
     other: {
       app: [chat, prompt('this app'), 'Works if your AI can change its own settings. If not, use the address.'],
       terminal: ['Add this address', mcp, 'As a remote MCP server (Streamable HTTP), with no sign-in.'],
-      paid: ['Add this address', mcp, 'As a remote MCP server (Streamable HTTP), with your token as the bearer token.'],
+      paid: {
+        app: [chat, prompt('this app', true), 'Works if your AI can change its own settings. If not, use the address.'],
+        terminal: ['Add this address', own, 'As a remote MCP server (Streamable HTTP) that signs in with OAuth.'],
+      },
       by: 'Address',
     },
   };
@@ -87,17 +93,21 @@
   function configuration() {
     const paid = licensed && $('paid').checked;
     const c = clients[client];
-    const [title, text, hint] = paid ? c.paid : c[way] || c.terminal;
+    const from = paid ? c.paid : c;
+    const [title, text, hint] = from[way] || from.terminal;
     $('where').textContent = title;
-    $('config').textContent = typeof text === 'function' ? text() : text || '';
-    $('paste').classList.toggle('chat', !paid && way === 'app' && !!c.app);
+    $('config').textContent = text || '';
+    $('paste').classList.toggle('chat', way === 'app' && !!c.app);
+    $('signin').textContent = paid ? 'Sign in now' : 'No sign-in';
+    $('signin-say').textContent = 'Pick ' + (paid ? 'Sign in now' : 'No sign-in') + ', then Add';
     $('clicks').hidden = text !== null;
     $('paste').hidden = text === null;
-    $('ways').hidden = paid || !c.app;
+    $('ways').hidden = !c.app;
     $('ways').lastElementChild.textContent = c.by || 'Terminal';
     press('ways', 'way', way);
     $('hint').textContent = hint;
-    $('env').hidden = !paid;
+    $('mine-hint').hidden = !paid;
+    $('free-hint').hidden = paid;
     press('clients', 'client', client);
     $('feedback').textContent = '';
   }
@@ -173,14 +183,14 @@
     });
   }
   copy('copy-config', () => $('config').textContent);
-  copy('copy-address', () => mcp);
+  copy('copy-address', () => (licensed && $('paid').checked ? own : mcp));
   copy('copy-prompt', () => $('example').textContent);
   copy('copy-token', () => $('new-token').value, 'token-feedback');
 
   async function request(path, body, token) {
     const r = await fetch(api + path, {
       method: body === undefined ? 'GET' : 'POST',
-      credentials: 'omit',
+      credentials: path.startsWith('connect/') ? 'same-origin' : 'omit',
       redirect: 'error',
       cache: 'no-store',
       referrerPolicy: 'no-referrer',
@@ -229,23 +239,74 @@
     $('get-token').disabled = true;
   });
   const sheet = $('license');
+  // The apps this browser connected a license to. Each can be ended here; each ends by itself after 30 days.
+  const mine = $('mine');
+  async function connections() {
+    if (!mine.open) mine.showModal();
+    $('mine-list').replaceChildren();
+    note('mine-say', 'Looking…');
+    try {
+      const { connections: list } = await request('connect/connections', {});
+      note('mine-say', list.length ? '' : 'Nothing is connected from this browser.');
+      $('mine-list').replaceChildren(
+        ...list.map((c) => {
+          const li = document.createElement('li'),
+            b = document.createElement('b'),
+            until = document.createElement('span'),
+            end = document.createElement('button');
+          b.textContent = c.app;
+          until.textContent = 'Until ' + expiry(c.expiresAt);
+          end.type = 'button';
+          end.className = 'g-btn g-btn--sm';
+          end.textContent = 'End';
+          end.setAttribute('aria-label', 'End ' + c.app);
+          end.addEventListener('click', async () => {
+            end.disabled = true;
+            try {
+              await request('connect/end', { id: c.id });
+            } catch (e) {
+              if (e.status !== 404) {
+                end.disabled = false;
+                return note('mine-say', 'That didn’t work. Try again in a minute.', true);
+              }
+            }
+            end.remove();
+            until.textContent = 'Ended';
+          });
+          li.append(b, until, end);
+          return li;
+        })
+      );
+    } catch {
+      note('mine-say', 'This isn’t answering right now. Try again in a minute.', true);
+    }
+  }
+  $('open-mine').addEventListener('click', connections);
+  $('close-mine').addEventListener('click', () => mine.close());
+  mine.addEventListener('click', (e) => e.target === mine && mine.close());
+  mine.addEventListener('close', clean);
+  function clean() {
+    if (/^#(license|token|connections)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  }
   // Everything about licenses stays away until this site can check them for an AI (status: redemptionAvailable).
+  // #license shows a license owner's steps, #connections what is connected, #token the token for scripts (API.md).
   function openLicense() {
-    if (location.hash !== '#license') return;
+    const to = /^#(license|token|connections)$/.exec(location.hash)?.[1];
+    if (!to) return;
     $('nolicense').hidden = licensed;
     if (!licensed) return;
     $('paid').checked = true;
     configuration();
-    if (!sheet.open) sheet.showModal();
+    if (to === 'token' && !sheet.open) sheet.showModal();
+    if (to === 'connections') connections();
   }
   addEventListener('hashchange', openLicense);
-  $('open-license').addEventListener('click', () => sheet.showModal());
   $('close-license').addEventListener('click', () => sheet.close());
   sheet.addEventListener('click', (e) => e.target === sheet && sheet.close());
   sheet.addEventListener('close', () => {
     $('code').value = '';
     $('existing').value = '';
-    if (location.hash === '#license') history.replaceState(null, '', location.pathname + location.search);
+    clean();
   });
   $('claim').addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -290,7 +351,7 @@
   const validToken = () => /^gruga_[a-f0-9]{64}$/.test($('existing').value.trim());
   function requireToken() {
     if (validToken()) return true;
-    note('verification', 'Enter an agent token here. Enter a license code under Connect a license.', true);
+    note('verification', 'Enter an agent token here. Enter a license code under Get a token.', true);
     $('existing').focus();
     return false;
   }
@@ -368,7 +429,7 @@
       note(
         'availability',
         status.renderingConfigured
-          ? 'New models share a limit of six jobs a day. Models made today and the free ones don’t count.'
+          ? 'New models share a limit of ' + status.newModelsPerDay + ' a day. Models made today and the free ones don’t count.'
           : 'New models are off right now. The free ones still work.'
       );
       configuration();

@@ -1,0 +1,24 @@
+/* Connect your license: one card, one box, one button. One screen on every device. */
+*{box-sizing:border-box}
+[hidden],.bad:empty{display:none!important}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:var(--g-bg)}
+main{width:100%;max-width:31rem;padding:1rem}
+h1,p{margin:0}
+.logo{display:flex;justify-content:center;padding-bottom:1rem}
+.card{border-radius:var(--g-r-2xl);overflow:hidden;background:var(--g-white)}
+.art{position:relative;display:grid;grid-template-columns:1fr 1fr}
+.art img{display:block;width:100%;height:auto;aspect-ratio:1.4;object-fit:cover}
+.join{position:absolute;inset:0;margin:auto;width:3.5rem;height:3.5rem;display:grid;place-items:center;border-radius:50%;background:var(--g-white);color:var(--g-ink);font-size:1.5rem}
+.in,form{display:flex;flex-direction:column;gap:.8rem}
+.in{padding:1.4rem 1.5rem 1.5rem}
+h1{font-weight:900;font-size:2rem;line-height:1;letter-spacing:-.04em}
+#say{font-weight:600;font-size:1.08rem;line-height:1.35}
+label{font-weight:750}
+input{width:100%;min-height:3.4rem;padding:.6rem .9rem;border:2px solid var(--g-line);border-radius:var(--g-r-lg);background:var(--g-white);color:inherit;font:700 1.15rem var(--g-font-mono);letter-spacing:.03em;text-transform:uppercase}
+input::placeholder{color:var(--g-text-3,#8a817b);font-weight:500}
+.bad{color:var(--g-orange-deep);font-weight:650;line-height:1.35}
+.g-btn{width:100%;min-height:3.4rem;justify-content:center;font-size:1.15rem}
+.note{font-size:.95rem;line-height:1.35;color:var(--g-text-2)}
+.links{display:flex;justify-content:space-between;gap:1rem;font-weight:700}
+.links a{display:inline-flex;align-items:center;min-height:2.75rem;color:inherit}
+@media (max-height:740px){.art img{aspect-ratio:2}.logo{padding-bottom:.7rem}.in{padding-block:1.1rem}.in,form{gap:.6rem}}

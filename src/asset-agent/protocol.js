@@ -68,7 +68,7 @@ const tools = [
   [
     'download',
     'Get stock model',
-    'Get a file link, SHA-256 and native metadata. GLB for game engines, RBXMX for editable static Roblox Parts. Licensed links need the same bearer and expire in 10 minutes. Keep the README and follow its credit terms.',
+    'Get a file link, SHA-256 and native metadata. GLB for game engines, RBXMX for editable static Roblox Parts. A licensed link needs the same bearer, or works one time by itself when auth is one-time, and expires in 10 minutes. Keep the README and follow its credit terms.',
     stock,
   ],
   [
@@ -117,7 +117,7 @@ const modern = '2026-07-28',
   protocolKey = 'io.modelcontextprotocol/protocolVersion';
 const serverInfo = { name: 'grug-asset-studio', version: '1.0.0', websiteUrl: SETUP };
 const instructions =
-  'Call grug_status first. Keep credentials in the client environment. Search and inspect before requesting files. Save files into the project for the user. If you cannot save files, give the user the file url from grug_download: free samples open in any browser. Free samples are non-commercial. For a model you cannot save, give the user its preview link, or newDesign links from inspect when they want something new. For licensed exports, use the same bearer on grugdigital.com only, keep the README and include the required visible credit.';
+  'Call grug_status first. Keep credentials in the client environment. Search and inspect before requesting files. Save files into the project for the user. If you cannot save files, give the user the file url from grug_download: free samples open in any browser. Free samples are non-commercial. For a model you cannot save, give the user its preview link, or newDesign links from inspect when they want something new. For licensed exports, use the same bearer on grugdigital.com only. When auth is one-time, open the link once to save the file, or give it to the user to click: no bearer is needed. Keep the README and include the required visible credit.';
 const capabilities = { tools: { listChanged: false } };
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const rpc = (id, result) => json({ jsonrpc: '2.0', id, result });

@@ -12,9 +12,11 @@ import {
   bounded,
   bytes64,
   encoder,
+  id as random,
   privateHeaders,
 } from './common.js';
-import { active, requireGrant, mac, equal } from './access.js';
+import { active, requireGrant, requireSetup, mac, equal } from './access.js';
+import { ownerOf } from './connect.js';
 import { plan, VERSION, samples, publicMeta, isSample } from './catalog.js';
 import { render } from './browser.js';
 
@@ -59,6 +61,14 @@ async function link(ctx, grant, file, expires) {
   if (!grant) return { url: url + file, auth: 'none' };
   const until = Math.min(grant.expires, expires, now() + 600);
   if (until <= now()) stop(410, 'expired', 'Request a fresh download.');
+  if (grant.connection) {
+    // An app keeps its pass to itself, so neither the person nor the AI can send it along: this link opens one time.
+    const ticket = random();
+    await ctx.env.GRUG_AGENT_DB.prepare('INSERT INTO agent_links (digest,connection,file,expires) VALUES (?,?,?,?)')
+      .bind(await mac(ctx, 'link', ticket), grant.connection, file, until)
+      .run();
+    return { url: url + 'once/' + ticket + '/' + file, auth: 'one-time', expiresAt: iso(until) };
+  }
   return {
     url: url + 'licensed/' + file + '?until=' + until + '&proof=' + (await proof(ctx, grant, file, until)),
     auth: 'same-bearer',
@@ -160,11 +170,37 @@ function response(bytes, format, meta, commercial) {
     },
   });
 }
+async function opened(ctx, ticket, name) {
+  requireSetup(ctx);
+  const db = ctx.env.GRUG_AGENT_DB,
+    digest = await mac(ctx, 'link', ticket);
+  const first = await db
+    .prepare('UPDATE agent_links SET used=1 WHERE digest=? AND file=? AND used=0 AND expires>? RETURNING connection')
+    .bind(digest, name, now())
+    .first();
+  if (first) return active(ctx, { digest: 'c:' + first.connection });
+  // After that it only opens again in the browser that made the connection.
+  const owner = await ownerOf(ctx);
+  const again =
+    owner &&
+    (await db
+      .prepare('SELECT c.id FROM agent_links l JOIN agent_connections c ON c.id=l.connection WHERE l.digest=? AND l.file=? AND l.expires>? AND c.owner=?')
+      .bind(digest, name, now(), owner)
+      .first());
+  if (!again) stop(410, 'expired', 'This link works one time, for 10 minutes. Ask your AI for the model again.');
+  return active(ctx, { digest: 'c:' + again.id });
+}
 export async function file(ctx, grant, path, url) {
+  const once = /^files\/once\/([a-f0-9]{64})\/([A-Za-z0-9-]{1,80}\.(?:glb|rbxmx))$/.exec(path);
+  if (once) {
+    if (url.search) invalid();
+    grant = await opened(ctx, once[1], once[2]);
+    path = 'files/licensed/' + once[2];
+  }
   const m = /^files\/(licensed\/)?([a-z0-9]{1,32}-[A-Za-z0-9]{1,32}|[a-f0-9]{64})\.(glb|rbxmx)$/.exec(path);
   if (!m) stop(404, 'not_found', 'No such download.');
   const [, paid, key, format] = m;
-  if (paid) {
+  if (paid && !once) {
     requireGrant(grant);
     const until = url.searchParams.get('until'),
       check = url.searchParams.get('proof');
@@ -176,7 +212,7 @@ export async function file(ctx, grant, path, url) {
     )
       stop(403, 'invalid_link', 'Request a new link with the same access token.');
     if (+until <= now() || +until > grant.expires) stop(410, 'expired', 'Request a fresh download link.');
-  } else if (url.search) invalid();
+  } else if (!once && url.search) invalid();
   if (isSample(key)) {
     const data = await sampleBytes(ctx, key, format, !!paid);
     const meta = publicMeta(samples[key][format]);

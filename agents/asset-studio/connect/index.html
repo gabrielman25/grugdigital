@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <title>Connect your license · Grug Digital</title>
+  <link rel="icon" href="/static/grug/logo-tile.svg">
+  <link rel="stylesheet" href="/static/grug/grug.css">
+  <link rel="stylesheet" href="./connect.css?v=1">
+  <script src="/static/grug/grug.js" defer></script>
+  <script src="./connect.js?v=1" defer></script>
+</head>
+<body class="g-root">
+  <!-- An AI app opens this page when its person wants to use their license (src/asset-agent/connect.js). The code is typed
+       here and nowhere else. It opens in a window of its own, so it has no menu and no phone app around it. -->
+  <main>
+    <p class="logo"><span data-g-logo="lockup"></span></p>
+    <section class="card" aria-labelledby="h">
+      <div class="art" aria-hidden="true">
+        <img id="pic" src="../pics/ai-other.webp" width="280" height="200" alt="">
+        <img src="../pics/new-small.webp" width="280" height="200" alt="">
+        <span class="join"><i data-g-icon="link"></i></span>
+      </div>
+      <div class="in">
+        <h1 id="h">Connect your AI</h1>
+        <p id="say" role="status">One moment…</p>
+        <form id="form" autocomplete="off" hidden>
+          <label for="code">The code from your key file</label>
+          <input id="code" name="code" maxlength="64" placeholder="GRUG-XXXX-XXXX-XXXX" required autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-describedby="bad">
+          <p class="bad" id="bad" role="alert"></p>
+          <button class="g-btn g-btn--brand" type="submit" id="go">Connect</button>
+          <p class="note">Only go on if you just started this in <b id="from"></b>. <span id="where"></span></p>
+          <p class="links"><a href="/asset-studio/#cart" target="_blank" rel="noopener">Get a license, $40 once</a><a id="no" href="#">Cancel</a></p>
+        </form>
+        <p class="links" id="home" hidden><a href="/agents/asset-studio/">How to connect</a></p>
+      </div>
+    </section>
+  </main>
+  <noscript><p class="logo">This page needs JavaScript.</p></noscript>
+</body>
+</html>

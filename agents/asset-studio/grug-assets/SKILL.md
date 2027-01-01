@@ -35,7 +35,7 @@ A seed has 1–16 lowercase letters or digits. Choose at most three values exact
 
 ## Save real files
 
-A successful tool result contains compact JSON, sometimes in its first text block. For a batch use `files` in request order. Download the bytes to the local project now, before a licensed link expires. Request only the exact `https://grugdigital.com/api/asset-studio/v1/files/` paths. Reject redirects. For `auth: "same-bearer"` send the same bearer header, never a URL token. Verify byte count and SHA-256. Keep the supplied README beside the files. Do not commit download links.
+A successful tool result contains compact JSON, sometimes in its first text block. For a batch use `files` in request order. Download the bytes to the local project now, before a licensed link expires. Request only the exact `https://grugdigital.com/api/asset-studio/v1/files/` paths. Reject redirects. For `auth: "one-time"` fetch the link once, with no header. For `auth: "same-bearer"` send the same bearer header, never a URL token. Verify byte count and SHA-256. Keep the supplied README beside the files. Do not commit download links.
 
 Use this example with Node 20+ and the validated JSON object returned by a tool. For REST use the lines following the function. Adapt only the recipe and a new output directory to the project. Use a private process, avoid shell tracing and do not overwrite existing work.
 
@@ -60,15 +60,15 @@ async function save(result, folder) {
   const notices = new Set(), names = new Set()
   for (const file of files) {
     const u = new URL(file.url)
-    const paid = file.auth === 'same-bearer'
+    const bearer = file.auth === 'same-bearer', paid = bearer || file.auth === 'one-time'
     if (u.origin !== site || u.username || u.password ||
         !u.pathname.startsWith('/api/asset-studio/v1/files/') ||
         !/^[a-zA-Z0-9_-]{1,140}\.(glb|rbxmx)$/.test(file.name) ||
-        !['same-bearer', 'none'].includes(file.auth) || (paid && !token))
+        !['same-bearer', 'one-time', 'none'].includes(file.auth) || (bearer && !token))
       throw Error('Check origin, name and authorization')
     const notice = site + '/asset-studio/' + (paid ? 'zip' : 'free') + '-readme.md'
     if (file.readme !== notice) throw Error('Check terms')
-    const r = await get(u, { headers: paid ? headers : {} })
+    const r = await get(u, { headers: bearer ? headers : {} })
     const bytes = Buffer.from(await r.arrayBuffer())
     if (bytes.length !== file.bytes || createHash('sha256').update(bytes).digest('hex') !== file.sha256)
       throw Error('File verification failed')
