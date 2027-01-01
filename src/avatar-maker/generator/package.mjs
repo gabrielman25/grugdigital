@@ -64,6 +64,11 @@ export function describe(r){
     top:r.top?.name||null,bottom:r.bottom?.name||null
   };
 }
+/* unlocked with the jam kit's free code (src/jam-kit): its license goes in the README */
+function jamTerms(){
+  let code='';try{code=JSON.parse(localStorage.getItem('grug.packshack.license.v1')).code}catch{}
+  const jam=globalThis.PackCodes?.jam;return jam&&String(code).startsWith('JAM')?['','LICENSE: the jam kit',jam.terms,'The image: https://grugdigital.com/static/pack-shack/jam/'+jam.image,'Any other project needs the commercial license: https://polysw.itch.io/pack-shack-license']:[];
+}
 function instructions(rigs,clothed){
   return ['Grug Avatar Maker','https://grugdigital.com/avatar-maker/','',
     'Open a GLB in Blender, Godot or another glTF 2.0 tool. The units correspond to studs. Up is +Y and forward is -Z.',
@@ -75,6 +80,7 @@ function instructions(rigs,clothed){
       'The R6 setup script is only for the rigid Studio Classic file.']:[]),
     ...(rigs.includes('R15')?['','R15 uses the Grug Clothes Kit skeleton and motions adapted from the R6 set. Use the skinned GLB directly in your 3D tools.']:[]),
     '','Fitted meshes and GLB clips may require setup in your target engine. These exports do not include Roblox Marketplace cages or published animations.',
+    ...jamTerms(),
     '','Model tools, original faces and clothing by Grug Digital.',
     'Animation source — Quaternius, Universal Animation Library, CC0.',
     'Your own uploads retain their existing terms. See manifest.json for the included files and clip names.',''].join('\n');
