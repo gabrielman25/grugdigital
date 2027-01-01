@@ -47,3 +47,27 @@ html.pa-tabs body.un{padding-bottom:calc(var(--pa-tab) + var(--pa-in) + env(safe
   .un-do{gap:.3rem .8rem}.un-do .jk-go{flex:1;min-width:0;max-width:none;margin:0;min-height:3.3rem}
   .un-do small{font-size:.85rem}
 }
+
+/* the four kinds of characters: two on each side of the words, a row under them on a smaller window, two by two on a phone */
+.un-people{position:relative;z-index:3;display:grid;gap:1rem}
+.un-people a{display:flex;flex-direction:column;border-radius:1rem;overflow:hidden;background:#24264A;color:var(--cream)!important;text-decoration:none;text-align:center;transition:transform .2s,background .2s}
+.un-people a:hover{background:#34376A;transform:translateY(-3px)}.un-people a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.un-people img{display:block;width:100%;height:auto;aspect-ratio:5/4;object-fit:cover}
+.un-people b{padding:.6rem .4rem .7rem;font-size:1.13rem;line-height:1.15;letter-spacing:-.02em}
+@media(min-width:1181px){
+  .un-people{position:absolute;inset:0;pointer-events:none;padding:0 clamp(1rem,2.6vw,3.5rem);grid-template-columns:repeat(2,min(19.5rem,23vw,calc((100dvh - 15rem)*.5)));justify-content:space-between;align-content:center;gap:1.2rem 0}
+  .un-people a{pointer-events:auto}.un-people a:nth-child(2){grid-area:2/1}.un-people a:nth-child(3){grid-area:1/2}
+  .un-full .un-mid{max-width:calc(100vw - 2*min(19.5rem,23vw) - 9vw)}
+}
+@media(max-width:1180px){
+  .un-full{align-content:center;gap:1.1rem;overflow-y:auto!important}
+  .un-full .un-chest{--w:clamp(6rem,20vh,12rem)}
+  .un-people{width:min(100% - 2.2rem,54rem);grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:760px){
+  .un-full{gap:.9rem}.un-full .un-chest{--w:clamp(4.5rem,15vh,7.5rem)}
+  .un-full .un-say h1{font-size:clamp(2rem,9vw,2.6rem);margin-top:.1em}.un-full .un-say p{margin-top:.5rem;font-size:1.02rem}.un-full .jk-go{margin-top:.8rem}.un-full .un-note{display:none}
+  .un-people{grid-template-columns:1fr 1fr;gap:.6rem}.un-people img{aspect-ratio:16/9;object-position:50% 30%}.un-people b{font-size:.98rem;padding:.4rem .2rem .5rem}
+}
+@media(max-width:760px) and (max-height:700px){.un-full .un-chest{display:none}.un-people img{aspect-ratio:2/1}}
+@media(prefers-reduced-motion:reduce){.un-people a{transition:none}.un-people a:hover{transform:none}}
