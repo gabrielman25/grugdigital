@@ -20,7 +20,7 @@ body.sr{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:tr
 #links{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 18px 18px}
 #links a{display:block;min-width:0;border-radius:16px;overflow:hidden;background:var(--g-surface);color:var(--g-text);text-decoration:none;box-shadow:0 4px 0 #D3D3CE;transition:transform .14s,box-shadow .14s}
 #links a:active{transform:translateY(4px);box-shadow:0 0 0 #D3D3CE}
-#links img{display:block;width:100%;aspect-ratio:2.3;object-fit:cover;object-position:50% 30%}
+#links img{display:block;width:100%;aspect-ratio:2.3;object-fit:cover;object-position:56% 30%}
 #links b{display:block;padding:10px 6px 11px;text-align:center;font:800 14px/1.1 var(--g-font);letter-spacing:-.02em}
 .sr .mk-tiles{gap:10px 8px;align-items:start}
 .sr .thumb{aspect-ratio:3/4;border-radius:14px;background:var(--g-surface)}.sr .thumb :is(img,canvas){object-fit:cover}
@@ -66,7 +66,7 @@ body.pa-short #out{bottom:0}   /* the page is already shorter there, and holds i
  :is(#skins,#poses)>*{flex:0 0 72px}#scenes>*{flex:0 0 132px}
  #poses{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:64px;grid-template-rows:auto auto}#poses .caption,#skins .caption{display:none}
  .kn{min-height:34px}.acts{gap:6px}.acts .mk-btn{padding:0 8px;font-size:13px}#go{bottom:12px;height:50px;font-size:18px;padding:0 22px 0 17px}
- #links{gap:8px;padding:2px 12px 14px}#links a{display:flex;align-items:center;height:48px}#links img{width:64px;height:48px;flex:none;aspect-ratio:auto}#links b{flex:1;padding:0 6px;font-size:13px;line-height:1.05}
+ #links{gap:8px;padding:2px 12px 14px}#links a{display:flex;align-items:center;height:48px}#links img{width:92px;height:48px;flex:none;aspect-ratio:auto}#links b{flex:1;padding:0 6px;font-size:13px;line-height:1.05}
  #p-part:not([hidden])~#links,#p-cam:not([hidden])~#links{display:none}   /* their sliders need the room */
  #stage.near #frame{visibility:hidden}   /* close up for posing: the picture's edge shows in the other tabs */
  #peek{font-size:0;gap:0;padding:0 14px}#bar{gap:10px}
