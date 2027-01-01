@@ -25,20 +25,24 @@
 <meta name="twitter:image" content="https://grugdigital.com/static/og/asmongold-ai-game-jam-guide.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://grugdigital.com/asmongold-ai-game-jam-guide/#article","headline":"Asmongold's AI Game Jam: rules, dates and how to enter","description":"Unofficial cliff notes for Asmongold's AI Game Jam: dates, who can enter, file limits, the trailer rule, prizes and what gets an entry thrown out.","image":["https://grugdigital.com/static/og/asmongold-ai-game-jam-guide.jpg"],"datePublished":"2026-12-31T22:30:00-06:00","dateModified":"2026-12-31T22:30:00-06:00","inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Organization","name":"Grug Digital","url":"https://grugdigital.com/"},"publisher":{"@type":"Organization","@id":"https://grugdigital.com/#org","name":"Grug Digital","url":"https://grugdigital.com/","logo":{"@type":"ImageObject","url":"https://grugdigital.com/static/arcade/grug-digital-logo.png"}},"mainEntityOfPage":"https://grugdigital.com/asmongold-ai-game-jam-guide/","isBasedOn":"https://joinaigamejam.com/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Grug Digital","item":"https://grugdigital.com/"},{"@type":"ListItem","position":2,"name":"AI Game Jam guide","item":"https://grugdigital.com/asmongold-ai-game-jam-guide/"}]}]}</script>
 <link rel="icon" href="/favicon.png">
-<meta name="theme-color" content="#17171A">
+<meta name="theme-color" content="#16172B">
 <link rel="stylesheet" href="/static/grug/grug.css">
 <link rel="stylesheet" href="/static/grug/menu.css">
 <link rel="stylesheet" href="/static/grug/site.css">
 <script src="/static/grug/grug.js" defer></script>
 <script src="/static/grug/menu.js" defer></script>
 <style>
+@font-face{font-family:'Jersey 10';src:url(/asmongold-game-jam/jersey-10.woff2) format('woff2');font-display:swap}
 /* The jam guide: dark and gold, props from our own catalog (static/jam-guide/). Everything below is this page's own. */
 html{scroll-behavior:smooth;scroll-padding-top:5rem}
+/* the jam kit's night and gold (asmongold-game-jam/jam.css), so the two pages read as one */
+.jg{--g-bg:#16172B;--g-surface:#24264A;--g-nav-bg:#16172B;--g-text:#FFF3D6;--g-text-2:#E4DFE6;--g-muted:#CFCBE2;--pix:'Jersey 10',var(--g-font);background:#16172B;color:#FFF3D6}
+.jg main{overflow-x:clip}
 .j-gold{color:var(--g-yellow)}
 .j-col{width:100%;max-width:70rem;margin:0 auto;padding:0 1.25rem}
 .j-hero{overflow:hidden}
 .j-hero .j-col{padding-top:clamp(2rem,5vw,4rem);text-align:center}
-.j-hero h1{margin:0 auto;max-width:15ch;font:900 clamp(2.5rem,7.6vw,5.6rem)/.96 var(--g-font);letter-spacing:var(--g-track-display);text-wrap:balance}
+.j-hero h1{margin:0 auto;max-width:16ch;font:400 clamp(3.6rem,10.4vw,8rem)/.78 var(--pix);letter-spacing:0;text-wrap:balance}
 .j-sub{margin:1.1rem auto 0;max-width:38rem;font-size:var(--g-fs-lg);color:var(--g-text-2)}
 .j-checked{margin:.8rem 0 0;color:var(--g-muted);font-size:var(--g-fs-md)}
 /* the belt: props ride past on a gold floor */
@@ -59,7 +63,7 @@ html{scroll-behavior:smooth;scroll-padding-top:5rem}
 .j-clock{margin-top:1.5rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.75rem 2rem;padding:1.1rem 1.5rem;text-align:center}
 .j-clock b{font-size:var(--g-fs-xl);font-weight:800}
 .j-clock div{display:flex;gap:1.2rem;font-variant-numeric:tabular-nums}
-.j-clock span{display:grid;justify-items:center;min-width:3.4rem;font:900 2.4rem/1 var(--g-font);color:var(--g-yellow)}
+.j-clock span{display:grid;justify-items:center;min-width:3.4rem;font:400 3.4rem/.8 var(--pix);color:var(--g-yellow)}
 .j-clock i{font-style:normal}
 .j-clock small{margin-top:.25rem;font:600 var(--g-fs-sm)/1.2 var(--g-font);color:var(--g-muted)}
 /* the six facts */
@@ -70,14 +74,14 @@ html{scroll-behavior:smooth;scroll-padding-top:5rem}
 .j-fact img{height:9rem;width:auto;max-width:86%;object-fit:contain;transition:transform var(--g-dur-3) var(--g-ease)}
 .j-fact .in{padding:1.1rem 1.3rem 1.4rem}
 .j-fact small{font:700 var(--g-fs-md)/1.2 var(--g-font);color:var(--g-yellow)}
-.j-fact h2{margin:.25rem 0 .5rem;font:900 clamp(1.7rem,2.9vw,2.35rem)/1.02 var(--g-font);letter-spacing:var(--g-track-display)}
+.j-fact h2{margin:.25rem 0 .5rem;font:400 clamp(2.3rem,4vw,3.3rem)/.85 var(--pix);letter-spacing:0}
 .j-fact p{margin:0;text-wrap:pretty;color:var(--g-text-2);line-height:1.45}
 @media (hover:hover){.j-fact:hover{transform:translateY(-.3rem)}.j-fact:hover img{transform:scale(1.06)}}
 /* the sections */
 .j-sec{display:grid;grid-template-columns:15rem minmax(0,1fr);gap:1.5rem 3rem;align-items:start;margin-top:clamp(3.5rem,8vw,6rem)}
 .j-pic{aspect-ratio:1;border-radius:var(--g-r-xl)}
 .j-pic img{width:84%;height:84%;object-fit:contain}
-.j-sec h2{margin:0;font:900 clamp(1.9rem,4.4vw,3rem)/1.02 var(--g-font);letter-spacing:var(--g-track-display)}
+.j-sec h2{margin:0;font:400 clamp(2.9rem,6vw,4.4rem)/.86 var(--pix);letter-spacing:0;color:var(--g-yellow);text-wrap:balance}
 .j-sec h3{margin:1.6rem 0 .6rem;font-size:var(--g-fs-lg);font-weight:800}
 .j-sec p{margin:.8rem 0 0;max-width:40rem;font-size:var(--g-fs-body);line-height:1.55;color:var(--g-text-2)}
 .j-list{list-style:none;margin:1.1rem 0 0;padding:0;display:grid;gap:.75rem;font-size:var(--g-fs-body);line-height:1.45;color:var(--g-text-2)}
@@ -91,30 +95,30 @@ html{scroll-behavior:smooth;scroll-padding-top:5rem}
 .j-two h3{margin:0}
 .j-steps{counter-reset:s;list-style:none;margin:1.3rem 0 0;padding:0;display:grid;gap:.6rem}
 .j-steps li{counter-increment:s;display:grid;grid-template-columns:2.6rem minmax(0,1fr);gap:1rem;align-items:center;padding:.9rem 1.1rem;border-radius:var(--g-r-lg);background:var(--g-surface);line-height:1.45;color:var(--g-text-2)}
-.j-steps li::before{content:counter(s);display:grid;place-items:center;height:2.6rem;border-radius:var(--g-r-md);background:var(--g-yellow);color:var(--g-ink);font:900 1.3rem/1 var(--g-font)}
+.j-steps li::before{content:counter(s);display:grid;place-items:center;height:2.6rem;border-radius:var(--g-r-md);background:var(--g-yellow);color:var(--g-ink);font:400 2rem/1 var(--pix)}
 .j-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin-top:1rem}
 .j-nums div{padding:1rem;border-radius:var(--g-r-lg);background:var(--g-surface)}
-.j-nums b{display:block;font:900 clamp(1.25rem,2.4vw,1.7rem)/1.1 var(--g-font)}
+.j-nums b{display:block;font:400 2.3rem/.9 var(--pix)}
 .j-nums span{display:block;margin-top:.25rem;color:var(--g-muted);line-height:1.3}
 .j-prizes{grid-template-columns:repeat(5,minmax(0,1fr))}
-.j-prizes b{color:var(--g-yellow);font-size:clamp(1.2rem,1.9vw,1.4rem);white-space:nowrap}
+.j-prizes b{color:var(--g-yellow);white-space:nowrap}
 .j-bars{margin:1rem 0 0;display:grid;gap:.55rem;max-width:40rem}
 .j-bars div{display:grid;grid-template-columns:12.5rem minmax(0,1fr) 3rem;gap:1rem;align-items:center}
 .j-bars dt{color:var(--g-text-2)}.j-bars dd{margin:0;height:1.1rem;border-radius:var(--g-r-xs);background:var(--g-yellow);width:calc(var(--n)*2.5%)}
 .j-bars b{font-weight:800;text-align:right}
 .j-kit{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1rem 2rem;align-items:center;margin-top:1.8rem;padding:1.8rem;border-radius:var(--g-r-xl);background:var(--g-yellow);color:var(--g-ink)}
-.j-kit h3{margin:0;font:900 clamp(1.7rem,3.6vw,2.5rem)/1.02 var(--g-font);letter-spacing:var(--g-track-display)}
+.j-kit h3{margin:0;font:400 clamp(2.7rem,5vw,3.7rem)/.82 var(--pix);letter-spacing:0}
 .j-kit p{color:var(--g-ink)}
 .j-kit .g-btn{margin-top:1.2rem}
 .j-kit .pics{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1rem}
 .j-kit .pics img{height:7rem;width:auto}
 .j-dates{list-style:none;margin:1rem 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
 .j-dates li{padding:1.1rem;border-radius:var(--g-r-lg);background:var(--g-surface)}
-.j-dates b{display:block;font:900 1.5rem/1.05 var(--g-font);color:var(--g-yellow)}
+.j-dates b{display:block;font:400 2.5rem/.9 var(--pix);color:var(--g-yellow)}
 .j-dates strong{display:block;margin:.35rem 0 .3rem;font-size:var(--g-fs-lg)}
 .j-dates span{display:block;color:var(--g-text-2);line-height:1.4}
 .j-dates time{display:block;margin-top:.5rem;color:var(--g-muted);line-height:1.4}
-.j-h{margin:3.5rem 0 0;font:900 clamp(1.9rem,4.4vw,3rem)/1.02 var(--g-font);letter-spacing:var(--g-track-display)}
+.j-h{margin:3.5rem 0 0;font:400 clamp(2.9rem,6vw,4.4rem)/.86 var(--pix);letter-spacing:0;color:var(--g-yellow);text-wrap:balance}
 @media (max-width:860px){
   .j-facts,.j-two,.j-dates{grid-template-columns:repeat(2,minmax(0,1fr))}
   .j-prizes{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -124,21 +128,21 @@ html{scroll-behavior:smooth;scroll-padding-top:5rem}
 }
 @media (max-width:560px){
   .j-facts{gap:.75rem}.j-fact .pic{height:7rem}.j-fact img{height:5.6rem}
-  .j-fact .in{padding:.8rem .85rem 1rem}.j-fact h2{font-size:1.35rem}.j-fact p{font-size:var(--g-fs-sm)}.j-fact small{font-size:var(--g-fs-sm)}
+  .j-fact .in{padding:.8rem .85rem 1rem}.j-fact h2{font-size:2rem}.j-fact p{font-size:var(--g-fs-sm)}.j-fact small{font-size:var(--g-fs-sm)}
   .j-two,.j-kit{grid-template-columns:1fr}.j-nums{grid-template-columns:repeat(2,minmax(0,1fr))}
   .j-note{padding:1.1rem;gap:.8rem}.j-note>.g-icon,.j-note>i{align-self:start;font-size:1.7rem}.j-note .g-btn{flex:1}
-  .j-clock div{gap:.6rem}.j-clock span{font-size:2rem;min-width:3.1rem}
+  .j-clock div{gap:.6rem}.j-clock span{font-size:2.8rem;min-width:3.1rem}
   .j-bars div{grid-template-columns:minmax(0,1fr) 3rem;gap:.2rem .5rem}.j-bars dd{grid-row:2;grid-column:1/-1}
   .j-kit{padding:1.3rem}.j-kit .pics img{height:5rem}.j-kit .g-btn{width:100%}
-  .j-dates li{padding:.9rem}.j-dates b{font-size:1.25rem}.j-dates strong{font-size:1rem}.j-dates span,.j-dates time{font-size:var(--g-fs-sm)}
+  .j-dates li{padding:.9rem}.j-dates b{font-size:2.1rem}.j-dates strong{font-size:1rem}.j-dates span,.j-dates time{font-size:var(--g-fs-sm)}
 }
 </style>
 </head>
-<body class="g-root" data-g-accent="yellow">
+<body class="g-root jg" data-g-accent="yellow">
 <nav class="g-nav" aria-label="Grug Digital">
   <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
   <div class="g-nav-links">
-    <a class="g-btn g-btn--primary g-btn--sm" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
+    <a class="g-btn g-btn--primary g-btn--sm" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
     <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
   </div>
 </nav>

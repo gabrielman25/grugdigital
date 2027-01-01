@@ -1,0 +1,93 @@
+/* The Asmongold AI Game Jam kit: the brand kit in the dark, with the gold of a loot hoard and pixel headlines. */
+@font-face{font-family:'Jersey 10';src:url(jersey-10.woff2) format('woff2');font-display:swap}
+.jk{--g-bg:#16172B;--g-surface:#24264A;--g-nav-bg:#16172B;--gold:#FFC833;--cream:#FFF3D6;--pix:'Jersey 10',var(--g-font);background:#16172B;color:var(--cream)}
+.jk main{overflow-x:clip}
+.jk a:not(.g-btn){color:inherit}
+.jk-col{width:100%;max-width:72rem;margin-inline:auto;padding-inline:clamp(1.1rem,4vw,2rem)}
+.jk-sec{margin-top:clamp(4rem,9vw,7rem)}
+.jk-h,.jk-huge,.jk h1{font-family:var(--pix);font-weight:400;letter-spacing:0;margin:0;text-wrap:balance}
+.jk-h{font-size:clamp(2.6rem,6vw,4.4rem);line-height:.86;color:var(--gold)}
+.jk-p{max-width:38rem;margin:.9rem 0 0;font-size:var(--g-fs-lg);line-height:1.42;text-wrap:pretty}
+.jk-go{--_bg:var(--gold);--_fg:#1F1A17;--_bd:transparent;min-height:3.5rem;padding:.5em 1.35em;font-size:1.3rem;font-weight:800;border-radius:.85rem}
+.jk-go .g-icon{font-size:1.2em}
+
+/* the first screen */
+.jk-hero{position:relative;height:clamp(34rem,calc(100dvh - 3.3rem),56rem);overflow:hidden;background:#16172B;display:flex;align-items:center}
+.jk-hoard{position:absolute;inset:0;width:100%;height:100%}
+.jk-hoard img,video.jk-hoard{width:100%;height:100%;object-fit:cover;object-position:78% 50%;display:block}
+.jk-words{position:relative;width:100%;max-width:90rem;margin:0 auto;padding:0 clamp(1.1rem,5vw,5rem) 2rem}
+.jk-words>*{margin:0}
+.jk-for{font:800 clamp(1.05rem,1.55vw,1.4rem)/1.2 var(--g-font);letter-spacing:-.01em}
+.jk h1{font-size:clamp(4.2rem,7.6vw,8rem);line-height:.74;margin:.16em 0 .2em;color:var(--cream)}
+.jk h1 b{display:block;font-weight:400;font-size:1.5em;color:var(--gold)}
+.jk-price{display:flex;align-items:baseline;gap:.35em;font:400 clamp(2.6rem,4vw,3.8rem)/1 var(--pix);margin-bottom:.35em}
+.jk-price s{color:#CFCBE2;font:800 .72em/1 var(--g-font);text-decoration-thickness:.1em}
+.jk-price strong{font-weight:400;color:var(--gold)}
+.jk-until{margin-top:.8rem;font-size:1rem}
+.jk-over{font:700 var(--g-fs-lg)/1.3 var(--g-font)}
+
+/* the rows of models */
+.jk-wall{display:grid;gap:.6rem;margin-top:2rem}
+.jk-wall>div{height:clamp(6.5rem,11vw,11rem);margin-inline:-18rem;background:0 50%/auto 100% repeat-x;will-change:transform}
+.jk-wall>div:nth-child(2){background-position-x:-7rem}
+
+/* the packs */
+.jk-packs{list-style:none;margin:1.8rem 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem 1.25rem}
+.jk-packs a{display:flex;flex-direction:column;text-decoration:none}
+.jk-packs img{width:100%;height:auto;aspect-ratio:5/4;object-fit:cover;border-radius:1rem;transition:transform .25s ease}
+.jk-packs a[href]:hover img{transform:scale(1.025)}
+.jk-packs b{margin-top:.7rem;font-size:1.25rem;line-height:1.15;letter-spacing:-.015em}
+.jk-packs span{margin-top:.2rem;color:#CFCBE2;line-height:1.35}
+
+/* human slop */
+.jk-slop{background:#3B1D8F;padding-block:clamp(3rem,7vw,5.5rem)}
+.jk-slop>.jk-col{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:2.5rem;align-items:center}
+.jk-huge{font-size:clamp(5rem,11vw,10rem);line-height:.68;color:var(--gold)}
+.jk-slop .jk-p{margin-top:1.6rem}
+.jk-slop figure{margin:0}
+.jk-slop img{width:100%;height:auto;display:block}
+.jk-slop figcaption{margin-top:.6rem;text-align:center;font:400 1.6rem/1 var(--pix)}
+
+/* the steps and the facts */
+.jk-steps{list-style:none;margin:1.8rem 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
+.jk-steps li{display:flex;flex-direction:column;background:#24264A;border-radius:1rem;padding:1.1rem 1.25rem 1.4rem}
+.jk-steps img{width:min(100%,13rem);height:auto;margin:0 auto .6rem}
+.jk-steps b{font:400 2rem/.9 var(--pix);color:var(--gold)}
+.jk-steps span{margin-top:.5rem;line-height:1.4}
+.jk-mid{margin:2rem 0 0;text-align:center}
+.jk-facts{margin:1.6rem 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.8rem 3rem}
+.jk-facts dt{font:400 2rem/1 var(--pix);color:var(--gold)}
+.jk-facts dd{margin:.35rem 0 0;line-height:1.45;font-size:1.0625rem}
+.jk-facts q{quotes:none;font-weight:700;margin-right:.7rem}
+.jk-facts .g-btn{margin-top:.4rem;vertical-align:middle}
+.jk-small{margin:2.6rem 0 0;color:#CFCBE2}
+.jk .s-follow{margin-bottom:0}
+
+/* the claim button stays in view */
+.jk-bar{position:fixed;z-index:30;inset:auto 0 0;display:flex;align-items:center;justify-content:center;gap:1rem 2rem;padding:.7rem clamp(1rem,4vw,2rem) calc(.7rem + env(safe-area-inset-bottom,0px));background:#24264A;transform:translateY(110%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.3,1),visibility 0s .35s}
+.jk-bar.on{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.jk-bar p{margin:0;display:flex;align-items:baseline;gap:.6rem;line-height:1.1}
+.jk-bar b{font:400 2rem/1 var(--pix);color:var(--gold);white-space:nowrap}
+.jk-bar .jk-go{min-height:2.9rem;font-size:1.1rem}
+.jk:not(.is-over) .g-footer{padding-bottom:8rem}
+html.pa-tabs .jk-bar{bottom:calc(var(--pa-tab) + var(--pa-in) + env(safe-area-inset-bottom,0px));padding-bottom:.6rem}
+
+@media (max-width:960px){.jk-slop>.jk-col{grid-template-columns:1fr}.jk-packs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .jk-hero{height:auto;min-height:min(46rem,calc(100dvh - 3.3rem));align-items:flex-start}
+  html.pa-tabs .jk-hero{min-height:calc(100dvh - 3.4rem - var(--pa-tab) - var(--pa-in))}
+  .jk-hoard{top:auto;height:auto;aspect-ratio:4/5;bottom:-4vw}
+  video.jk-hoard{display:none}
+  .jk-words{text-align:center;padding-top:1.4rem;padding-bottom:58vw}
+  .jk h1{font-size:clamp(3.6rem,18vw,5.4rem)}
+  .jk-price{justify-content:center}
+  .jk-go{width:100%;max-width:22rem}
+  .jk-steps,.jk-facts{grid-template-columns:1fr}
+  .jk-steps li{display:grid;grid-template-columns:6.5rem minmax(0,1fr);column-gap:1rem;align-items:start;padding:1rem}
+  .jk-steps img{grid-row:1/3;width:100%;margin:0}
+  .jk-mid{display:none}
+  .jk-bar p{display:none}
+  .jk-bar .jk-go{max-width:none}
+}
+@media (max-width:520px){.jk-packs{gap:1.4rem .8rem}.jk-packs b{font-size:1.05rem}.jk-packs span{font-size:.9rem}}
+@media (prefers-reduced-motion:reduce){.jk *{transition:none!important}}

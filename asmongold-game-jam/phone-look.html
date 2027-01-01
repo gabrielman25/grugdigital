@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta name="robots" content="noindex"><title>Phone look (only for testing on the branch)</title><body style="margin:0;background:#888;display:flex;gap:12px">
+<script>
+const q=new URLSearchParams(location.search), page=q.get('p')||'/asmongold-game-jam/', at=(q.get('at')||'0,800,1700').split(',').map(Number);
+(async()=>{const html=await (await fetch(page)).text();
+for(const y of at){const f=document.createElement('iframe');f.id='pa-frame';f.style.cssText='width:390px;height:780px;border:0;flex:none';f.src=page;document.body.append(f);
+ await new Promise(r=>f.onload=r);f.onload=null;const w=f.contentWindow;
+ const pre=()=>{Object.defineProperty(w.navigator,'maxTouchPoints',{get:()=>5,configurable:true});Object.defineProperty(w.screen,'width',{get:()=>390,configurable:true});Object.defineProperty(w.screen,'height',{get:()=>844,configurable:true});const m=w.matchMedia.bind(w);w.matchMedia=s=>/pointer:\s*coarse/.test(s)?{matches:true,addEventListener(){}}:m(s);};
+ pre();const d=w.document;d.open();pre();d.write(html);d.close();setTimeout(()=>w.scrollTo(0,y),2500);}
+})()</script>
