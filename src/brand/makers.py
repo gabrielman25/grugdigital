@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Two lists on the home page, in the menu and in the directory, each from one file beside this one:
-Pack Shack's makers (makers.txt) and the pages in Experimental (experimental.txt).
+"""Three lists on the home page, in the menu and in the directory, each from one file beside this one:
+Pack Shack's makers (makers.txt), the games (games.txt) and the pages in Experimental (experimental.txt).
 
-  python3 src/brand/makers.py
+  python3 src/brand/makers.py          all three
+  python3 src/brand/makers.py games    only that one (or: makers, experimental)
 
-It writes the lines between the "makers" and the "experimental" marks in the three files. If an entry has no page or no
+It writes the lines between the "makers", the "games" and the "experimental" marks in the three files. If an entry has no page or no
 picture, or a mark is missing, nothing is written."""
 import html, pathlib, sys
 
@@ -27,11 +28,17 @@ def read(name, folder, parts):
 
 
 makers = read('makers.txt', '/static/pack-shack/pics/makers/', 3)
+games = read('games.txt', '/static/grug/games/', 6)
 pages = read('experimental.txt', '/static/grug/experimental/', 6)
 js = lambda s: "'" + s.replace('\\', '\\\\').replace("'", "\\'") + "'"
 h = html.escape
 links = lambda rows: ',\n'.join(f'      [{js(r[0])}, {js(r[1])}, {js(r[2])}]' for r in rows) + '\n'
 low = lambda s: s[0].lower() + s[1:]
+cards = lambda rows: ''.join(f'''        <a class="g-item" data-g-accent="ink" href="{h(p)}">
+          <div class="g-cover"><img class="s-art" loading="lazy" src="{h(i)}" alt="{h(alt)}" width="1840" height="552"><span class="g-cover-word">{h(n)}</span></div>
+          <h3 class="g-title"><b>{h(b)}</b> <span class="g-by">{h(rest)}</span></h3>
+        </a>
+''' for n, p, i, b, rest, alt in rows)
 
 # file, the mark before the lines, the mark after them, the lines
 PLACES = [
@@ -41,18 +48,23 @@ PLACES = [
      links(makers)),
     ('directory/index.html', '<!-- makers: src/brand/makers.py -->\n', '<!-- /makers -->',
      ''.join(f'<LI><A HREF="{h(p)}">{h(n)}</A></LI>\n' for n, p, i in makers)),
+    ('index.html', '<!-- games: src/brand/makers.py -->\n', '        <!-- /games -->', cards(games)),
+    ('static/grug/menu.js', '// games: src/brand/makers.py\n', '      // /games', links(games)),
+    ('directory/index.html', '<!-- games: src/brand/makers.py -->\n', '<!-- /games -->',
+     ''.join(f'<LI><B><A HREF="{h(p)}">{h(n)}</A></B> - {h(low(b))} {h(rest)}</LI>\n' for n, p, i, b, rest, alt in games)),
     ('index.html', '<!-- experimental: src/brand/makers.py -->\n', '        <!-- /experimental -->',
-     ''.join(f'''        <a class="g-item" data-g-accent="ink" href="{h(p)}">
-          <div class="g-cover"><img class="s-art" loading="lazy" src="{h(i)}" alt="{h(alt)}" width="1840" height="552"><span class="g-cover-word">{h(n)}</span></div>
-          <h3 class="g-title"><b>{h(b)}</b> <span class="g-by">{h(rest)}</span></h3>
-        </a>
-''' for n, p, i, b, rest, alt in pages)),
+     cards(pages)),
     ('static/grug/menu.js', '// experimental: src/brand/makers.py\n', '      // /experimental', links(pages)),
     ('directory/index.html', '<!-- experimental: src/brand/makers.py -->\n', '<!-- /experimental -->',
      ''.join(f'<LI><B><A HREF="{h(p)}">{h(n)}</A></B> - {h(low(b))} {h(rest)} (experimental)</LI>\n' for n, p, i, b, rest, alt in pages)),
 ]
+only = sys.argv[1:]
+if set(only) - {'makers', 'games', 'experimental'}:
+    sys.exit('The lists are: makers, games, experimental. Nothing was written.')
 out = {}
 for file, a, z, lines in PLACES:
+    if only and not any(f' {x}: ' in a for x in only):
+        continue
     text = out.get(file) or (ROOT / file).read_text(encoding='utf-8')
     if text.count(a) != 1 or text.count(z) != 1:
         sys.exit(f'{file}: the marks are not there once each. Nothing was written.')
@@ -60,4 +72,4 @@ for file, a, z, lines in PLACES:
     out[file] = head + a + lines + rest[rest.index(z):]
 for file, text in out.items():
     (ROOT / file).write_text(text, encoding='utf-8')
-print(len(makers), 'makers and', len(pages), 'experimental pages written into', ', '.join(out))
+print(', '.join(f'{len(r)} {n}' for n, r in [('makers', makers), ('games', games), ('experimental pages', pages)] if not only or n.split()[0] in only), 'written into', ', '.join(out))

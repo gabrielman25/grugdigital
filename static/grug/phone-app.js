@@ -293,7 +293,7 @@
     function chatbox() {
       if (chat) return chat;
       chat = { host: D.createElement('div'), waiting: [] }; chat.host.id = 'pa-ask'; chat.host.hidden = true; H.appendChild(chat.host);
-      var s = D.createElement('script'); s.src = '/static/grug/phone-ask.js?v=765bdb1e7d';
+      var s = D.createElement('script'); s.src = '/static/grug/phone-ask.js?v=3d47b568ab';
       s.onload = function () {
         chat.box = W.GrugPhoneAsk({ host: chat.host, icon: icon, esc: esc, font: FONT, feel: feel, later: setTimeout, calm: calm, raf: raf, go: function (u) { if (u === '#menu') tab('menu'); else go(u); }, load: function (u) { return cur().fetch(u).then(function (r) { return r.json(); }); },
           menu: function (f) { var w = cur(); if (w.GRUG_MENU) f(w.GRUG_MENU.sections); else if (page().need) page().need(function () { f(w.GRUG_MENU.sections); }); else f([]); },
@@ -560,7 +560,7 @@
   var TABS = /^\/($|index\.html|agents\/asset-studio\/|grug-flatpack\/|packs\/|asset-studio\/(index\.html)?$|pack-shack\/|toolbox\/|gold\/|wallet\/|mcskins\/|research\/|studio\/$|store\/|minecraft-skins\/|roblox-classic-clothing\/|roblox-skyboxes\/|asmongold-game-jam\/|roblox-to-minecraft\/$)/;
   var ROOTS = { '/': 'home', '/packs/': 'packs', '/roblox-classic-clothing/': 'swipe', '/minecraft-skins/': 'swipe' };
   var NAMES = {
-    '/agents/asset-studio/': 'AI agents', '/grug-flatpack/': 'Flatpack',
+    '/book-restoration-simulator/': 'Book Restoration', '/agents/asset-studio/': 'AI agents', '/grug-flatpack/': 'Flatpack',
     '/': '', '/store/': 'Store', '/packs/': 'Packs', '/pack-shack/': 'Pack Shack', '/toolbox/': 'Tools', '/gold/': 'Grug Gold', '/wallet/': 'Wallet', '/mcskins/': 'Minecraft', '/skins/': 'Roblox to Minecraft',
     '/minecraft-skins/': 'Minecraft skins', '/roblox-classic-clothing/': 'Roblox wearables', '/roblox-skyboxes/': 'Skyboxes', '/roblox-faces/': 'Face Maker', '/research/': 'Research', '/roblox-to-minecraft/': 'Skin converter',
     '/roblox-pet-maker/': 'Pet Maker', '/living-wallpaper/': 'Living wallpaper', '/aquarium-studio/': 'Aquarium', '/avatar-maker/': 'Avatar Maker', '/miniature-horse-tack/': 'Horse tack', '/grug-glass-kit/': 'Glass Kit',

@@ -615,4 +615,9 @@
     <loc>https://grugdigital.com/avatar-maker/</loc>
     <lastmod>2026-12-29</lastmod>
   </url>
+  <url>
+    <loc>https://grugdigital.com/book-restoration-simulator/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <image:image><image:loc>https://grugdigital.com/book-restoration-simulator/share.jpg</image:loc></image:image>
+  </url>
 </urlset>

@@ -145,7 +145,7 @@ img{max-width:100%}
 @media (max-width:640px){.s-makers.s-makers.s-makers{--n:4;--gap:.6rem;gap:.8rem var(--gap);margin-top:.9rem;padding:0}.s-makers.s-makers.s-makers:has(>:nth-child(9):last-child){--n:3}.s-makers a{font-size:.8rem;gap:.35rem}}
 @media (max-width:359px){.s-makers.s-makers.s-makers{--n:3}}
 
-/* Experimental on the home page: a picture with the name on it. One line of src/brand/experimental.txt is one card.
+/* Games and Experimental on the home page: a picture with the name on it. One line of src/brand/games.txt or experimental.txt is one card.
    The first card is wide, the others stand two in a row, and one left over is wide again */
 .s-exp .g-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(12,12,22,.78))}
 .s-exp .g-cover-word{position:absolute;z-index:1;left:0;right:0;bottom:4.5cqi;padding:0 5cqi;font-size:clamp(1.2rem,8.4cqi,2.6rem);line-height:.95;text-align:left;color:#fff}

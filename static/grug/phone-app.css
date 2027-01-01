@@ -128,7 +128,7 @@ html.pa-home .s-makers.s-makers.s-makers a{flex:0 0 6.4rem;scroll-snap-align:sta
 html.pa-home .s-makers img{border-radius:1.25rem}
 html.pa-home :is([data-packs],.s-exp){display:flex;gap:.75rem;margin:0 -1.25rem;padding:0 1.25rem;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 1.25rem;scrollbar-width:none}
 html.pa-home [data-packs]>.g-item{flex:0 0 62%;scroll-snap-align:start}
-html.pa-home .s-exp>.g-item{flex:0 0 78%;scroll-snap-align:start}
+html.pa-home .s-exp>.g-item{flex:0 0 78%;scroll-snap-align:start}html.pa-home .s-exp>.g-item:only-child{flex-basis:100%}
 html.pa-home .s-exp .g-cover{aspect-ratio:16/9}
 html.pa-home .s-exp .g-cover-word{font-size:1.5rem}
 html.pa-home .s-doors{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}

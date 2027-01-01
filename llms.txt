@@ -45,6 +45,9 @@ Every page on the site, in one list: [Site directory](https://grugdigital.com/di
 
 ## For players
 
+- [Book Restoration Simulator](https://grugdigital.com/book-restoration-simulator/): a cozy, free browser game for
+  computers and phones. Clean worn books, mend their torn pages, sew and press them under a new cover, then run a
+  bookstore with customers, a cafe and cats. No timers on the repairs, no account; progress is saved in the browser.
 - [Grug Arcade](https://grugdigital.com/arcade/): free blocky games that run in the browser.
 - [Avatar Studio](https://grugdigital.com/character/): the same studio made for people (kids and hobbyists): tabs, a
   wardrobe, Back and Next. A character saved here is the one they play as in the games. `window.GrugStudio` works here

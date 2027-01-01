@@ -21,10 +21,11 @@ Megan's knowledge is generated from the canonical Asset Studio catalog and the s
 ## The storefront (live on `main` since December 8, 2026)
 
 The site's front, in the brand kit v3 catalog look (`src/brand/GrugDigital-BrandKit-v3.html`: read the brief in the
-comment at its top before designing anything). One nav (Packs, Tools, and the Gold pill), one footer. **There is no
-Games section on the storefront for now** (the owner's call, December 2026): `/arcade/` and its games still work at their
-addresses, but nothing on the storefront, the Tools page or the Character Studio links to them. Don't add the link back
-unasked.
+comment at its top before designing anything). One nav (Packs, Tools, and the Gold pill), one footer. **The storefront has a Games section**
+(the owner's call, January 1, 2027; before that it had none): on the home page, in the menu, in the directory, on `/toolbox/` and in the
+store. Don't take it out. Its first game is `/book-restoration-simulator/`, and the owner says which games join it ("Games", below).
+**The Arcade stays unlinked** (the owner's call, December 2026): `/arcade/` and its games still work at their addresses, but
+nothing on the storefront, the Tools page or the Character Studio links to them. Don't add that link back unasked.
 
 | Page | What it is | Colour it owns |
 | --- | --- | --- |
@@ -200,6 +201,12 @@ it. A page that was replaced but stays up goes in **Legacy**, the menu's last se
 in `static/pack-shack/pics/makers/`; then `python3 src/brand/makers.py` writes all three. Don't edit between the "makers"
 marks by hand. Finished makers only, no placeholders. "Flint and steel" keeps its first address, `/pack-shack/fire-wands/`.
 
+**Games work the same way** (the owner's call, January 1, 2027): one line in `src/brand/games.txt` and one picture from the game
+(1840 x 552, up to about 200 KB) in `static/grug/games/`, then `python3 src/brand/makers.py games`. A game also gets a line in
+`static/grug/finder.js` (x: 2) and one in `static/grug/store.mjs` (group `games`). Only games the owner puts there: not the Arcade, and
+Shardwild stays in Experimental until the owner moves it. `/book-restoration-simulator/` is a page with the site's bar around
+`play.html`, and `play.html`, `covers/` and `gens/` are one build of a game made elsewhere: replace the three together, never by hand.
+
 **Experimental works the same way** (home page, menu and directory): one line in `src/brand/experimental.txt` and one picture
 (1840 x 552, up to about 200 KB) in `static/grug/experimental/`, then `python3 src/brand/makers.py`. The first line gets the
 wide card (the Roblox skyboxes, the owner's call). `/roblox-skyboxes/` has its source in `src/roblox/skybox-maker/`.
@@ -354,15 +361,15 @@ sends one; without it the layers are refreshed in place). Read `src/character/RE
   (`src/character/skin.css`, which replaced `classic.css` in December 2026: Schibsted Grotesk from
   `static/grug/fonts.css`, white pill top bar, pill buttons, lime for what is picked, flat colour, one soft shadow), with the
   My outfits and Wardrobe layers, and `players.css` / `players.js` on top: words under the tab icons, a Back / Next bar
-  that walks the tabs in order (the last page has its own buttons; "Play in the Arcade" is gone while the storefront has
-  no Games section), a short hello for first-timers, plain-words copy, and a
+  that walks the tabs in order (the last page has its own buttons; "Play in the Arcade" is gone while the Arcade
+  is unlinked), a short hello for first-timers, plain-words copy, and a
   note that the Gemini step needs a grown-up for under-13s. It has **no** "Make with Claude" sheet, skill panel or agent
   instructions (`patch_studio.py` no longer adds them, and `patch_outfits.py` strips them from an older build). Old
   `?claude` and `?skill` links go to `/agents/`. **The one door for agents is `#agentDoor`** (`players.js`): a small,
   quiet "AI agent?" button under My outfits, top left, that opens `/agents/studio/`. The owner asked for it in place of
   a separate "Grug for agents" tool card; keep it small and out of the way. (`#forAgents` is the page's own hidden
   note for agents: a different thing, don't reuse the id.) The arcade card (`#toArcade`) is hidden while the
-  storefront has no Games section.
+  Arcade is unlinked.
 - **`/agents/studio/`, the agents' studio: clean and minimal.** `agent_studio.py` copies the players' page, sets
   `body.agent`, hides every picker, slider and tab (`agent_studio.css`) and adds one console (`agent_studio.js`): the
   agent's instructions first in `<body>` (an AI that only fetches the link reads them), a **Next** box, and three steps

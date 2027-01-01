@@ -59,7 +59,11 @@
       // /makers
     ] },
     { name: 'Games', icon: 'controller', accent: 'blue', links: [
-      ['Games on itch.io', 'https://polysw.itch.io/', '/static/grug/menu-previews/games.webp']] },
+      // games: src/brand/makers.py
+      ['Book Restoration Simulator', '/book-restoration-simulator/', '/static/grug/games/book-restoration-simulator.webp']
+      // /games
+    ].concat([
+      ['Games on itch.io', 'https://polysw.itch.io/', '/static/grug/menu-previews/games.webp']]) },
     { name: 'Grug Research', icon: 'book', accent: 'lime', all: '/research/', links: [
       ['Google Trends research', '/research/market-opportunities/', '/static/grug/menu-previews/research-trends.webp'],
       ['Roblox face IDs', '/research/roblox-image-and-decal-ids/', '/static/grug/menu-previews/research-faces.webp'],

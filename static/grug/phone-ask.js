@@ -67,7 +67,7 @@ window.GrugPhoneAsk = function (o) {
     [/(grug )?research|trends?/, '/research/', 'Grug Research', 'What people search for', P + 'research-trends.webp'],
     [/discord( server)?|community/, 'https://discord.gg/3ENePvNGJy', 'Discord', 'Talk with other makers', P + 'discord.webp']
   ];
-  var GROUP = { roblox: /roblox|rbx/, minecraft: /minecraft|mc/, experimental: /experimental|experiments?|beta|new/, people: /characters?|people/, worlds: /worlds?( and scenes?)?|scenes?/, models: /3d|3d models?|models?/, crafts: /print( and measure)?|crafts?|printables?/, legacy: /legacy|old/ };
+  var GROUP = { roblox: /roblox|rbx/, minecraft: /minecraft|mc/, games: /games?/, experimental: /experimental|experiments?|beta|new/, people: /characters?|people/, worlds: /worlds?( and scenes?)?|scenes?/, models: /3d|3d models?|models?/, crafts: /print( and measure)?|crafts?|printables?/, legacy: /legacy|old/ };
   function whole(x, w) { return new RegExp('^(?:' + x.source + ')$').test(w); }
   function place(w) {
     var bare = w.replace(/^(the|my|your|a) /, ''), short = bare.replace(/ (page|tab|section|screen|category|area|part|row)$/, ''), h = PLACES.find(function (x) { return whole(x[0], bare) || whole(x[0], short); });

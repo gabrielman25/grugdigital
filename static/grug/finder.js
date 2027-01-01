@@ -1,5 +1,5 @@
 /* The finder: "What do you want to make?" on the home page and on /toolbox/. THINGS is every tool in plain words: what you make, the address, a picture,
-   what it is for, what you get, other words people type. x: 1 is a page from the menu's Experimental section: it stays marked on /toolbox/. On the home page the two extra
+   what it is for, what you get, other words people type. x: 1 is a page from the menu's Experimental section: it stays marked on /toolbox/. x: 2 is a game, in a row of its own there. On the home page the two extra
    converters share a disclosure beside /skins/ and keep their Experimental label. Pack Shack's makers come from the menu's list (src/brand/makers.txt), so a new one is here by itself.
    <div data-finder="home"> shows the few best tiles for a platform; <div data-finder="all"> shows everything, with the search box, and packs to buy among the results.
    The address keeps the choice: /toolbox/?for=minecraft&q=horse. What people pick is remembered in this browser only (GrugOffers.choose), for the offers. */
@@ -25,6 +25,8 @@
     ['Tiny handheld game', 'https://polysw.itch.io/grug-3d-chroma', '/static/grug/tools/grug-3d-chroma-retro-handheld-game-engine.webp', 'engine', 'CHROMA, for Game Boy Color, NES, Game Gear', 'retro engine chroma', 0, 1],
     ['Paper figure of your skin', '/papercraft/', '/static/pack-shack/pics/makers/papercraft.webp', 'print minecraft', 'Free PDF, Letter or A4', 'papercraft printable fold craft', 0, 1],
     ['Stamp card, website, dashboard', '/restaurants/', M + 'wallet.webp', 'business', 'For cafés, bars and restaurants', 'restaurant loyalty rewards shop owner', 0, 1],
+    // Games: on /toolbox/ only
+    ['Book Restoration Simulator', '/book-restoration-simulator/', '/static/grug/games/book-restoration-simulator.webp', '', 'A cozy game, free in your browser', 'games play simulator books repair restoration bookstore bookshop library shop store tycoon cozy cosy relaxing cats kitten cafe coffee furniture decorate singleplayer', 2],
     // Experimental: on /toolbox/ only
     ['Chat window', '/roblox-custom-chat-ui-maker/', '/roblox-custom-chat-ui-maker/menu-preview.webp', 'roblox', 'Studio model or Luau', 'ui gui chat bubble interface textchatservice', 1],
     ['Inventory and hotbar', '/roblox-custom-inventory-and-hotbar-maker/', '/roblox-custom-inventory-and-hotbar-maker/menu-preview.webp', 'roblox', 'Studio model', 'ui gui backpack interface tools', 1],
@@ -136,15 +138,16 @@
         else list.sort(function (a, b) { return a.who.indexOf(who) - b.who.indexOf(who); });
         homeTiles(list);
       } else {
-        var found = hits(list, q), main = found.filter(function (t) { return !t.x; }), exp = found.filter(function (t) { return t.x; }), packs = [];
+        var found = hits(list, q), main = found.filter(function (t) { return !t.x; }), exp = found.filter(function (t) { return t.x === 1; }), games = found.filter(function (t) { return t.x === 2; }), packs = [];
         if (O && who !== 'business') {
           if (q) packs = hits(O.all.map(function (it) { return { it: it, name: it.name, out: it.what, words: (it.get || '') + ' ' + it.cat, who: it['for'] }; }).filter(function (t) { return !who || t.who.indexOf(who) >= 0; }), q).map(function (t) { return t.it; }).slice(0, 4);
           if (!packs.length) packs = O.pick(who || 'roblox', 4);
         }
         var sale = packs.length ? '<h2 class="g-h2 fi-h">Ready-made to buy</h2><div class="of-row">' + packs.map(function (it) { return O.card(it); }).join('') + '</div>' : '';
         var tests = exp.length ? '<h2 class="g-h2 fi-h">Experimental</h2><div class="fi-grid">' + exp.map(tile).join('') + '</div>' : '';
+        var play = games.length ? '<h2 class="g-h2 fi-h">Games</h2><div class="fi-grid">' + games.map(tile).join('') + '</div>' : '';
         grid.innerHTML = (found.length ? '' : '<p class="fi-none">No tool called that yet. <a class="g-link" href="/asset-studio/#search-everything&amp;q=' + encodeURIComponent(q) + '">Look in the 3D models</a></p>') +
-          (main.length ? '<div class="fi-grid">' + main.map(tile).join('') + '</div>' + sale + tests : tests + sale);
+          (main.length ? '<div class="fi-grid">' + main.map(tile).join('') + '</div>' + sale + play + tests : play + tests + sale);
       }
       if (window.GRUG && GRUG.hydrate) GRUG.hydrate(grid);
     }

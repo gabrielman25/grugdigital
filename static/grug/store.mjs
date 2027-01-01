@@ -11,6 +11,7 @@
 export const GROUPS = {
   roblox: ['Roblox', 'red', 'roblox robux studio rbx ugc'],
   minecraft: ['Minecraft', 'lime', 'minecraft mc java bedrock resource pack texture pack craft'],
+  games: ['Games', 'orange', 'game games play'],
   experimental: ['Experimental', 'purple', ''],   // filled by the menu's Experimental section: they stand in this row and nowhere else, and the search finds them
   people: ['Characters', 'pink', 'character person people avatar'],
   worlds: ['Worlds and scenes', 'blue', 'world scene landscape diorama environment'],
@@ -53,6 +54,7 @@ const T = {
   '/grug-flatpack/': ['flatpack', 'models', 'Furniture for The Sims 4', 'Look through rooms and furniture, recolor them and save them for The Sims 4.', 'furniture, rooms, Sims 4', 'sims 4 furniture decor cc custom content package room sofa shelf clutter house interior', { name: 'Flatpack', shots: 0 }],
   '/sims-4-grug-decor-studio/': ['sims-decor', 'models', 'Your 3D model in The Sims 4', 'Turn your own 3D model into a decoration for The Sims 4.', 'Sims 4, decor', 'sims 4 decor decoration convert package cc custom content model import statue', { name: 'Sims 4 décor', shots: 0 }],
   '/agents/asset-studio/': ['agents', 'models', 'For AI coding agents', 'Give your coding agent the Asset studio, so it can find and make models for you.', 'AI agents, MCP', 'agent ai mcp rest api claude cursor code developer connect', { shots: 0 }],
+  '/book-restoration-simulator/': ['book-restoration', 'games', 'Fix up old books', 'Clean and repair worn books, then run your own little bookstore full of cats.', 'books, cats, cozy', 'book books repair restore restoration bookstore bookshop library shop store tycoon simulator cozy cosy relaxing cats kitten cafe coffee furniture decorate', { name: 'Book Restoration', pos: '50% 50%', shots: 0 }],
   '/living-wallpaper/': ['wallpaper', 'worlds', 'A landscape that lives', 'Grow mountains, lakes and blossom trees under a moving sky, and feed the creatures that live there.', 'landscape, creatures', 'wallpaper background living screensaver nature relax calm mountains lake trees creatures feed animals cozy', { pos: '35% 50%' }],
   '/roblox-pet-maker/': ['pet-maker', 'roblox', 'Mix your own pet', 'Mix ears, eyes and patterns on a 3D pet, then save the model and its texture.', 'pets, 3D, simulator', 'pet simulator animal dog cat dragon bunny cube creature cute follow egg hatch mascot adopt', {}],
   '/ugc/#hair': ['hair', 'roblox', 'Cut hair in a barbershop', 'Make hair for your character in a barbershop, and save it as a 3D model.', 'hair, barber', 'hair hairstyle haircut braids ponytail afro curly long short bangs fringe wig barber salon ugc', { name: 'Hair Maker' }],

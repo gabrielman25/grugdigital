@@ -27,7 +27,7 @@ for (const f of window.GrugFinder.things) {
     ...row, url: f.url, name: f.name, pic: f.pic, out: f.out,
     words: [...new Set([...row.words, ...f.words.split(' ')])],
     platforms: [...new Set([...row.platforms,...f.who.filter(Boolean)])],
-    experimental: !!f.x || !!row.experimental
+    experimental: f.x === 1 || !!row.experimental
   });
 }
 process.stdout.write(JSON.stringify([...byRoute.values()]));
