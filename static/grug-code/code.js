@@ -4,7 +4,7 @@
 
      GrugCode.on                       is the step on here? (test links only, until LIVE)
      GrugCode.owned(canvas)            has this exact skin been paid for in this browser?
-     GrugCode.preview(canvas)          the skin as a picture to show: watermarked until it is owned
+     GrugCode.shown(canvas), .preview(canvas)   the skin to show, as a canvas or a picture: watermarked until it is owned
      GrugCode.open({ skin, sizes, save, done })   the step. skin(): the clean canvas; sizes(): promise of every size of it, all owned after one
                                        payment; save(): promise, makes and saves the file, called only after the payment; done(): afterwards
 
@@ -16,7 +16,6 @@ const S = window.GRUG_CODE, W = S.WORDS, KEY = 'grug.code.v1', TEST = /\.pages\.
 const on = !!S.LIVE || TEST, PEARLS = S.PAYS === 'pearls' && !!window.GrugPearls, CALM = matchMedia('(prefers-reduced-motion: reduce)');
 const cnv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const fill = (t, o) => t.replace(/\{(\w)\}|\{(\w+)\}/g, (_, a, b) => o[a || b]);
-const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 
 /* ---------- the wallet ---------- */
 let db = { points: 0, day: '', spin: null, owned: [] };
@@ -58,7 +57,45 @@ function print(c) {   // a fingerprint of the skin's pixels
   return c.width + '-' + (p >>> 0).toString(36) + (q >>> 0).toString(36);
 }
 const owned = c => !!c && db.owned.includes(print(c));
-const preview = c => !c ? null : (owned(c) ? c : cover(c)).toDataURL('image/png');
+const shown = c => owned(c) ? c : cover(c);
+const preview = c => c ? shown(c).toDataURL('image/png') : null;
+
+/* ---------- the skin in 3D ----------
+   Six boxes and their outer layer, drawn on a plain canvas: no WebGL, so it stands in every browser. Seen from a little above, without
+   perspective, each side of a box is its part of the picture, slanted. Drag to turn it. */
+const BOX = [   // name, where it is in the 64 layout (and its outer layer), width, height, depth, the middle of it, how it swings
+  ['head', [0, 0], [32, 0], 8, 8, 8, [0, 28, 0], 0], ['body', [16, 16], [16, 32], 8, 12, 4, [0, 18, 0], 0], ['rarm', [40, 16], [40, 32], 4, 12, 4, [-6, 18, 0], 1], ['larm', [32, 48], [48, 48], 4, 12, 4, [6, 18, 0], -1],
+  ['rleg', [0, 16], [0, 32], 4, 12, 4, [-2, 6, 0], -.6], ['lleg', [16, 48], [0, 48], 4, 12, 4, [2, 6, 0], .6]];
+function figure(c) {
+  const x = c.getContext('2d'), PITCH = .22; let tex = null, yaw = -.5, v = .35, hold = null, raf = 0, last = 0, t = 0;
+  const lit = (src, k) => { const o = cnv(src.width, src.height), g = o.getContext('2d'); g.drawImage(src, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(31,26,23,${k})`; g.fillRect(0, 0, o.width, o.height); return o; };
+  const sy = Math.sin(PITCH), cy = Math.cos(PITCH);
+  function draw() {
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); if (!tex) return;
+    const s = Math.min(c.height / 41, c.width / 25), S0 = tex[0].width / 64, a = Math.cos(yaw), b = Math.sin(yaw);
+    const spot = (p, q) => { const X = p * a + q[2] * b, Z = -p * b + q[2] * a; return [c.width / 2 + X * s, c.height / 2 - (q[1] * cy - Z * sy) * s, Z * cy + q[1] * sy]; };   // on the screen, and how near
+    const parts = BOX.map(B => { const swing = B[7] * Math.sin(t * 2.2) * .22, ca = Math.cos(swing), sa = Math.sin(swing), top = B[6][1] + B[4] / 2;
+      const P = (u, w, d) => { const h = B[6][1] + w - top; return spot(B[6][0] + u, [0, top + h * ca - d * sa - 16, h * sa + d * ca + B[6][2]]); };
+      return { B, P, z: P(0, 0, 0)[2] }; }).sort((m, n) => m.z - n.z);
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    for (const { B, P } of parts) for (const layer of [0, 1]) {
+      const [u, w] = B[1 + layer], bw = B[3], h = B[4], d = B[5], g = layer ? .5 : 0, X = bw / 2 + g, Y = h / 2 + g, Z = d / 2 + g;
+      const face = (ux, uy, fw, fh, p0, p1, p2, shade) => { const [x0, y0] = P(...p0), [x1, y1] = P(...p1), [x2, y2] = P(...p2);
+        if ((x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0) <= .01) return;   // it looks away
+        const k = .35 / s; x.setTransform((x1 - x0) / fw, (y1 - y0) / fw, (x2 - x0) / fh, (y2 - y0) / fh, x0, y0); x.drawImage(tex[shade], (u + ux) * S0, (w + uy) * S0, fw * S0, fh * S0, -k, -k, fw + 2 * k, fh + 2 * k); };
+      face(d, d, bw, h, [-X, Y, Z], [X, Y, Z], [-X, -Y, Z], 0); face(2 * d + bw, d, bw, h, [X, Y, -Z], [-X, Y, -Z], [X, -Y, -Z], 0);
+      face(0, d, d, h, [-X, Y, -Z], [-X, Y, Z], [-X, -Y, -Z], 1); face(d + bw, d, d, h, [X, Y, Z], [X, Y, -Z], [X, -Y, Z], 1);
+      face(d, 0, bw, d, [-X, Y, -Z], [X, Y, -Z], [-X, Y, Z], 0); face(d + bw, 0, bw, d, [-X, -Y, Z], [X, -Y, Z], [-X, -Y, -Z], 2);
+    }
+  }
+  const tick = n => { raf = 0; const d = Math.min(.05, (n - last) / 1000); last = n; if (hold == null) yaw += v * d; if (!CALM.matches) { t += d; raf = requestAnimationFrame(tick); } draw(); };
+  const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  c.addEventListener('pointerdown', e => { hold = e.clientX; c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove', e => { if (hold == null) return; yaw += (e.clientX - hold) * .012; hold = e.clientX; wake(); });
+  for (const n of ['pointerup', 'pointercancel']) c.addEventListener(n, () => { hold = null; });
+  return { wear(k) { tex = [k, lit(k, .2), lit(k, .42)]; draw(); }, go: wake, rest() { cancelAnimationFrame(raf); raf = 0; },
+    size(w, h) { const r = Math.min(2, devicePixelRatio || 1); const W = Math.round(w * r), H = Math.round(h * r); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; draw(); } } };
+}
 
 /* ---------- the step ---------- */
 const ICON = { play: 'M14 3a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM3 5v2H1v2h2v2h2V9h2V7H5V5zm9 4a1 1 0 1 0 0 2 1 1 0 0 0 0-2m-2-2a1 1 0 1 0 0 2 1 1 0 0 0 0-2m4 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2m-2-2a1 1 0 1 0 0 2 1 1 0 0 0 0-2',
@@ -84,17 +121,10 @@ function build() {
   if (window.visualViewport) { visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); } addEventListener('resize', fit);
   new ResizeObserver(size).observe($('.gc-stage'));
 }
-function size() { const b = $('.gc-skin'); if (view && b.clientWidth) { view.width = b.clientWidth; view.height = b.clientHeight; } }
-async function stand() {   // the skin in 3D, watermarked unless it is owned
-  const c = opt.skin(), box = $('.gc-skin'), tex = owned(c) ? c : cover(c);
-  try {
-    if (!window.skinview3d) await load('/static/vendor/skinview3d-3.4.2.bundle.js');
-    if (!view) { box.textContent = ''; const k = cnv(300, 400); box.appendChild(k); view = new skinview3d.SkinViewer({ canvas: k, width: 300, height: 400 }); view.fov = 30; view.zoom = .84;
-      view.controls.enablePan = false; view.controls.enableZoom = false; view.autoRotateSpeed = .7; view.playerWrapper.rotation.y = -.45; }
-    size(); await view.loadSkin(tex, { model: 'default' });
-    const skin = view.playerObject.skin; if (skin.map && !owned(c)) { skin.map.minFilter = 1006; skin.map.needsUpdate = true; }   // linear when small, so the logo stays readable
-    view.animation = CALM.matches ? null : new skinview3d.IdleAnimation(); view.autoRotate = !CALM.matches; view.renderPaused = false;
-  } catch (e) { view = null; box.innerHTML = `<img alt="" src="${tex.toDataURL('image/png')}">`; }
+function size() { const b = $('.gc-skin'); if (view && b.clientWidth) view.size(b.clientWidth, b.clientHeight); }
+function stand() {   // the skin in 3D, watermarked unless it is owned
+  const c = opt.skin(), box = $('.gc-skin'); if (!view) { const k = cnv(2, 2); box.appendChild(k); view = figure(k); }
+  size(); view.wear(shown(c)); view.go();
 }
 function show(name, html) {
   dlg.dataset.step = name; const box = $('.gc-in'); box.innerHTML = html; box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
@@ -153,7 +183,7 @@ function payStep(won) {
 }
 function ownStep() {   // the watermarks go
   show('own', title(W.ownTitle, fill(W.ownText, { n: has() })) + `<button class="gc-btn go" id="gcDone" type="button">${W.done}</button>`);
-  const b = $('.gc-skin'); b.classList.add('swap'); setTimeout(async () => { await stand(); b.classList.remove('swap'); }, CALM.matches ? 0 : 260);
+  const b = $('.gc-skin'); b.classList.add('swap'); setTimeout(() => { stand(); b.classList.remove('swap'); }, CALM.matches ? 0 : 260);
   $('#gcDone').focus(); $('#gcDone').onclick = () => { const o = opt; close(); if (o.done) o.done(); };
 }
 function open(o) {
@@ -162,6 +192,6 @@ function open(o) {
   if (db.spin && S.WHEEL[db.spin.slice]) wheelStep(); else if (has() >= S.COST) payStep(0); else codeStep();
   $('#gcTitle').focus();
 }
-function close() { if (busy) return; run++; if (view) { view.renderPaused = true; } document.documentElement.classList.remove('gc-open'); dlg.close(); }
-return { on, owned, preview, open, close, cost: S.COST, points: has, words: W };
+function close() { if (busy) return; run++; if (view) view.rest(); document.documentElement.classList.remove('gc-open'); dlg.close(); }
+return { on, owned, shown, preview, open, close, cost: S.COST, points: has, words: W };
 })();

@@ -8,8 +8,7 @@ html.gc-open{overflow:hidden}
 .gc[data-step=wheel] .gc-stage{background:#FFE7A8}
 .gc-skin,.gc-wheel{position:absolute;inset:0;transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1)}
 .gc-skin{cursor:grab;touch-action:none}.gc-skin:active{cursor:grabbing}
-.gc-skin canvas{display:block;outline:0}
-.gc-skin img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain;image-rendering:pixelated}
+.gc-skin canvas{display:block;width:100%;height:100%}
 .gc-skin.swap{opacity:0}
 .gc-wheel{display:grid;place-items:center;padding:clamp(.8rem,4vmin,3rem);opacity:0;transform:scale(.9);pointer-events:none}
 .gc-wheel svg{display:block;width:100%;height:100%;max-width:44rem;max-height:44rem}

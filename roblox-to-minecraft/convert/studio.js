@@ -153,7 +153,7 @@ async function rebuild(){
   catch (e) { console.error(e); toast("Couldn't load that outfit"); }
   if (n !== buildN) return;
   skin = composeSkin(state.res, state.tone, top && adjust(top), bottom && adjust(bottom), state.bottom === 'rbx-pants' && state.rbx.pants && state.rbx.pants.under, state.parts);
-  view.setTexture(skin);
+  view.setTexture(window.GrugCode && GrugCode.on && !window.GRUG_IN ? GrugCode.shown(skin) : skin);   // watermarked while the Grug Code step is on and the skin isn't paid for
   const f = $('#flat'); f.width = f.height = state.res; f.getContext('2d').drawImage(skin, 0, 0);
   drawPanel(); save(); emit('skin');
 }
