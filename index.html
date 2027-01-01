@@ -118,9 +118,10 @@
       .az-grid b{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.55rem .85rem .7rem;font:900 1.35rem/1 var(--g-font);letter-spacing:-.025em;white-space:nowrap}
       .az-grid a:hover{transform:translateY(-.2rem)}
       .az-grid a:focus-visible{outline:.19rem solid var(--g-text);outline-offset:.15rem}
-      html.pa-home .s-col.s-top>.az{order:-3;margin-bottom:1.5rem}
+      html.pa-home .s-col.s-top>.az{order:-3;margin:.65rem 0 1.5rem}
       @media (max-width:640px){
         .az{margin-bottom:1.5rem}
+        .az-head{gap:.2rem .6rem;margin-bottom:.75rem}.az-head span{font-size:.95rem}
         .az-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
         .az-grid a.is-wide{grid-column:auto}
         .az-grid img,.az-grid .is-wide img{height:auto;aspect-ratio:2/1}
@@ -140,7 +141,7 @@
         <a data-g-accent="lime" href="/asset-studio/#search-everything&amp;type=nature"><img src="/static/grug/zones/nature.webp" alt="" width="560" height="320"><b>Nature</b></a>
         <a data-g-accent="yellow" href="/asset-studio/#search-everything&amp;type=food-and-drink"><img src="/static/grug/zones/food.webp" alt="" width="560" height="320"><b>Food</b></a>
         <a class="is-wide" data-g-accent="blue" href="/asset-studio/#search-everything&amp;type=landscapes"><picture><source media="(max-width:640px)" srcset="/static/grug/zones/landscapes-phone.webp" width="560" height="320"><img src="/static/grug/zones/landscapes.webp" alt="" width="1120" height="320"></picture><b>Landscapes</b></a>
-        <a class="is-wide" data-g-accent="ink" href="/asset-studio/"><picture><source media="(max-width:640px)" srcset="/static/grug/zones/everything-phone.webp" width="560" height="320"><img src="/static/grug/zones/everything.webp" alt="" width="1120" height="320"></picture><b>See everything<i data-g-icon="arrow_right"></i></b></a>
+        <a class="is-wide" data-g-accent="ink" href="/asset-studio/"><picture><source media="(max-width:640px)" srcset="/static/grug/zones/everything-phone.webp" width="560" height="320"><img src="/static/grug/zones/everything.webp" alt="" width="1120" height="320"></picture><b>See all<i data-g-icon="arrow_right"></i></b></a>
       </nav>
     </section>
     <!-- /the Asset Studio's zones -->
