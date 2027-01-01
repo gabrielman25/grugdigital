@@ -12,12 +12,14 @@ If you also own the commercial license, its terms apply to you instead.
 
 ## The credit
 
-1. Add `grug-digital-credit.png` to your game's itch.io description, and link it to https://grugdigital.com
+1. Add `grug-digital-credit.png` to your game's itch.io description.
 2. Put this line under it:
 
-> 3D models by Grug Digital (grugdigital.com)
+> 3D models by Grug Digital
 
-The image is also here: https://grugdigital.com/static/pack-shack/jam/grug-digital-credit.png
+Neither needs a link: the jam's rules don't want entries to send people to other sites.
+
+Lost the image? It is here: https://grugdigital.com/static/pack-shack/jam/grug-digital-credit.png
 
 A line in your game's own credits is a nice extra. The jam also asks you to disclose the assets you reuse, so name this kit there.
 
