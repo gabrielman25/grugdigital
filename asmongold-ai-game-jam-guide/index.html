@@ -52,7 +52,7 @@ html{scroll-behavior:smooth;scroll-padding-top:5rem}
 .j-note{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1rem 1.5rem;align-items:center;padding:1.35rem 1.6rem;border-radius:var(--g-r-xl);background:var(--g-surface);box-shadow:inset 0 0 0 var(--g-bw) var(--g-yellow)}
 .j-note>.g-icon,.j-note>i{font-size:2.2rem;color:var(--g-yellow)}
 .j-note b{display:block;font-size:var(--g-fs-lg);font-weight:800}
-.j-note p{margin:.3rem 0 0;color:var(--g-text-2)}
+.j-note p{text-wrap:pretty;margin:.3rem 0 0;color:var(--g-text-2)}
 .j-note .s-row{justify-content:flex-start;flex-wrap:nowrap}
 .j-warn{margin-top:2rem}
 /* time left */
@@ -71,7 +71,7 @@ html{scroll-behavior:smooth;scroll-padding-top:5rem}
 .j-fact .in{padding:1.1rem 1.3rem 1.4rem}
 .j-fact small{font:700 var(--g-fs-md)/1.2 var(--g-font);color:var(--g-yellow)}
 .j-fact h2{margin:.25rem 0 .5rem;font:900 clamp(1.7rem,2.9vw,2.35rem)/1.02 var(--g-font);letter-spacing:var(--g-track-display)}
-.j-fact p{margin:0;color:var(--g-text-2);line-height:1.45}
+.j-fact p{margin:0;text-wrap:pretty;color:var(--g-text-2);line-height:1.45}
 @media (hover:hover){.j-fact:hover{transform:translateY(-.3rem)}.j-fact:hover img{transform:scale(1.06)}}
 /* the sections */
 .j-sec{display:grid;grid-template-columns:15rem minmax(0,1fr);gap:1.5rem 3rem;align-items:start;margin-top:clamp(3.5rem,8vw,6rem)}
@@ -163,7 +163,7 @@ html{scroll-behavior:smooth;scroll-padding-top:5rem}
   <div class="j-clock" id="clock" hidden><b></b><div role="timer"><span><i data-n></i><small>days</small></span><span><i data-n></i><small>hours</small></span><span><i data-n></i><small>minutes</small></span><span><i data-n></i><small>seconds</small></span></div></div>
 
   <div class="j-facts">
-    <a class="j-fact" href="#dates"><span class="pic"><img src="/static/jam-guide/clock.webp" alt="" width="216" height="238"></span><span class="in"><small>When</small><h2>Jan 1 to 28</h2><p>Start at 12:00 AM Central on January 1. Submit by 11:59 PM Central on January 28.</p></span></a>
+    <a class="j-fact" href="#dates"><span class="pic"><img src="/static/jam-guide/clock.webp" alt="" width="216" height="238"></span><span class="in"><small>When</small><h2>Jan 1 to 28</h2><p>Opens at 12:00 AM on January 1. Closes at 11:59 PM on January 28. Both Central.</p></span></a>
     <a class="j-fact" href="#start"><span class="pic"><img src="/static/jam-guide/keycard.webp" alt="" width="130" height="238"></span><span class="in"><small>Who</small><h2>18 or older</h2><p>Your Discord account must be from before December 1, 2026. Solo or any team size, one game each.</p></span></a>
     <a class="j-fact" href="#game"><span class="pic"><img src="/static/jam-guide/parcel.webp" alt="" width="343" height="264"></span><span class="in"><small>What you hand in</small><h2>Game + trailer</h2><p>A new game with 30 minutes of play, a 60-second trailer and a cover image.</p></span></a>
     <a class="j-fact" href="#submit"><span class="pic"><img src="/static/jam-guide/scale.webp" alt="" width="257" height="254"></span><span class="in"><small>Size limit</small><h2>512 MiB ZIP</h2><p>That’s for itch.io. A browser game hosted on Spawn needs no ZIP.</p></span></a>
