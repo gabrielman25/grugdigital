@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" data-g-theme="light" data-g-accent="lime">
+<head>
+<meta charset="utf-8">
+<!--HEAD-->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<!--STYLE-->
+</head>
+<body class="g-root mk sr">
+<!--BAR-->
+<main class="mk-main">
+  <section class="mk-stage" id="stage" aria-label="Your character">
+    <canvas id="gl" tabindex="0" aria-label="Your character. Drag a dot, a part or a ring to pose it. Drag beside the character to look round."></canvas>
+    <div id="busy" class="on"></div><div id="frame"></div><canvas id="ov" aria-hidden="true"></canvas>
+    <div class="mk-top"><div class="mk-row"><button class="mk-round" type="button" id="undo" aria-label="Undo" title="Undo" data-i="arrow_uturn_up_left" disabled></button><button class="mk-round" type="button" id="redo" aria-label="Redo" title="Redo" data-i="arrow_uturn_up_right" disabled></button></div>
+      <div class="mk-row"><button class="mk-round" type="button" id="hands" aria-label="Handles" title="Handles" aria-pressed="true" data-i="move"></button><button class="mk-round" type="button" id="home" aria-label="Camera back to the start" title="Reset camera" data-i="reticle"></button></div></div>
+    <button id="go" type="button"><span data-i="camera"></span>Render</button>
+    <div id="drop" data-i="arrow_down_to_bracket" hidden></div>
+    <div id="msg" hidden></div>
+  </section>
+  <section class="mk-panel" id="panel" aria-label="Skin, pose, scene and picture">
+    <div class="mk-tabs" id="tabs" role="tablist"><button type="button" role="tab" data-t="skin" aria-selected="false"><span data-i="shirt"></span>Skin</button><button type="button" role="tab" data-t="pose" aria-selected="true"><span data-i="person_walk"></span>Poses</button><button type="button" role="tab" data-t="part" aria-selected="false"><span data-i="sliders"></span>Adjust</button><button type="button" role="tab" data-t="scene" aria-selected="false"><span data-i="tree"></span>Scene</button><button type="button" role="tab" data-t="cam" aria-selected="false"><span data-i="image"></span>Picture</button></div>
+    <div class="mk-scroll" id="p-skin" hidden>
+      <div class="mk-tiles" id="skins"><button class="tile" type="button" id="up"><span class="thumb" data-i="arrow_down_to_bracket"></span><span class="caption" id="upt">Upload</span></button><input type="file" id="file" accept="image/png,image/*" hidden></div>
+      <div class="mk-seg fill" id="arms"><button type="button" data-v="0" aria-pressed="true">Classic arms</button><button type="button" data-v="1" aria-pressed="false">Slim arms</button></div>
+      <div class="mk-tiles" id="parts" aria-label="Outer layer"></div>
+      <div class="mk-tiles" id="links"><a class="tile" href="https://polysw.itch.io/roblox-to-minecraft" target="_blank" rel="noopener"><span class="thumb"><img src="/*LINK1*/" alt=""></span><span class="caption">Roblox to Minecraft</span></a><a class="tile" href="/*SKINS*/" target="_blank" rel="noopener"><span class="thumb"><img src="/*LINK2*/" alt=""></span><span class="caption">More skins</span></a></div>
+      <p class="fine">Block textures: “Pixel Perfection” by XSSheep, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, some recolored. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+    </div>
+    <div class="mk-scroll" id="p-pose"><div class="mk-tiles" id="poses"><button class="tile" type="button" id="keep"><span class="thumb" data-i="plus"></span><span class="caption">Save mine</span></button></div></div>
+    <div class="mk-scroll" id="p-part" hidden>
+      <div class="mk-tiles" id="who" role="group" aria-label="What to move"></div>
+      <div id="knobs"></div>
+      <div class="acts"><button class="mk-btn" type="button" id="zero"><span data-i="recover"></span><b>Reset</b></button><button class="mk-btn" type="button" id="copy"><span data-i="duplicate"></span><b>Other side</b></button><button class="mk-btn" type="button" id="floor"><span data-i="arrow_down_to_line"></span><b>On the floor</b></button><button class="mk-btn" type="button" id="flip"><span data-i="mirror_horizontally"></span><b>Mirror</b></button></div>
+    </div>
+    <div class="mk-scroll" id="p-scene" hidden><div class="mk-tiles" id="scenes"></div><div class="mk-seg fill" id="time"><button type="button" data-v="day" aria-pressed="true"><span data-i="sun"></span>Day</button><button type="button" data-v="sunset" aria-pressed="false"><span data-i="sunset"></span>Sunset</button><button type="button" data-v="night" aria-pressed="false"><span data-i="moon"></span>Night</button></div><div class="kn" id="sunl"><label for="sun">Sun side</label><input type="range" id="sun" min="-180" max="180" value="0"></div><div class="dots" id="dots" aria-label="Background color"></div></div>
+    <div class="mk-scroll" id="p-cam" hidden><div class="mk-tiles" id="shapes"></div>
+      <div class="kn seg"><span>Size</span><div class="mk-seg fill" id="size"></div></div>
+      <div class="kn seg"><span>Quality</span><div class="mk-seg fill" id="qual"><button type="button" data-v="0" aria-pressed="false">Quick</button><button type="button" data-v="1" aria-pressed="true">Good</button><button type="button" data-v="2" aria-pressed="false">Best</button></div></div>
+      <div class="kn"><label for="lens">Lens</label><input type="range" id="lens" min="14" max="85" value="46"></div>
+      <div class="kn"><label for="blur">Blur</label><input type="range" id="blur" min="0" max="100" value="35"></div>
+      <div class="kn"><label for="soft">Soft shadows</label><input type="range" id="soft" min="0" max="100" value="33"></div>
+      <div class="kn"><label for="glow">Glow</label><input type="range" id="glow" min="0" max="100" value="50"></div>
+      <div class="kn"><label for="expo">Brightness</label><input type="range" id="expo" min="0" max="100" value="50"></div>
+      <div class="kn seg"><span>3D view</span><div class="mk-seg fill" id="view3"><button type="button" data-v="0" aria-pressed="true">Smooth</button><button type="button" data-v="1" aria-pressed="false">Sharp</button></div></div></div>
+  </section>
+  <div id="out" hidden><div id="view"></div><div id="bar"><div id="track" role="progressbar" aria-label="Rendering" aria-valuemin="0" aria-valuemax="100"><i></i></div><button class="plain" type="button" id="stop"><span data-i="cross"></span>Cancel</button>
+      <button class="mk-round" type="button" id="close" aria-label="Back to posing" title="Back" data-i="arrow_left" hidden></button><button class="plain" type="button" id="peek" hidden><span data-i="eye"></span>Before</button><span style="flex:1" id="gap" hidden></span><button class="mk-btn lip go" type="button" id="save" hidden><span data-i="arrow_down_to_line"></span><b>Save PNG</b></button></div></div>
+</main>
+<!--CODE-->
+</body>
+</html>
