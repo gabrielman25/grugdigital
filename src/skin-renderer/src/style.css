@@ -71,5 +71,6 @@ body.pa-short #out{bottom:0}   /* the page is already shorter there, and holds i
  #stage.near #frame{visibility:hidden}   /* close up for posing: the picture's edge shows in the other tabs */
  #peek{font-size:0;gap:0;padding:0 14px}#bar{gap:10px}
 }
+@media(max-width:760px) and (max-height:740px){.sr .mk-main{grid-template-rows:minmax(0,1fr) 236px}#poses{grid-template-rows:auto}}
 @media(max-height:560px) and (min-width:761px){#go{height:48px;bottom:12px;font-size:17px}.sr .caption{display:none}}
 @media(prefers-reduced-motion:reduce){.sr *{transition:none!important}}
