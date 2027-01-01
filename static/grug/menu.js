@@ -8,6 +8,9 @@
    The people maker's name comes from src/brand/creator_name.py. Asset packs open /packs/ on a category (#characters, #accessories…, read there). */
 (function () {
   var MENU = [
+    // the jam kit (/asmongold-game-jam/): take this entry out after January 25, 2027. A door, so it isn't listed as a tool in the store
+    { name: 'Asmongold AI Game Jam', icon: 'trophy', accent: 'yellow', small: true, doors: [
+      ['Free jam kit', '/asmongold-game-jam/', '/asmongold-game-jam/pics/menu.webp']] },
     // the start: what is it for? Each opens the Tools page already filtered (static/grug/finder.js). December 30, 2026
     { name: 'What do you want to make?', icon: 'magnifying_glass', accent: 'lime', small: true, doors: [   // doors, not links: the phone app's Make sheet lists links, and has its own start
       ['For Roblox', '/toolbox/?for=roblox', '/static/grug/menu-previews/avatar-maker.webp'],
