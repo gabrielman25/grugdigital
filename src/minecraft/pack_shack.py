@@ -110,8 +110,8 @@ def nav(d, m=None):
 
 def fresh(f):
     """a file's address with a mark that changes when the file does, so a browser never puts a new page together with the styles it kept from the
-    last visit. The license's files keep their plain address: other pages share them"""
-    return f if f in ('codes.js', 'license-table.js', 'jam-codes.js') else f + '?v=' + hashlib.sha1(open(os.path.join(ROOT, 'static/pack-shack', f), 'rb').read()).hexdigest()[:8]
+    last visit. The license's two files keep their plain address: other pages share them"""
+    return f if f in ('codes.js', 'license-table.js') else f + '?v=' + hashlib.sha1(open(os.path.join(ROOT, 'static/pack-shack', f), 'rb').read()).hexdigest()[:8]
 
 
 def footer():
@@ -388,7 +388,7 @@ def pages():
             p, on = f'{c["slug"]}/{m["slug"]}/', m in c['shown']
             add(p, 'maker', maker(d, c, m) if on else '', m['ready'], *WORDS[m['id']], trail=[top] + ([] if alone(c) else [ct]) + [(m['name'], SITE + HOME + p)], attrs=f' data-maker="{m["id"]}"', scripts=((['catalog/tools.js'] if m['id'] == 'tools' else []) + ['catalog.js']) if on and m['ready'] and m['id'] in CATALOG else (), to='' if on else near)
     # a visitor's own pack: never in search
-    add('finish/', 'finish', finish(d), d['ready'], 'Finish your pack', 'Your resource pack: name it and download it.', scripts=['codes.js', 'license-table.js', 'jam-codes.js'], keep_out=True)
+    add('finish/', 'finish', finish(d), d['ready'], 'Finish your pack', 'Your resource pack: name it and download it.', scripts=['codes.js', 'license-table.js'], keep_out=True)
     add('done/', 'done', done(d), d['ready'], 'Pack ready', 'Your resource pack is ready.', keep_out=True)
     return P
 

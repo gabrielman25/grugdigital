@@ -141,18 +141,11 @@ async function freshHour(ctx, typed) {
   // Read the current site's fingerprint table through ASSETS, never as executable code.
   let value = typed.toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (value.length === 16 && value.startsWith('GRUG')) value = value.slice(4);
-  // A jam kit code (JAM and 12 more, src/jam-kit) is checked against the jam's own table, a paid one against the license's.
-  const jam = value.length === 15 && value.startsWith('JAM');
-  if (jam) value = value.slice(3);
   if (!/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{12}$/.test(value)) return 0;
-  const source = new TextDecoder().decode(
-    await trusted(ctx, '/static/pack-shack/' + (jam ? 'jam-codes.js' : 'license-table.js'), 400000)
+  const source = new TextDecoder().decode(await trusted(ctx, '/static/pack-shack/license-table.js', 400000));
+  const m = /\bvar\s+LICENSE\s*=\s*\{\s*first:\s*(\d+),\s*table:\s*"([A-Za-z0-9+/=]+)"\s*\}\s*;?\s*$/.exec(
+    source
   );
-  const m = (
-    jam
-      ? /\bvar\s+JAM\s*=\s*\{\s*first:\s*(\d+),\s*table:\s*"([A-Za-z0-9+/=]+)"\s*\}\s*;/
-      : /\bvar\s+LICENSE\s*=\s*\{\s*first:\s*(\d+),\s*table:\s*"([A-Za-z0-9+/=]+)"\s*\}\s*;?\s*$/
-  ).exec(source);
   if (!m) stop(503, 'verifier_unavailable', 'Unable to verify a new code right now.');
   const table = atob(m[2]),
     first = Number(m[1]),
@@ -161,7 +154,7 @@ async function freshHour(ctx, typed) {
     table.length % 8 ||
     !Number.isSafeInteger(first) ||
     current < first - 1 ||
-    (!jam && current > first + table.length / 8)
+    current > first + table.length / 8
   )
     stop(503, 'verifier_unavailable', 'The license table needs an update.');
   const digest = (await sha('pack-shack-print:' + value)).slice(0, 16);
