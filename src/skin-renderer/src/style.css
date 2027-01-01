@@ -16,7 +16,7 @@ body.sr{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:tr
 .sr .mk-tabs>button{cursor:pointer}.sr .mk-tabs .i{font-size:22px;margin-top:4px}
 .sr .mk-scroll{display:flex;flex-direction:column;gap:16px}.sr .mk-scroll>*{flex:none}
 #skins,#poses{--cols:5}#scenes{--cols:3}#shapes{--cols:4}#parts{--cols:6}#who{--cols:7}#links{--cols:2;margin-top:auto}
-.sr .mk-tiles{gap:10px 8px}
+.sr .mk-tiles{gap:10px 8px;align-items:start}
 .sr .thumb{aspect-ratio:3/4;border-radius:14px;background:var(--g-surface)}.sr .thumb :is(img,canvas){object-fit:cover}
 .sr :is(#scenes,#links) .thumb{aspect-ratio:16/9}.sr :is(#parts,#who) .thumb{aspect-ratio:1}
 .sr .thumb>.i{position:absolute;inset:0;margin:auto;font-size:26px}
