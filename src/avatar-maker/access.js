@@ -107,7 +107,7 @@ window.AMAccess = (() => {
   function renderDialog() {
     const ok = authorized(), ended = expired();
     const title = ok ? 'Commercial license' : ended ? 'Your free trial has ended' : '30 days to create';
-    const lead = ok ? 'Creation is unlocked on this device until ' + date(grant) + (/^JAM/.test((read(LICENSE_KEY) || currentCode)?.code) ? ' with the jam kit. What you export stays yours to use.' : '. Your license is permanent. Paste a fresh code from your key file after that date.')
+    const lead = ok ? 'Creation is unlocked on this device until ' + date(grant) + (/^JAM/.test((read(LICENSE_KEY) || currentCode)?.code) ? ' with the jam kit. ' + (window.PackCodes?.jam?.terms || '') : '. Your license is permanent. Paste a fresh code from your key file after that date.')
       : ended ? 'You can still open and export saved characters and download the 47 free presets.'
       : 'Your trial ends ' + date(cutoff) + '. It starts when you first open the installed app. No code or payment is required during the trial.';
     const notice = verifyError ? 'Could not check your saved license. Reconnect to try again.'

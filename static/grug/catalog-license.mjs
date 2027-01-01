@@ -21,6 +21,9 @@ export async function unlock(code){
  return (await access())==='licensed'
 }
 
+/* a jam kit code has its own license (src/jam-kit): what goes in a zip with its downloads, { name: bytes }, or null for a paid license */
+export async function jamFiles(){if(!String(read(KEY)?.code).startsWith('JAM'))return null;await verifier();const jam=PackCodes.jam;return {'LICENSE.md':new TextEncoder().encode(await jam.readme('')),[jam.image]:await jam.credit()}}
+
 let lockDialog=null;
 export async function refreshLicense(){const v=await access(),b=$('#gcLicense');if(b)text(b,v==='licensed'?'Licensed':'License');return v}
 // Reuse the already-painted catalog preview. Never generate or upload a new asset
@@ -95,8 +98,8 @@ export async function licenseDialog(){
   form.hidden=true;$('a',d).hidden=true;
   text($('h2',d),'Your library is unlocked');
   const jam=String(read(KEY)?.code).startsWith('JAM');
-  text($('#gcInviteIntro',d),(jam?'Your jam kit':'Your commercial license')+' is active on this browser. Use the files in games and videos, free or paid. You can’t resell or share them.');
-  text(status,'');text($('#gcInviteHelp',d),jam?'What you download stays yours to use after the jam.':'When access expires, use a fresh code from your key file. There’s no extra charge.');
+  text($('#gcInviteIntro',d),jam?'Your jam kit is active on this browser. '+(globalThis.PackCodes?.jam?.terms||''):'Your commercial license is active on this browser. Use the files in games and videos, free or paid. You can’t resell or share them.');
+  text(status,'');text($('#gcInviteHelp',d),jam?'Your jam game can keep what you download. Anything else you make needs the $40 license.':'When access expires, use a fresh code from your key file. There’s no extra charge.');
   if(d.open)browse.focus({preventScroll:true});
  }
  function issue(message){
