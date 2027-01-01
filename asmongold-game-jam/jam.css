@@ -8,6 +8,7 @@
 .jk-h,.jk-huge,.jk h1{font-family:var(--pix);font-weight:400;letter-spacing:0;margin:0;text-wrap:balance}
 .jk-h{font-size:clamp(2.6rem,6vw,4.4rem);line-height:.86;color:var(--gold)}
 .jk-p{max-width:38rem;margin:.9rem 0 0;font-size:var(--g-fs-lg);line-height:1.42;text-wrap:pretty}
+.jk-sec[hidden]{display:none}
 .jk-go{--_bg:var(--gold);--_fg:#1F1A17;--_bd:transparent;min-height:3.5rem;padding:.5em 1.35em;font-size:1.3rem;font-weight:800;border-radius:.85rem}
 .jk-go .g-icon{font-size:1.2em}
 

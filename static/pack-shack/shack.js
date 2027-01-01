@@ -194,11 +194,12 @@
     var m = /^#key=([A-Za-z0-9-]+)$/.exec(location.hash); if (!m) return '';
     history.replaceState(null, '', location.pathname + location.search);
     var h = PackCodes.find(m[1], codeTable(), LICENSE.first, Date.now());
-    if (!h) return opened ? '' : 'That code is too old. Open your key file again.';
+    if (!h) return opened ? '' : (PackCodes.why && PackCodes.why(m[1])) || 'That code is too old. Open your key file again.';
     opened = h; keepKey(m[1]);
     if (!state.lic) { state.lic = true; state.buy = {}; sellable().forEach(function (k) { state.buy[k] = 1; }); save(); }
     return 'Unlocked until ' + until();
   }
+  function jamCode() { try { return /^JAM/.test(JSON.parse(localStorage.getItem(KEYBOX)).code); } catch (e) { return false; } }   // the jam kit's free code (src/jam-kit)
   function keepKey(code) { try { localStorage.setItem(KEYBOX, JSON.stringify({ code: PackCodes.clean(code), hour: opened })); } catch (e) {} }
   function until() { return new Date((opened + KEEP) * 3600000).toLocaleDateString('en-US', { month: 'long', day: 'numeric' }); }
   function fileName() { return (state.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'my-pack') + (state.edition === 'bedrock' ? '.mcpack' : '.zip'); }
@@ -267,10 +268,10 @@
     return '<section class="g-card ps-price" data-g-accent="blue" aria-label="Commercial license"><div class="ps-total"><span>Commercial license<small>Pay once. Future game files included.</small></span><b class="g-num">' + (opened ? 'Yours' : '$' + GAME_FILES.price) + '</b></div>' +
       '<div class="ps-covers"><b>Not only this pack. Everything you make in the future too.</b><ul><li>' + ic('checkmark') + 'Every game file in this pack</li><li>' + ic('checkmark') + 'Every one you\'ve made before</li><li>' + ic('checkmark') + 'Every one you make in the future, with nothing more to pay</li><li>' + ic('checkmark') + 'Every model you get from the Grug asset studio</li></ul></div>' +
       (opened ? '<button class="g-btn g-btn--primary g-btn--lg" type="button" data-files' + (n ? '' : ' disabled') + '>' + ic('cube') + 'Download ' + n + (n === 1 ? ' game file' : ' game files') + '</button>' +
-        '<p class="ps-open">' + ic('unlock') + '<span><b>Unlocked here until ' + until() + '</b>Your license never runs out. Paste a fresh code after that.</span></p>'
+        '<p class="ps-open">' + ic('unlock') + '<span><b>Unlocked here until ' + until() + '</b>' + (jamCode() ? 'With the jam kit. What you download stays yours to use.' : 'Your license never runs out. Paste a fresh code after that.') + '</span></p>'
       : '<a class="g-btn g-btn--primary g-btn--lg" href="' + GAME_FILES.url + '" target="_blank" rel="noopener">' + ic('key') + 'Get it on itch.io</a>' +
         '<form class="ps-key" novalidate><label class="g-field-label" for="key">Have it already? Paste your code</label><div class="ps-key-row"><input class="g-input" id="key" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="GRUG-XXXX-XXXX-XXXX" value="' + esc(typed) + '"' + (wrong ? ' aria-invalid="true" aria-describedby="key-no"' : '') + '>' +
-        '<button class="g-btn g-btn--ink" type="submit">' + ic('unlock') + 'Unlock</button></div>' + (wrong ? '<p class="ps-key-no" id="key-no" role="alert">That code doesn\'t work. Copy a fresh one from your key file.</p>' : '') + '</form>') +
+        '<button class="g-btn g-btn--ink" type="submit">' + ic('unlock') + 'Unlock</button></div>' + (wrong ? '<p class="ps-key-no" id="key-no" role="alert">' + ((PackCodes.why && PackCodes.why(typed)) || 'That code doesn\'t work. Copy a fresh one from your key file.') + '</p>' : '') + '</form>') +
       '<p class="ps-license">' + ic('cube') + '<span><b>.glb models that stand still</b>Moving effects are only in the Minecraft pack.</span></p>' +
       '<p class="ps-license">' + ic('checkmark') + '<span><b>You made them, so you can sell them</b>In your games, or as models on their own.</span></p>' +
       '<p class="ps-license">' + ic('person') + '<span><b>Credit required</b>Name Grug Digital in your game\'s credits.</span></p>' +
