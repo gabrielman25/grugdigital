@@ -19,4 +19,4 @@ html.pa-tabs body.un{padding-bottom:calc(var(--pa-tab) + var(--pa-in) + env(safe
 @keyframes un-in{from{opacity:0;transform:translateY(1.2rem)}}
 @media(max-width:760px){.un .jk-go{width:100%;max-width:22rem}.un-note{font-size:.95rem}}
 @media(max-height:620px){.un-chest{--w:clamp(5rem,22vh,9rem)}.un-note{display:none}}
-@media(prefers-reduced-motion:reduce){.un-in{animation:none}
+@media(prefers-reduced-motion:reduce){.un-in{animation:none}}
