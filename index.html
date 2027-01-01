@@ -81,9 +81,13 @@
       if (on && a.parentNode !== home) home.insertBefore(a, home.firstChild);
     }
     look();
-    // a reload opens at the top, where the banner is, not where the page was last scrolled to
-    var nav = (performance.getEntriesByType('navigation')[0] || {}).type;
-    if (!a.hidden && nav === 'reload' && 'scrollRestoration' in history) { history.scrollRestoration = 'manual'; addEventListener('load', function () { setTimeout(function () { history.scrollRestoration = 'auto'; }, 1000); }); }
+    // a reload opens at the top, where the banner is. The browser would jump back to where the page was scrolled to, and the banner would show for a moment and be gone
+    var nav = (performance.getEntriesByType('navigation')[0] || {}).type, moved = a.hidden || nav !== 'reload' || !!location.hash;
+    if (!moved) {
+      ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (n) { addEventListener(n, function () { moved = true; }, { once: true, passive: true, capture: true }); });
+      addEventListener('scroll', function () { if (!moved && scrollY > 0) scrollTo({ top: 0, behavior: 'instant' }); }, { passive: true });
+      addEventListener('load', function () { setTimeout(function () { moved = true; }, 3000); });
+    }
     [500, 2000, 5000].forEach(function (ms) { setTimeout(look, ms); });
     setInterval(look, 15000); document.addEventListener('visibilitychange', look); addEventListener('pageshow', look);
   })();
