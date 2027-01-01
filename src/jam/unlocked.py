@@ -13,4 +13,4 @@ T=Image.new('RGBA',(w*12,h),(0,0,0,0))
 for i,im in enumerate(L): T.alpha_composite(im.crop(bb),(i*w,0))
 T.save(O+'chest.webp',quality=86,method=6); print(w,h,T.size)
 for f in os.listdir(O): print(f,os.path.getsize(O+f)//1024,'KB')
-C=Image.open('/mnt/project-files/asmongold-jam/credit-image/grug-digital-credit.png'); print(C.size,C.mode)
+

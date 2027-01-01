@@ -45,7 +45,7 @@
   function lay() {
     const r = stage.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
     W = r.width; H = r.height; wall.width = Math.round(W * d); wall.height = Math.round(H * d); ctx.setTransform(d, 0, 0, d, 0, 0);
-    cw = Math.max(small ? 84 : 124, Math.sqrt(W * H / (SHEET.n * .74) * 1.25)); ch = cw * .8;
+    cw = Math.max(small ? 80 : 112, Math.sqrt(W * H / (SHEET.n * .74) * 1.25)); ch = cw * .8;
     const cols = Math.ceil(W / cw) + 2, rows = Math.ceil(H / ch);
     items = [];
     const c = chest.getBoundingClientRect(), ox = c.left - r.left + c.width * .46, oy = c.top - r.top + c.height * .5, far = Math.hypot(W, H) / 2;
@@ -56,9 +56,8 @@
     }
   }
   function zone() {   // where the words are: models fade out before they reach them
-    const r = stage.getBoundingClientRect(); let a = 9e9, b = 9e9, c = 0, d = 0;
-    for (const e of mid.children) { const q = e.getBoundingClientRect(); if (!q.width || e === chest && dim < 1) continue; a = Math.min(a, q.left); b = Math.min(b, q.top); c = Math.max(c, q.right); d = Math.max(d, q.bottom); }
-    clear = { x0: a - r.left, y0: b - r.top, x1: c - r.left, y1: d - r.top };
+    const r = stage.getBoundingClientRect(), b = [chest, ...mid.querySelectorAll('#n,#h,#p,#go,#note')].map((e) => e.getBoundingClientRect()).filter((q) => q.width);
+    clear = b.map((q) => [q.left - r.left, q.top - r.top, q.right - r.left, q.bottom - r.top]);
   }
   function draw(now) {
     ctx.clearRect(0, 0, W, H);
@@ -73,14 +72,15 @@
       else { x = o.ox + (o.tx - o.ox) * e; y = o.oy + (o.ty - o.oy) * e - Math.sin(k * Math.PI) * o.up; }
       let a = 1;
       if (clear) {
-        const dx = Math.max(clear.x0 - x, x - clear.x1, 0), dy = Math.max(clear.y0 - y, y - clear.y1, 0), near = clamp((Math.hypot(dx, dy) - edge * .55) / (edge * .7));
+        let far = 9e9; for (const [x0, y0, x1, y1] of clear) far = Math.min(far, Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(y0 - y, y - y1, 0) * 1.15));
+        const near = clamp((far - edge * .75) / (edge * .5));
         a = k < 1 ? near + (1 - near) * clamp((1 - k) * 4) : near;
       }
       if ((a *= dim) < .01) continue;
       const hot = k >= 1 && dim === 1 && Math.abs(x - hx) < cw * .5 && Math.abs(y - hy) < ch * .5; o.big += ((hot ? 1 : 0) - o.big) * .16;
-      const s = (.12 + .88 * e + Math.sin(k * Math.PI) * .25) * .96 * (1 + o.big * .22), w = cw * s, h = ch * s;
+      const s = (.12 + .88 * e + Math.sin(k * Math.PI) * .25) * 1.04 * (1 + o.big * .22), w = cw * s, h = ch * s;
       ctx.globalAlpha = a; ctx.save(); ctx.translate(x, y); if (k < 1) ctx.rotate(o.turn * (1 - e));
-      ctx.drawImage(sheet, o.s % SHEET.cols * 150, Math.floor(o.s / SHEET.cols) * 120, 150, 120, -w / 2, -h / 2, w, h); ctx.restore();
+      ctx.drawImage(sheet, o.s % SHEET.cols * 150 + 1, Math.floor(o.s / SHEET.cols) * 120 + 1, 148, 118, -w / 2, -h / 2, w, h); ctx.restore();
     }
     ctx.globalAlpha = 1;
     return busy;
@@ -88,7 +88,7 @@
   let hx = -9999, hy = -9999, raf = 0;
   function loop(now) {
     raf = 0; const busy = draw(now);
-    if (!busy && !settled) { settled = now; wall.classList.remove('front'); }
+    if (!busy && !settled) settled = now;
     if (!calm && dim === 1 && !document.hidden) raf = requestAnimationFrame(loop);
   }
   const go = () => { raf ||= requestAnimationFrame(loop); };
@@ -126,12 +126,12 @@
     const got = enter(), pics = sheet.decode().catch(() => {});
     if (got.state === 'open') {
       const until = new Date((got.hour + DAYS30) * HOUR).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
-      const end = { n: MODELS.toLocaleString('en-US'), h: 'models unlocked', p: 'All free for your Asmongold AI Game Jam game.', go: 'Open the Asset Studio', icon: 'arrow_right', href: '/asset-studio/',
+      const end = { n: MODELS.toLocaleString('en-US'), h: 'models unlocked', p: 'Use them free in your game for Asmongold’s AI Game Jam.', go: 'Open the Asset Studio', icon: 'arrow_right', href: '/asset-studio/',
         note: `Downloads stay open in this browser until ${until}.` };
       addEventListener('pointerdown', () => { skip = true; }, { once: true });
       await Promise.all([typed ? spell(typed.toUpperCase()) : wait(300), pics]);
-      await openLid();
-      say({ ...end, n: '0' }); zone(); lay(); wall.classList.toggle('front', !calm); count(); start = performance.now(); if (skip) start = -1e9; go();
+      say({ ...end, n: '0' }); zone(); lay(); count();   // the words have their place before the models are aimed around them
+      start = performance.now() + 220; if (skip) start = -1e9; go(); openLid();
       return;
     }
     const bad = {
