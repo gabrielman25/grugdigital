@@ -30,7 +30,7 @@ const today = () => new Date().toISOString().slice(0, 10);   // the server's day
 const wait = () => { const m = Math.ceil((Date.parse(today()) + 864e5 - Date.now()) / 6e4); return m >= 60 ? Math.round(m / 60) + (Math.round(m / 60) === 1 ? ' hour' : ' hours') : m + ' min'; };
 
 /* ---------- the watermark: the Grug Digital logo in rows over the whole skin, in the picture's own pixels ---------- */
-const UNIT = 8;   // pixels for one skin pixel (of the 64 layout), so the logo is sharp on a blocky skin
+// UNIT: pixels for one skin pixel (of the 64 layout), so the logo is sharp on a blocky skin
 let mark = null;  // the logo in one colour, drawn once
 function words() {   // until the logo is here: the same words, typed. Never an unmarked picture
   const c = cnv(64 * 8, 90), x = c.getContext('2d'); x.font = '800 78px "Schibsted Grotesk",Arial,sans-serif'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText('Grug Digital', 4, 48, 504); return c;
@@ -42,7 +42,7 @@ if (on) {
   fetch('/static/grug/logo-lockup.svg').then(r => r.text()).then(async t => { const [a, b] = await Promise.all([draw(t.replace(/#1F1A17/gi, 'none').replace(/fill="#\w+"/g, 'fill="#fff"')), draw(t.replace(/fill="#(?!1F1A17)\w+"/gi, 'fill="none"'))]);
     const c = cnv(995, 175), x = c.getContext('2d'); x.drawImage(a, 0, 0, 995, 175); x.globalCompositeOperation = 'destination-out'; x.drawImage(b, 0, 0, 995, 175); mark = c; dispatchEvent(new CustomEvent('grug:code')); }).catch(() => {});
 }
-function cover(skin) {
+function cover(skin, UNIT = 8) {
   const N = 64 * UNIT, out = cnv(N, N), x = out.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(skin, 0, 0, N, N);
   const m = mark || words(), w = 8 * UNIT, h = w * m.height / m.width, ink = cnv(m.width, m.height), k = ink.getContext('2d');
   k.drawImage(m, 0, 0); k.globalCompositeOperation = 'source-in'; k.fillStyle = '#1F1A17'; k.fillRect(0, 0, ink.width, ink.height);
@@ -57,7 +57,7 @@ function print(c) {   // a fingerprint of the skin's pixels
   return c.width + '-' + (p >>> 0).toString(36) + (q >>> 0).toString(36);
 }
 const owned = c => !!c && db.owned.includes(print(c));
-const shown = c => owned(c) ? c : cover(c);
+const shown = (c, unit) => owned(c) ? c : cover(c, unit);
 const preview = c => c ? shown(c).toDataURL('image/png') : null;
 
 /* ---------- the skin in 3D ----------
@@ -82,7 +82,8 @@ function figure(c) {
       const [u, w] = B[1 + layer], bw = B[3], h = B[4], d = B[5], g = layer ? .5 : 0, X = bw / 2 + g, Y = h / 2 + g, Z = d / 2 + g;
       const face = (ux, uy, fw, fh, p0, p1, p2, shade) => { const [x0, y0] = P(...p0), [x1, y1] = P(...p1), [x2, y2] = P(...p2);
         if ((x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0) <= .01) return;   // it looks away
-        const k = .35 / s; x.setTransform((x1 - x0) / fw, (y1 - y0) / fw, (x2 - x0) / fh, (y2 - y0) / fh, x0, y0); x.drawImage(tex[shade], (u + ux) * S0, (w + uy) * S0, fw * S0, fh * S0, -k, -k, fw + 2 * k, fh + 2 * k); };
+        const k = .35 / s; x.setTransform((x1 - x0) / fw, (y1 - y0) / fw, (x2 - x0) / fh, (y2 - y0) / fh, x0, y0); x.drawImage(tex[shade], (u + ux) * S0 + .4, (w + uy) * S0 + .4, fw * S0 - .8, fh * S0 - .8,   // a hair inside its part, or the next one shines through
+           -k, -k, fw + 2 * k, fh + 2 * k); };
       face(d, d, bw, h, [-X, Y, Z], [X, Y, Z], [-X, -Y, Z], 0); face(2 * d + bw, d, bw, h, [X, Y, -Z], [-X, Y, -Z], [X, -Y, -Z], 0);
       face(0, d, d, h, [-X, Y, -Z], [-X, Y, Z], [-X, -Y, -Z], 1); face(d + bw, d, d, h, [X, Y, Z], [X, Y, -Z], [X, -Y, Z], 1);
       face(d, 0, bw, d, [-X, Y, -Z], [X, Y, -Z], [-X, Y, Z], 0); face(d + bw, 0, bw, d, [-X, -Y, Z], [X, -Y, Z], [-X, -Y, -Z], 2);
@@ -106,8 +107,8 @@ const TOTAL = S.WHEEL.reduce((a, s) => a + s.size, 0);
 const at = (deg, r) => { const t = (deg - 90) * Math.PI / 180; return (100 + r * Math.cos(t)).toFixed(2) + ' ' + (100 + r * Math.sin(t)).toFixed(2); };
 let from = 0; const MID = S.WHEEL.map(s => { const d = s.size / TOTAL * 360, m = from + d / 2; from += d; return { a: m - d / 2, m, d }; });
 const wheelSVG = () => `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="99" fill="#1F1A17"/><g class="gc-turn">${S.WHEEL.map((s, i) => { const { a, m, d } = MID[i];
-  return `<path d="M100 100L${at(a, 94)}A94 94 0 ${d > 180 ? 1 : 0} 1 ${at(a + d, 94)}Z" fill="${s.fill}"/><text x="100" y="${s.size > 1 ? 36 : 30}" transform="rotate(${m} 100 100)" fill="${s.ink}" font-size="${s.size > 2 ? 21 : s.size > 1 ? 18 : 14}">${s.prize}</text>`; }).join('')}</g>
-  <circle cx="100" cy="100" r="22" fill="#1F1A17"/><image href="/static/grug/logo-tile.svg" x="84" y="84" width="32" height="32"/><path d="M88 1h24L100 24Z" fill="#1F1A17" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>`;
+  return `<path d="M100 100L${at(a, 94)}A94 94 0 ${d > 180 ? 1 : 0} 1 ${at(a + d, 94)}Z" fill="${s.fill}"/><text x="100" y="${s.size > 1 ? 40 : 37}" transform="rotate(${m} 100 100)" fill="${s.ink}" font-size="${s.size > 2 ? 21 : s.size > 1 ? 18 : 14}">${s.prize}</text>`; }).join('')}</g>
+  <circle cx="100" cy="100" r="22" fill="#1F1A17"/><image href="/static/grug/logo-tile.svg" x="84" y="84" width="32" height="32"/><path d="M90 1h20L100 19Z" fill="#1F1A17" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>`;
 
 let dlg = null, opt = null, view = null, turn = 0, run = 0, busy = false, test = null;
 const $ = q => dlg.querySelector(q);
@@ -124,7 +125,7 @@ function build() {
 function size() { const b = $('.gc-skin'); if (view && b.clientWidth) view.size(b.clientWidth, b.clientHeight); }
 function stand() {   // the skin in 3D, watermarked unless it is owned
   const c = opt.skin(), box = $('.gc-skin'); if (!view) { const k = cnv(2, 2); box.appendChild(k); view = figure(k); }
-  size(); view.wear(shown(c)); view.go();
+  size(); view.wear(shown(c, 16)); view.go();
 }
 function show(name, html) {
   dlg.dataset.step = name; const box = $('.gc-in'); box.innerHTML = html; box.classList.remove('in'); void box.offsetWidth; box.classList.add('in');
@@ -155,7 +156,7 @@ function codeStep() {
 /* 2: the wheel. The server has already said where it stops; the prize is in the wallet before it turns, so leaving early loses nothing */
 function wheelStep() {
   turn = 0; $('.gc-turn').style.transform = 'rotate(0deg)';
-  show('wheel', title(W.wheelTitle, W.wheelText) + `<ul class="gc-odds">${S.WHEEL.slice().sort((a, b) => a.prize - b.prize).map(s => `<li data-p="${s.prize}"><b style="background:${s.fill};color:${s.ink}">${s.prize}</b><span>${fill(W.odds, { n: s.size })}</span></li>`).join('')}</ul>
+  show('wheel', title(W.wheelTitle, fill(W.wheelText, { c: S.COST })) + `<ul class="gc-odds">${S.WHEEL.slice().sort((a, b) => a.prize - b.prize).map(s => `<li data-p="${s.prize}"><b style="background:${s.fill};color:${s.ink}">${s.prize}</b><span>${fill(W.odds, { n: s.size })}</span></li>`).join('')}</ul>
     <button class="gc-btn go" id="gcSpin" type="button">${W.spin}</button>`);
   $('#gcSpin').onclick = async () => { $('#gcSpin').disabled = true; const s = db.spin, prize = S.WHEEL[s.slice].prize; db.spin = null; keep(); await earn(prize, s.day); await roll(s.slice); if (dlg.open) payStep(prize); };
 }
@@ -170,7 +171,7 @@ function roll(n) {
 }
 /* 3: pay with the points, and only then make the file */
 function payStep(won) {
-  show('pay', title(won ? fill(PEARLS ? W.wonPearls : W.won, { n: won }) : W.payTitle, fill(W.have, { n: has(), c: S.COST })) + `<p class="gc-bad" id="gcBad" role="alert"></p><button class="gc-btn go" id="gcPay" type="button">${icon('save')}${W.pay}</button>`);
+  show('pay', title(won ? fill(PEARLS ? W.wonPearls : W.won, { n: won }) : W.payTitle, fill(W.have, { c: S.COST, k: has() - S.COST })) + `<p class="gc-bad" id="gcBad" role="alert"></p><button class="gc-btn go" id="gcPay" type="button">${icon('save')}${W.pay}</button>`);
   $('#gcPay').focus();
   $('#gcPay').onclick = async () => {
     if (busy) return; busy = true; $('#gcPay').disabled = true; let paid = false;

@@ -30,8 +30,8 @@
       wrong: 'That code doesn’t work. Get a fresh one in the game.', slow: 'Too many tries. Wait ten minutes.', net: 'No connection. Try again.', off: 'Codes aren’t open yet.',
       used: 'You used today’s code. The next one works in {h}.',
       soon: 'The game isn’t out yet. This is the test link, and the code right now is {code}.', again: 'Start the test over',
-      wheelTitle: 'Spin the wheel', wheelText: 'Every slice pays for your skin.', spin: 'Spin', odds: '{n} in 12',
-      won: '{n} skin points', wonPearls: '{n} Pearls', have: 'You have {n}. Your skin costs {c}.', payTitle: 'Your skin is ready', pay: 'Get my skin',
+      wheelTitle: 'Spin the wheel', wheelText: 'A skin costs {c}, and every slice pays for it.', spin: 'Spin', odds: '{n} in 12',
+      won: 'You won {n} points', wonPearls: 'You won {n} Pearls', have: 'Your skin costs {c}. You keep {k} for the next one.', payTitle: 'Your skin is ready', pay: 'Get my skin',
       ownTitle: 'Your skin is saved', ownText: '{n} left for next time.', done: 'Done',
       failed: 'That didn’t save. Nothing was spent.', close: 'Close', view: 'Your Minecraft skin in 3D'
     }
