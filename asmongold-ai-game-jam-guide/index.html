@@ -414,7 +414,7 @@ html{scroll-behavior:smooth;scroll-padding-top:5rem}
     box.hidden = !p; if (!p) return clearInterval(timer);
     var s = Math.floor((Date.parse(p[0]) - now) / 1000);
     name.textContent = p[1];
-    [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].forEach(function (v, k) { n[k].textContent = v; });
+    [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].forEach(function (v, k) { n[k].textContent = v; n[k].nextSibling.textContent = ['day', 'hour', 'minute', 'second'][k] + (v === 1 ? '' : 's'); });
   }
   var timer = setInterval(tick, 1000); tick();
 })();
