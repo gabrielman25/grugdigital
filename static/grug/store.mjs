@@ -81,7 +81,7 @@ const T = {
   '/ugc/#stuff': ['my-pieces', 'legacy', 'What you made before', 'The hair and accessories you saved on this phone.', 'saved', 'my stuff saved pieces mine library', { shots: 0 }],
   '/character/': ['wear', 'legacy', 'Try pieces on', 'Put your hair and accessories on a character.', 'try on, wear', 'wear try on character studio dress up avatar outfit', { name: 'Wear them' }]
 };
-const LEFT_OUT = /^(\/packs\/|\/research\/|\/gold\/|\/toolbox\/|\/wallet\/|https?:|\/mcskins\/#\/faq|\/asset-studio\/#)/;   // not tools
+const LEFT_OUT = /^(\/packs\/|\/research\/|\/asmongold-ai-game-jam-guide\/|\/gold\/|\/toolbox\/|\/wallet\/|https?:|\/mcskins\/#\/faq|\/asset-studio\/#)/;   // not tools
 const tidy = n => n.replace(/^Roblox (?=.*(Maker|faces|skyboxes))/i, '').replace(/ · WIP$/, '').replace(/^./, c => c.toUpperCase());
 
 /* every tool in the menu, once, as the store shows it. menu: window.GRUG_MENU.sections */

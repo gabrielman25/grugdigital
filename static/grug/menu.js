@@ -61,6 +61,7 @@
     { name: 'Games', icon: 'controller', accent: 'blue', links: [
       ['Games on itch.io', 'https://polysw.itch.io/', '/static/grug/menu-previews/games.webp']] },
     { name: 'Grug Research', icon: 'book', accent: 'lime', all: '/research/', links: [
+      ['AI Game Jam guide', '/asmongold-ai-game-jam-guide/', '/static/grug/menu-previews/research-jam.webp'],
       ['Google Trends research', '/research/market-opportunities/', '/static/grug/menu-previews/research-trends.webp'],
       ['Roblox face IDs', '/research/roblox-image-and-decal-ids/', '/static/grug/menu-previews/research-faces.webp'],
       ['Lobby graphics', '/research/lobby-graphics-retry/', '/static/grug/menu-previews/research-lobby.webp'],
