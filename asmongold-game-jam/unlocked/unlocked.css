@@ -20,3 +20,30 @@ html.pa-tabs body.un{padding-bottom:calc(var(--pa-tab) + var(--pa-in) + env(safe
 @media(max-width:760px){.un .jk-go{width:100%;max-width:22rem}.un-note{font-size:.95rem}}
 @media(max-height:620px){.un-chest{--w:clamp(5rem,22vh,9rem)}.un-note{display:none}}
 @media(prefers-reduced-motion:reduce){.un-in{animation:none}}
+
+/* the terms: the list scrolls on a small screen, the buttons never leave it */
+.un-ask{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:1.4rem;padding:1.2rem;overflow:hidden}
+.un-read{min-height:0;overflow-y:auto;width:min(100%,62rem);overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4A4D85 transparent}
+.un-ask h1{font:400 clamp(2.7rem,6vw,4.6rem)/.82 var(--pix);margin:0 0 1.4rem;text-align:center;color:var(--gold);text-wrap:balance}
+.un-ask ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.un-ask li{display:flex;gap:1.1rem;align-items:flex-start;padding:1.35rem;border-radius:1.1rem;background:#24264A}
+.un-ask li>i{flex:none;width:2.4rem;height:2.4rem;color:var(--gold)}.un-ask li>i svg,.un-ask li>svg{width:2.4rem;height:2.4rem;color:var(--gold);flex:none}
+.un-ask li b{display:block;font-size:1.4rem;line-height:1.15;letter-spacing:-.02em;color:var(--cream)}
+.un-ask li p{margin:.35rem 0 0;font-size:1.13rem;line-height:1.38;color:#E6E1F2}
+.un-ask li a{color:var(--gold)!important;text-decoration:underline;text-underline-offset:.16em;font-weight:700}
+.un-ask li img{display:block;width:min(100%,15rem);height:auto;margin-top:.8rem;border-radius:.6rem}
+.un-do{flex:none;width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.9rem 1.6rem}
+.un-do .jk-go{margin:0;min-width:15rem;justify-content:center;font-size:1.45rem}
+.un-do>a{padding:.7rem;color:var(--cream);font-weight:700;text-underline-offset:.16em}
+.un-do small{flex:0 0 100%;text-align:center;color:#CFCBE2;font-size:.95rem}
+@media(max-width:760px){
+  .un-ask{gap:.8rem;padding:.9rem 1.1rem .8rem}
+  .un-ask h1{font-size:clamp(2.2rem,10.4vw,3rem);margin:0 0 .8rem}
+  .un-ask ul{grid-template-columns:1fr;gap:.55rem}
+  .un-ask li{padding:.75rem .85rem;gap:.8rem;border-radius:.9rem}
+  .un-ask li>i,.un-ask li>i svg,.un-ask li>svg{width:1.7rem;height:1.7rem}
+  .un-ask li b{font-size:1.14rem}.un-ask li p{font-size:1rem;line-height:1.3;margin-top:.15rem}
+  .un-ask li img{width:10.5rem;margin-top:.5rem;border-radius:.4rem}
+  .un-do{gap:.3rem .8rem}.un-do .jk-go{flex:1;min-width:0;max-width:none;margin:0;min-height:3.3rem}
+  .un-do small{font-size:.85rem}
+}

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- The jam kit's one address, where its itch.io page sends people (the owner's call, December 31, 2026). Opening it unlocks the downloads in this
-     browser until the jam ends: static/pack-shack/jam-codes.js has the pass and the end, unlocked.js saves it and shows off what it opened.
+<!-- The jam kit's one address, where its itch.io page sends people (the owner's call, December 31, 2026). It shows the terms, and I accept unlocks the downloads in
+     this browser until the jam ends: static/pack-shack/jam-codes.js has the pass and the end, unlocked.js saves it and shows off what it opened.
      Pictures: src/jam/unlocked.py. -->
-<title>10,000+ models unlocked · Grug Digital</title>
-<meta name="description" content="One click opens 13,968 ready-made models for your game in the Asmongold AI Game Jam. Free until the jam ends.">
+<title>10,000+ free models for the Asmongold AI Game Jam · Grug Digital</title>
+<meta name="description" content="13,968 ready-made models for your game in the Asmongold AI Game Jam, free until the jam ends.">
 <link rel="canonical" href="https://grugdigital.com/asmongold-game-jam/unlocked/">
 <meta property="og:site_name" content="Grug Digital">
 <meta property="og:type" content="website">
@@ -43,6 +43,24 @@
   </div>
 </nav>
 <main class="un-stage">
+  <!-- the terms (the owner's words, January 1, 2027): nothing unlocks before "I accept". Keep them in step with terms in static/pack-shack/jam-codes.js, jam/README.md beside it
+       and the license on the kit's itch.io page. If what they allow changes, raise VERSION in jam-codes.js -->
+  <section class="un-ask" id="ask" aria-labelledby="ask-h" hidden>
+    <div class="un-read">
+      <h1 id="ask-h">Free for your jam game</h1>
+      <ul>
+        <li><i data-g-icon="trophy"></i><div><b>Only for the jam</b><p>Use them in a game you’re entering in Asmongold’s AI Game Jam.</p></div></li>
+        <li><i data-g-icon="controller"></i><div><b>Yours to keep in that game</b><p>Put them in during the jam, and they stay in that game for good.</p></div></li>
+        <li><i data-g-icon="cross"></i><div><b>Not for any other project</b><p>Taking them out for something else needs the <a href="https://polysw.itch.io/pack-shack-license" target="_blank" rel="noopener">$40 commercial license</a>. Don’t resell or share the files on their own.</p></div></li>
+        <li><i data-g-icon="image"></i><div><b>Credit Grug Digital</b><p>Put this image in your game’s itch.io description. <a href="/static/pack-shack/jam/grug-digital-credit.png" download>Download it</a></p><img src="/static/pack-shack/jam/grug-digital-credit.png" alt="3D assets by Grug Digital" width="1200" height="300"></div></li>
+      </ul>
+    </div>
+    <div class="un-do">
+      <button class="g-btn jk-go" id="yes" type="button">I accept</button>
+      <a id="no" href="/">No thanks</a>
+      <small>Not run or endorsed by Asmongold or the jam.</small>
+    </div>
+  </section>
   <canvas class="un-wall" aria-hidden="true"></canvas>
   <div class="un-mid">
     <div class="un-chest" aria-hidden="true"></div>

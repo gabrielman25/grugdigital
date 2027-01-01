@@ -1,4 +1,4 @@
-// The jam kit's one address. Opening it gives this browser the jam pass until the jam ends, then the chest opens and
+// The jam kit's one address. It shows the terms; "I accept" gives this browser the jam pass until the jam ends (once accepted, it isn't asked again), then the chest opens and
 // real models fly out of it and settle around the one button. Reduced motion gets the last picture at once.
 (() => {
   const KIT = 'https://polysw.itch.io/asmongold-ai-game-jam-kit', KEY = 'grug.packshack.license.v1', HOUR = 36e5;
@@ -18,6 +18,7 @@
     const had = read(), paid = good(had) && !jam.is(had.code);
     if (now >= jam.ended) return paid ? 'paid' : 'over';
     if (paid) return 'paid';   // a paid license is wider than the jam's: leave it
+    if (!jam.accepted()) return 'ask';
     try { localStorage.setItem(KEY, JSON.stringify({ code: jam.pass, hour: now })); } catch { return 'shut'; }
     return good(read()) ? 'open' : 'shut';
   }
@@ -104,8 +105,17 @@
     const t0 = performance.now(), step = (t) => { const k = clamp((t - t0) / 1500); el.textContent = Math.round(MODELS * ease(k)).toLocaleString('en-US'); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
   }
 
+  /* the terms: nothing is saved or opened until I accept. No thanks also takes back a pass from before there were terms */
+  function ask() {
+    const box = $('#ask'); box.hidden = false; mid.hidden = true; box.focus?.();
+    $('#no').onclick = () => { try { if (PackCodes.jam.is((JSON.parse(localStorage.getItem(KEY)) || {}).code || '')) localStorage.removeItem(KEY); } catch {} };
+    return new Promise((go) => { $('#yes').onclick = () => { const kept = PackCodes.jam.accept(); box.hidden = true; mid.hidden = false; scrollTo(0, 0); go(kept); }; });
+  }
+
   async function run() {
-    const got = enter(), pics = sheet.decode().catch(() => {});
+    let got = enter();
+    if (got === 'ask') got = await ask() ? enter() : 'shut';
+    const pics = sheet.decode().catch(() => {});
     if (got === 'open' || got === 'paid') {
       const until = ready && new Date(PackCodes.until({ code: PackCodes.jam.pass })).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/Chicago' });
       addEventListener('pointerdown', () => { skip = true; }, { once: true });
