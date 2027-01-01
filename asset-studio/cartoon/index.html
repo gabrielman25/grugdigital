@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/static/grug/grug.css">
 <link rel="stylesheet" href="maker.css">
 <script src="/static/grug/grug.js" defer></script>
+<script src="injury.js" defer></script>
 <script src="maker.js" defer></script>
 <script>addEventListener('click', e => { const b = e.target.closest?.('#dice,#get,#face'); if (b && !b.onclick) window.early = b.id; }, true);</script>
 </head>
@@ -25,6 +26,7 @@
 <main>
   <section class="view" id="view" aria-label="Character">
     <button class="round" id="face" type="button" title="Face: Neutral" aria-label="Face: Neutral"><i data-g-icon="eye"></i></button>
+    <div id="hurt"></div>
     <div class="moves" id="moves" role="group" aria-label="Moves"></div>
     <div class="flat"><div id="still"></div><p>Your browser can’t show 3D. Your picks and the download still work.</p></div>
     <p class="note" id="note" role="status"></p>

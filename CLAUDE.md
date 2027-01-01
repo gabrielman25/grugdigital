@@ -457,6 +457,14 @@ sliders, add it to the cart, and get everything as one zip of `.glb` files. No s
   build of this folder, run the two commands in `src/cats/site/README.md` to put them back.
 - The page fills the window (`overflow: hidden`), so the middleware's "Site directory" bar stays off it.
 
+## Injuries and falls in the two people makers (January 1, 2027, the owner's call)
+
+- **GrugSapiens** (`/asset-studio/characters/`): **Face > Injury** is the slider, and it stays on show in that row, never behind More. The download tab shows
+  **Injury: As shown / All levels** only for somebody who is hurt. **Moves > Falls** has **Toes** and **Fingers**, Random or Idle (`S.calm`, `CALM` in `core.js`);
+  saved animations follow them. A new build of that folder has to bring all of this along.
+- **The cartoony maker** (`/asset-studio/cartoon/`): the slider is `injury.js` (read the comment at its top), over the drawn injuries in `data/hurt-<head>.bin`, which
+  `src/cartoon/injury.py` takes out of the big head files. How the fuller creator takes it over: `src/cartoon/README.md`.
+
 ## Search and Google Images (`src/seo/`)
 
 Promotional images (game covers, character and building renders, game scenes, the logo, the share pictures) have
