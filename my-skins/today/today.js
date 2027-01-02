@@ -89,7 +89,7 @@ export async function mount(el, on = {}) {
     } catch (e) { console.error(e); early = null; dress(); small.textContent = 'Try again'; }
     if (shake) shake.cancel(); busy = false; if (early) setTimeout(() => { const b = box.lastElementChild; if (b && document.activeElement === document.body) b.focus({ preventScroll: true }); }, 60);
   };
-  const rise = all => {   // the buttons come up; the words too when they are new ones [...box.children].forEach((b, i) => play(b, [{ transform: 'translateY(14px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 90 + i * 70, easing: BOUNCE, fill: 'backwards' })); if (all) [small, big, left].forEach((t, i) => play(t, [{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: i * 45, fill: 'backwards' })); };
+  const rise = all => { [...box.children].forEach((b, i) => play(b, [{ transform: 'translateY(14px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 90 + i * 70, easing: BOUNCE, fill: 'backwards' })); if (all) [small, big, left].forEach((t, i) => play(t, [{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: i * 45, fill: 'backwards' })); };
   const skin = () => ({ kind: 'daily', ids: [kept.id], name: now.day.name, x8: kept.x8, x16: kept.x16 });
   async function keep() {
     if (busy) return; busy = true; feel('double');
