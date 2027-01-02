@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" data-g-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>Grug Digital</title>
+<!-- What is in the small window behind the Grug Digital extension's toolbar button. LIVE FOR EVERY INSTALLED COPY from 1.0: a change here reaches
+     everyone the next time they open it, with no new download. The extension's own part is only a frame (src/roblox-ext/popup.js) and the answers it
+     gives (src/roblox-ext/bridge.js). It also carries a copy of this folder, from the day it was built, for when the site can't be reached.
+     After a change: python3 src/roblox-ext/build.py. ui.js and render3d.js here are written by it. -->
+<link rel="stylesheet" href="/static/grug/grug.css?v=b6716381dd">
+<link rel="stylesheet" href="window.css?v=459293ca15">
+</head>
+<body class="g-root">
+
+<main class="view" id="home">
+  <header class="top">
+    <a class="g-btn go" href="https://grugdigital.com/" data-site="/" data-feel="tap" aria-label="Open grugdigital.com"><span data-g-logo="lockup"></span><i data-g-icon="arrow_up_right"></i></a>
+    <button class="g-btn" id="toNews" type="button" data-feel="tap"><i data-g-icon="megaphone"></i><span>News</span></button>
+    <button class="me" id="me" type="button" data-feel="tap" aria-label="You" title="You"><span class="face"></span></button>
+  </header>
+  <section class="today" id="today"><div class="g-pattern"></div><span class="gift"><i data-g-icon="gift"></i></span><div class="say"><small>Today’s skin</small><b></b></div><iframe title="Today’s skin" hidden></iframe></section>
+  <form class="make" id="make">
+    <button class="g-btn g-btn--primary" id="mine" type="button" data-feel="firm"><span class="face"></span><span>Make my skin</span></button>
+    <input class="g-input g-input--pill" name="u" aria-label="Roblox username" placeholder="Roblox username" maxlength="20" autocomplete="off" spellcheck="false" required>
+    <button class="g-btn g-btn--primary" id="makeU" data-feel="firm">Make</button>
+    <button class="g-btn g-btn--icon" id="else" type="button" data-feel="tick"></button>
+    <a class="g-btn g-btn--icon" data-find="shirts" data-feel="tap" aria-label="Find shirts on Roblox" title="Find shirts"><i data-g-icon="shirt"></i></a>
+    <a class="g-btn g-btn--icon" data-find="pants" data-feel="tap" aria-label="Find pants on Roblox" title="Find pants"><i data-g-icon="pants"></i></a>
+  </form>
+  <section class="skins">
+    <h2><b>My skins</b><span class="g-num" id="count"></span><button id="all" type="button" data-feel="tap">See all<i data-g-icon="arrow_right"></i></button></h2>
+    <div class="few" id="few"></div>
+  </section>
+  <a class="ad" id="ad" target="_blank" rel="noopener" data-feel="tap" hidden><img alt=""><span><b></b><em></em><small></small></span><i class="g-btn g-btn--primary"></i></a>
+</main>
+
+<section class="view" id="maker" hidden>
+  <header class="top"><button class="g-btn g-btn--icon back" type="button" data-feel="tick" aria-label="Back"><i data-g-icon="arrow_left"></i></button><b class="name">Minecraft skin</b></header>
+  <iframe title="Minecraft skin"></iframe>
+</section>
+
+<section class="view" id="news" hidden>
+  <header class="top"><button class="g-btn g-btn--icon back" type="button" data-feel="tick" aria-label="Back"><i data-g-icon="arrow_left"></i></button><b class="name">News</b></header>
+  <div class="list" id="list"></div>
+</section>
+
+<section class="view" id="you" hidden>
+  <header class="top"><button class="g-btn g-btn--icon back" type="button" data-feel="tick" aria-label="Back"><i data-g-icon="arrow_left"></i></button><b class="name">You</b></header>
+  <div class="card"><div class="g-pattern" data-g-pattern="mosaic"></div><img id="body" alt="" hidden><i class="nobody" data-g-icon="person"></i></div>
+  <form id="who"><input class="g-input g-input--pill" name="u" aria-label="Roblox username" placeholder="Roblox username" maxlength="20" autocomplete="off" spellcheck="false" required><button class="g-btn g-btn--ink" data-feel="firm">That’s me</button></form>
+  <p class="bad" id="bad" role="alert" hidden></p>
+  <div class="sets">
+    <label>My Roblox picture on Grug Digital<input class="g-switch" type="checkbox" id="showMe" data-feel="tick"></label>
+    <label>Skins in Roblox’s menu<input class="g-switch" type="checkbox" id="quick" data-feel="tick"></label>
+    <label>Grug Digital games and packs<input class="g-switch" type="checkbox" id="showGames" data-feel="tick"></label>
+  </div>
+  <p class="fine"><a href="https://grugdigital.com/privacy.html#extension" data-site="/privacy.html#extension">Privacy</a><span id="version"></span></p>
+</section>
+
+<script src="/static/grug/grug.js?v=f96ac040d3"></script>
+<script src="/static/grug/ext.js?v=08c2ef3c0d"></script>
+<script src="/my-skins/days.js?v=af71e9f87d"></script>
+<script src="render3d.js?v=f8fe5623d6"></script>
+<script src="ui.js?v=c3eb442e9f"></script>
+<script src="window.js?v=30d45c6ea2"></script>
+</body>
+</html>

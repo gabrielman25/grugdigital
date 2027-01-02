@@ -20,9 +20,9 @@ export async function mount(el, on = {}) {
   const picture = name => { icon.innerHTML = GRUG.icon(name); };
 
   function dress() {   // the card, as things stand
-    const s = !kept || kept.id !== now.id ? 'closed' : kept.state, next = s === 'kept' || s === 'gone', d = now.day;
+    const s = !kept || kept.id !== now.id ? 'closed' : kept.state, next = s === 'gone', d = now.day;   // the words are about what the picture shows: today's skin, or, once it is in the trash, tomorrow's
     el.dataset.gAccent = d.accent; $('.g-pattern').dataset.gPattern = d.pattern; el.dataset.s = s;
-    small.textContent = next ? 'Tomorrow' : 'Today’s skin'; big.textContent = next ? now.next.name : d.name; fit(); left.hidden = !next; clock();
+    small.textContent = next ? 'Tomorrow' : 'Today’s skin'; big.textContent = next ? now.next.name : d.name; fit(); left.hidden = !next && s !== 'kept'; clock();
     open.hidden = s !== 'closed'; open.setAttribute('aria-label', 'Open today’s skin: ' + d.name);
     box.replaceChildren(...(s === 'closed' ? [Object.assign(document.createElement('span'), { className: 'g-btn g-btn--ink', textContent: 'Open' })] :
       s === 'open' ? [only(button('', 'trash_can', 'g-btn--icon td-bin', 'leave', bin), 'Trash it'), button('Keep', 'heart', 'g-btn--ink', 'firm', keep)] :
@@ -33,7 +33,7 @@ export async function mount(el, on = {}) {
   const fit = () => big.style.setProperty('--k', Math.min(1, 7.6 / Math.max(...big.textContent.split(' ').map(w => w.length))));   // Wednesday is a long word
   function clock() {
     const t = GrugToday(); if (t.id !== now.id) { now = t; early = null; dress(); return; }
-    const m = Math.ceil(t.left / 60000); left.textContent = m >= 60 ? 'in ' + (m / 60 | 0) + ' h ' + m % 60 + ' min' : 'in ' + m + ' min';
+    const m = Math.ceil(t.left / 60000); left.textContent = (el.dataset.s === 'kept' ? 'Next one in ' : 'in ') + (m >= 60 ? (m / 60 | 0) + ' h ' + m % 60 + ' min' : m + ' min');
   }
 
   /* ---------- the character ---------- */

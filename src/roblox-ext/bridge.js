@@ -21,8 +21,20 @@
       window.dispatchEvent(new CustomEvent('grug:profile'));
     } catch (e) {}
   }
+  /* ---------- for the window behind the toolbar button only (skins/ext/window/ on the site, or the copy of it in here) ----------
+     That page can change any day and this file can't, so these are few and general. Any other page, or that page anywhere else, is refused. */
+  var HERE = location.protocol === 'chrome-extension:', UP = location.ancestorOrigins;
+  var ours = HERE || !!(UP && UP.length && UP[UP.length - 1] === 'chrome-extension://' + chrome.runtime.id && location.pathname.indexOf('/skins/ext/window/') === 0);
+  var win = {
+    state: function () { return Promise.all([get(['me', 'hideMe', 'hideQuick', 'hideGames', 'window']), send({ t: 'config' })]).then(function (a) { var o = a[0]; return { version: chrome.runtime.getManifest().version, me: o.me || null, hideMe: !!o.hideMe, hideQuick: !!o.hideQuick, hideGames: !!o.hideGames, box: o.window || {}, config: a[1] || null }; }); },
+    set: function (v) { var o = {}; Object.keys(v || {}).forEach(function (k) { if (/^hide(Me|Quick|Games)$/.test(k)) o[k] = !!v[k]; }); return set(o); },   // the three switches
+    box: function (v) { return get('window').then(function (o) { var b = Object.assign({}, o.window, v); if (JSON.stringify(b).length > 60000) throw new Error('too much'); return set({ window: JSON.parse(JSON.stringify(b)) }); }); },   // what the window remembers
+    fresh: function (v) { return send({ t: 'fresh', now: !!v }); },
+    download: function (v) { return send({ t: 'save', name: v && v.name, url: v && v.url }); },
+    go: function (v) { return send({ t: 'go', url: v && v.url, here: !!(v && v.here) }); }
+  };
   var mine = function () { return get(['me', 'hideMe']).then(function (o) { return o.me && o.me.head && !o.hideMe ? o.me : null; }); };
-  mine().then(wear).catch(function () {});
+  if (!HERE) mine().then(wear).catch(function () {});
   if (window.top === window) send({ t: 'fresh' });   // the background looks once every few hours whether the picture on Roblox changed
 
   // ---------- what a page may ask ----------
@@ -38,17 +50,18 @@
     keep: function (v) { var key = v && GrugUI.keep(v.skin, isKey(v.was) ? v.was : ''); if (!key) throw new Error('not a skin'); return key; },
     remove: function (k) { if (!isKey(k)) throw new Error('not a skin'); return get(k).then(function (o) { chrome.storage.local.remove(k); return o[k] || null; }); },
     restore: function (s) { if (!s || !isKey(s.key) || !GrugUI.ok(s)) throw new Error('not a skin'); var o = {}; o[s.key] = GrugUI.record(s, s.key, +s.at || Date.now()); return set(o); },
+    reload: function () { if (window.top !== window || location.pathname !== '/skins/') throw new Error('not here'); return send({ t: 'reload' }); },   // after Update there wrote the new files
     today: function (v) { if (!v) return get('today').then(function (o) { return o.today || null; }); var o = { today: day(v) }; return set(o).then(function () { return o.today; }); }
   };
   window.addEventListener('message', function (e) {
     var d = e.data; if (e.source !== window || !d || d.type !== 'grug-ask' || typeof d.id !== 'number') return;
     var answer = function (o) { o.type = 'grug-answer'; o.id = d.id; window.postMessage(o, location.origin); };
-    Promise.resolve().then(function () { if (!Object.prototype.hasOwnProperty.call(can, d.ask)) throw new Error('unknown'); return can[d.ask](d.value); })
+    Promise.resolve().then(function () { var l = d.win === true ? ours ? win : {} : can; if (!Object.prototype.hasOwnProperty.call(l, d.ask)) throw new Error('unknown'); return l[d.ask](d.value); })
       .then(function (v) { answer({ value: v === undefined ? null : v }); }, function (x) { answer({ error: String(x.message || x) }); });
   });
   chrome.storage.onChanged.addListener(function (ch) {
     var say = function (what) { window.postMessage({ type: 'grug-change', what: what }, location.origin); };
-    if (ch.me || ch.hideMe) mine().then(function (m) { wear(m); say('me'); });
+    if (ch.me || ch.hideMe) mine().then(function (m) { if (!HERE) wear(m); say('me'); });
     if (ch.today) say('today');
     if (Object.keys(ch).some(function (k) { return k.indexOf('skin:') === 0; })) say('skins');
   });

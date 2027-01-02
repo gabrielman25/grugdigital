@@ -46,18 +46,14 @@ function item(id) {
     })
     .catch(function () { return { error: 'offline' }; });
 }
-var played = { key: '', at: 0, list: [] };
-function games(ids) {   // what our own games are called and look like, for the toolbar button's window, from our server; kept ten minutes
-  var key = ids.join(',');
-  if (played.key === key && Date.now() - played.at < 10 * 60 * 1000) return Promise.resolve(played.list);
-  return fetch(GRUG_SITE + '/api/roblox?games=' + key, { credentials: 'omit' })
-    .then(function (r) { return r.json(); })
-    .then(function (d) {
-      var list = (d && Array.isArray(d.games) ? d.games : []).filter(function (g) { return /^\d{1,18}$/.test(g.id) && g.name && /^https:\/\/[a-z0-9.]+\.rbxcdn\.com\//.test(g.icon || ''); });
-      if (list.length) played = { key: key, at: Date.now(), list: list };
-      return list;
-    })
-    .catch(function () { return []; });
+/* a page opened from the window: in the tab being looked at when that is Roblox and so is the page, otherwise in a new one. Only these sites */
+var PLACES = /^(grugdigital\.com|www\.roblox\.com|polysw\.itch\.io|chromewebstore\.google\.com|discord\.gg|www\.youtube\.com|www\.instagram\.com|www\.minecraft\.net)$/;
+function go(url, here) {
+  var u; try { u = new URL(url); } catch (e) { return Promise.resolve(false); }
+  if (u.origin !== GRUG_SITE && !(u.protocol === 'https:' && PLACES.test(u.hostname))) return Promise.resolve(false);
+  return (here && u.hostname === 'www.roblox.com' ? chrome.tabs.query({ active: true, lastFocusedWindow: true }) : Promise.resolve([])).then(function (t) {
+    return t[0] && /^https:\/\/www\.roblox\.com\//.test(t[0].url || '') ? chrome.tabs.update(t[0].id, { url: u.href }) : chrome.tabs.create({ url: u.href });
+  }).then(function () { return true; }, function () { return false; });
 }
 // ---------- the Roblox profile picture, for the window and for grugdigital.com (bridge.js) ----------
 /* 'me' in storage: { id, name, display, head, body, at, from }. head and body are the pictures themselves (data addresses), so showing them asks nobody.
@@ -118,7 +114,8 @@ chrome.runtime.onMessage.addListener(function (m, sender, reply) {
   if (!m || typeof m.t !== 'string') return false;
   if (m.t === 'config') { config().then(reply); return true; }
   if (m.t === 'item' && /^\d{1,15}$/.test(String(m.id))) { item(String(m.id)).then(reply); return true; }
-  if (m.t === 'games' && Array.isArray(m.ids) && m.ids.length && m.ids.every(function (x) { return /^\d{1,18}$/.test(x); })) { games(m.ids.slice(0, 40)).then(reply); return true; }
+  if (m.t === 'go') { go(m.url, !!m.here).then(reply); return true; }
+  if (m.t === 'reload') { setTimeout(function () { chrome.runtime.reload(); }, 300); reply(true); return false; }   // Update on /skins/ put the new files in its folder
   if (m.t === 'me') { who().then(reply); return true; }
   if (m.t === 'fresh') { fresh(!!m.now).then(function (v) { reply(!!v); }); return true; }
   if (m.t === 'typed' && /^[A-Za-z0-9_]{3,20}$/.test(m.name)) { typed(m.name).then(reply); return true; }

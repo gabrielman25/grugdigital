@@ -3,7 +3,7 @@
 Grug Digital's own extension (the owner's call, January 1, 2027: "the official face of Grug Digital"). Until 0.6 it was called Grug Skins. **Its name and description keep the
 words "Roblox to Minecraft skin converter"**: that is what most people look for.
 
-**Behind the toolbar button** (`popup.*`), in the brand kit's look:
+**Behind the toolbar button**, a page of the site (`skins/ext/window/`), in the brand kit's look:
 
 - **Today's skin**: a present to open once a day, a Minecraft skin from the site's own generator, another one for everybody and another kind each day of the week. Keep it or trash it.
 - **Make my skin**, somebody else's by username, Find shirts, Find pants. The skin opens in the site's converter page.
@@ -33,6 +33,18 @@ grugdigital.com/skins/ has it in the bar on every screen ("Chrome extension"): a
 games and packs. The file is `static/roblox-ext/grug-skins-extension.zip`. **After any change to the extension, run `python3 src/roblox-ext/build.py`** and commit
 that zip with it: the build writes it there. The itch.io page has its own copy, uploaded by hand.
 
+## Updating: nobody should have to download again (the owner's call, January 2, 2027)
+
+**What changes by itself, for everyone with 1.0 or later, as soon as the site does:** the whole window (`skins/ext/window/`: layout, look, news, ads, switches), today's skin, the converter, My skins, and the settings in
+`skins/ext/config.json` (which buttons show on Roblox, where, and what they say). After a change in `skins/ext/window/` run `python3 src/roblox-ext/build.py`.
+The extension's own part is a frame (`popup.html`, `popup.js`) and the answers in `bridge.js`. `GrugExt.window(what, value)` is how the page asks: `state`, `set`, `box` (what the window remembers, any shape), `fresh`, `download`,
+`go`. Only that page inside this extension gets an answer. When the site can't be reached the window is `window.html`, the copy from the day it was built.
+
+**What needs a new version:** the code of the buttons on roblox.com (`content.js`), a new permission, a new kind of answer in `bridge.js`. Raise `version` in `manifest.json` and `extension.latest` in `skins/ext/config.json` together, and build. Then every
+copy since 0.3 shows **Update**, which opens `/skins/#update` (`skins/kit/ext-update.js`): the person picks the extension's folder, Chrome asks for a yes, and the new files are put in it. No download, and the skins stay. From 1.0 on the
+extension then starts again by itself, and the folder is remembered. Copies before 1.0 need the round arrow on chrome://extensions once. By hand it is the same: the new files over the old ones **in the same folder**. Another folder is another
+extension to Chrome, without the skins.
+
 ## How it works
 
 The extension is small on purpose: the converting is done by **grugdigital.com/skins/ext/**, shown in the panel, with
@@ -54,7 +66,7 @@ it, with no new version to download (that matters for a zip from itch.io, which 
   reaches every copy at once. The window shows the day's colour and a present until it is there.
 - **News** is `skins/ext/news.json`, four at most, newest first. Only what is live. The button counts the ones a person hasn't seen.
 - **Ads** come from `games` in `skins/ext/config.json` and from `static/grug/offers.json` (every asset pack with a picture; not the license, the tools or the patterns). A game about one time in three; never the same twice running.
-- `kit/` in the zip is the site's own `grug.css`, `grug.js` and `my-skins/days.js`, put in by `build.py`. No copy is kept here.
+- `kit/` and `window.*` in the zip are the site's own files, put in by `build.py`. `window.html` here and `ui.js` and `render3d.js` in `skins/ext/window/` are written by it too: never change those.
 - `render3d.js`: the 3D pictures of My skins. Written by `build.py` from `skins/experimental/heads/render3d.js`: change it there.
 - `manifest.json`: Manifest V3. Permissions: `storage`, `downloads` (saving skins); hosts: www.roblox.com (the buttons), users.roblox.com (who is signed in, who a typed name is), thumbnails.roblox.com and rbxcdn.com
   (the picture), grugdigital.com (what an item is, the converter, the daily skin, news, the bridge).
@@ -62,7 +74,12 @@ it, with no new version to download (that matters for a zip from itch.io, which 
   buttons need no lookup: a card's picture address names its type (`…/420/420/Shirt/…`, `Tshirt`, `Pants`). An item
   page is checked with `grugdigital.com/api/roblox?item=<id>`.
 - `background.js`: asks grugdigital.com what an item is, asks Roblox who is signed in and for their picture (again when it is three hours old), saves downloads.
-- `popup.html` / `.css` / `.js`: the toolbar button's window, 384 x 596, and shorter on a low screen.
+- `popup.html` / `popup.js`: the toolbar button's window, 384 x 596, and shorter on a low screen: a frame with the site's page in it.
+
+## For later: the Roblox avatar in 3D
+
+The owner wants tools that start from the visitor's own Roblox model. Checked on January 2, 2027: Roblox's address for it (`thumbnails.roblox.com/v1/users/avatar-3d`) answered "Invalid authentication data provided" without a sign-in,
+so it can't come from a typed name, and asking with the visitor's own sign-in is more than this extension does today. Nothing for it is in 1.0. With Update as it is, it can come in a later version.
 
 ## For our games: bringing the Roblox character
 
@@ -104,7 +121,7 @@ Not made by, affiliated with or endorsed by Roblox Corporation or Mojang / Micro
 ## Tested, version 1.0 (January 2, 2027)
 
 In Chrome 160 with the extension loaded, against stand-ins for Roblox's answers and a copy of the site on the same computer: the real window from the toolbar button, the present (open, keep, trash, bring back, each day of the week),
-Make my skin, news, the ads, the picture in the site's top bar, /my-skins/ on a computer and on a phone with and without the extension, the panel on a stand-in Roblox page. **Not tested yet:** the real roblox.com, signed in.
+Make my skin, news, the ads, the picture in the site's top bar, /my-skins/ on a computer and on a phone with and without the extension, the panel on a stand-in Roblox page. Update from 0.3, 0.4, 0.5 and 0.6 to 1.0, and from 1.0 to a made-up 1.0.9, with a real folder and Chrome's own question: the saved skin was still there each time. The window with the site out of reach. **Not tested yet:** the real roblox.com, signed in.
 
 ## Tested, version 0.1 (December 14, 2026)
 

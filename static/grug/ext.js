@@ -17,6 +17,8 @@
      GrugExt.name(username)     Promise: { me } or { error: 'name' | 'notfound' | 'roblox' }: that Roblox player's picture becomes the visitor's. Without the
                                 extension the picture is looked up by /api/roblox, which keeps nothing
      GrugExt.forget()           without the extension: the picture is taken off again
+     GrugExt.window(what, v)    only for the extension's own window (skins/ext/window/): every other page is refused. bridge.js says what it takes
+     GrugExt.reload()           only for Update on /skins/: the extension starts again, with the files that are in its folder now
      GrugExt.on(f)              f('me' | 'skins' | 'today') after any of them changed, in any tab or in the extension's window; f('ext') when it is turned on
    The Roblox picture is also in localStorage 'grug.profile.v1' → roblox, where the site's top bar reads it (menu.js) before anything is drawn. */
 (function () {
@@ -27,11 +29,11 @@
   var tell = function (what) { fs.slice().forEach(function (f) { try { f(what); } catch (e) { console.error(e); } }); };
 
   /* ---------- with the extension: notes to its bridge ---------- */
-  function ask(what, value) {
+  function ask(what, value, win) {
     return new Promise(function (ok, no) {
       var id = ++n, t = setTimeout(function () { delete waiting[id]; no(new Error('The extension did not answer')); }, 15000);
       waiting[id] = function (d) { clearTimeout(t); delete waiting[id]; d.error ? no(new Error(d.error)) : ok(d.value); };
-      window.postMessage({ type: 'grug-ask', id: id, ask: what, value: value }, location.origin);
+      window.postMessage({ type: 'grug-ask', id: id, ask: what, value: value, win: !!win }, location.origin);
     });
   }
   window.addEventListener('message', function (e) {
@@ -93,6 +95,8 @@
     restore: function (skin) { return call('restore', skin); },
     today: function (v) { return call('today', v); },
     name: function (u) { return call('name', u); },
+    window: function (what, v) { return has() ? ask(what, v, true) : Promise.reject(new Error('no extension')); },
+    reload: function () { return has() ? ask('reload') : Promise.reject(new Error('no extension')); },
     forget: function () { if (!has()) put(null); },
     on: function (f) { fs.push(f); return function () { fs = fs.filter(function (x) { return x !== f; }); }; }
   };

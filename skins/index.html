@@ -137,9 +137,11 @@ button{font:inherit;color:inherit}
 .extcard .g-btn{width:100%}.extcard .g-btn.is-done{--_bg:var(--g-surface-3);--_fg:var(--g-text)}
 .extcard ol{display:grid;gap:.6rem;margin:1.1rem 0;padding:0;list-style:none;counter-reset:n}.extcard li{display:flex;flex-wrap:wrap;align-items:center;gap:0 .35rem;position:relative;min-height:1.7rem;padding-left:2.4rem;counter-increment:n}
 .extcard li::before{content:counter(n);position:absolute;left:0;top:0;display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--g-surface-3);font-weight:800;font-size:var(--g-fs-sm)}
-#extgo{display:inline-flex;align-items:center;gap:.5rem;min-height:1.7rem;padding:0;border:0;background:none;cursor:pointer}#extgo span{padding:.25rem .6rem;border-radius:var(--g-r-pill);background:var(--g-surface-3);font-weight:700;font-size:var(--g-fs-xs)}
+.extgo{display:inline-flex;align-items:center;gap:.5rem;min-height:1.7rem;padding:0;border:0;background:none;cursor:pointer}.extgo span{padding:.25rem .6rem;border-radius:var(--g-r-pill);background:var(--g-surface-3);font-weight:700;font-size:var(--g-fs-xs)}
 .extcard p{margin:0;font-size:var(--g-fs-sm);line-height:1.4}.extcard .ext-pc{margin-bottom:.8rem;font-size:1rem}.ext-ad{color:var(--g-muted)}.ext-ad a{color:inherit}
-.extcard:not(.is-away) .ext-pc,.extcard.is-away .ext-get{display:none}
+.extcard:not(.is-away) .ext-pc,.extcard.is-away .ext-get,.extcard:not(.is-new) .ext-new,.extcard.is-new .ext-new~.ext-have,.extcard.is-new ol,.extcard.is-new .ext-get>a{display:none}
+.ext-new p{margin:.9rem 0 1rem;font-size:1rem}.ext-last .extgo{vertical-align:middle}
+.ext-have{min-height:2rem;margin:0 0 .7rem;padding:0;border:0;background:none;color:inherit;font:700 var(--g-fs-sm)/1.2 var(--g-font);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
 @media (max-width:860px){.ext{width:2.75rem;min-height:2.75rem;padding:0;justify-content:center}.ext span{display:none}}
 @media (max-width:500px){body .g-nav,body .g-nav .g-nav-links{gap:.5rem}body .g-nav>a>.g-logo{height:1.5rem}body .g-nav-links>a.g-btn--sm:not(.gm-chat){width:2.1rem;padding:0;gap:0;font-size:0}body .g-nav-links>a.g-btn--sm:not(.gm-chat) .g-icon{display:block;font-size:1rem}}   /* one more button in the bar here than on other pages: Gold is its icon alone, or the bar is wider than the phone */
 @media (max-width:340px){body .g-nav-links .gm-chat{display:none}}
@@ -400,10 +402,16 @@ body[data-step=look]:not(.busy) #hero,body[data-step=get] #hero{pointer-events:a
       <a class="g-btn g-btn--primary" href="/static/roblox-ext/grug-skins-extension.zip" download><i data-g-icon="arrow_down_to_line"></i>Download</a>
       <ol>
         <li>Unzip the file</li>
-        <li>Open <button type="button" id="extgo" aria-label="Copy chrome://extensions"><b>chrome://extensions</b><span>Copy</span></button></li>
+        <li>Open <button type="button" class="extgo" aria-label="Copy chrome://extensions"><b>chrome://extensions</b><span>Copy</span></button></li>
         <li>Turn on <b>Developer mode</b></li>
         <li>Press <b>Load unpacked</b> and pick the folder</li>
       </ol>
+      <div class="ext-new">
+        <button type="button" class="g-btn g-btn--primary" id="extup">Update</button>
+        <p class="ext-say" role="status">Pick the folder it is in. Your skins stay.</p>
+        <p class="ext-last" hidden>Last step: open <button type="button" class="extgo" aria-label="Copy chrome://extensions"><b>chrome://extensions</b><span>Copy</span></button> and press the round arrow on <b>Grug Skins</b>.</p>
+      </div>
+      <button type="button" class="ext-have">I have an older one</button>
     </div>
     <p class="ext-pc">It's for Chrome on a computer. Open grugdigital.com/skins there.</p>
     <p class="ext-ad">Its window also shows one of our own games or packs at a time. <a href="/privacy.html#extension">Privacy</a></p>
@@ -514,6 +522,7 @@ body[data-step=look]:not(.busy) #hero,body[data-step=get] #hero{pointer-events:a
 <script src="/static/grug/grug.js?v=f96ac040d3"></script>
 <script src="/static/grug/menu.js?v=c204cddb05" defer></script>
 <script src="/static/vendor/skinview3d-3.4.2.bundle.js"></script>
+<script src="/static/grug/ext.js?v=08c2ef3c0d"></script>
 <script src="/skins/visit.js"></script>
 <script src="/skins/after.js"></script>
 <script>window.GrugSurvey={on:false};   // no questions here any more (the owner's call, December 24, 2026): picks.js counts what people choose. /skins/classic/ still asks
@@ -545,7 +554,18 @@ function bad(i,words){
   function show(o){c.hidden=!o;b.setAttribute('aria-expanded',String(o));if(o)c.focus({preventScroll:true});}
   b.onclick=function(){show(c.hidden);};c.querySelector('.extx').onclick=function(){show(false);b.focus({preventScroll:true});};
   c.querySelector('.g-btn').onclick=function(){this.classList.add('is-done');};
-  $('extgo').onclick=function(){var s=this.querySelector('span'),say=function(w){s.textContent=w;};n.clipboard?n.clipboard.writeText('chrome://extensions').then(function(){say('Copied');},function(){say('Type it in');}):say('Type it in');};
+  /* #update: where "Update" in an older copy leads (skins/ext/config.json). The new files go over the old ones: another folder is another extension to Chrome, without the skins */
+  function renew(){c.classList.add('is-new');$('exth').textContent='Get the new version';}
+  import('/skins/kit/ext-update.js').then(function(U){   // no folder to pick in this browser: the steps with the download are all there is
+    if(!U.can){c.querySelector('.ext-have').hidden=true;c.classList.remove('is-new');if(location.hash==='#update')$('exth').textContent='Get the new version';renew=function(){};return;}
+    $('extup').onclick=async function(){var b2=this,say=c.querySelector('.ext-say');b2.disabled=true;
+      try{var r=await U.update();b2.hidden=true;$('exth').textContent=r.restarts?"You're up to date":'Almost there';say.hidden=!r.restarts;say.textContent='Version '+r.version+' is in. Your skins are still there.';c.querySelector('.ext-last').hidden=r.restarts;}
+      catch(e){if(e.name!=='AbortError')say.textContent=e.message==='notit'?"That isn't its folder. chrome://extensions shows which one it is, under Details.":e.message==='no'?'Chrome needs your yes to put the new files in.':"That didn't work. Try again in a minute.";}
+      b2.disabled=false;};
+  });
+  c.querySelector('.ext-have').onclick=function(){renew();c.focus({preventScroll:true});};
+  if(location.hash==='#update'){renew();show(true);}addEventListener('hashchange',function(){if(location.hash==='#update'){renew();show(true);}});
+  c.querySelectorAll('.extgo').forEach(function(g){g.onclick=function(){var s=this.querySelector('span'),say=function(w){s.textContent=w;};n.clipboard?n.clipboard.writeText('chrome://extensions').then(function(){say('Copied');},function(){say('Type it in');}):say('Type it in');};});
   addEventListener('pointerdown',function(e){if(!c.hidden&&!c.contains(e.target)&&!b.contains(e.target))show(false);},true);
   addEventListener('keydown',function(e){if(e.key==='Escape'&&!c.hidden){e.stopPropagation();show(false);b.focus({preventScroll:true});}},true);
 })();

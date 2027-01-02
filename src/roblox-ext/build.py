@@ -12,14 +12,14 @@ The settings are written once, in skins/ext/config.json (the live file on the si
 as the ones it starts with (less what only older copies read), with the brand kit and the days of the daily skin from the site (KIT). The 3D pictures of My skins are drawn by the site's skins/experimental/heads/render3d.js: this writes it
 into render3d.js here, as a plain script, so there is one source. Where that file is missing the copy here stays.
 """
-import argparse, json, re, shutil, sys, zipfile
+import argparse, hashlib, json, re, shutil, sys, zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LIVE = HERE.parents[1] / 'skins/ext/config.json'
-FILES = ['manifest.json', 'site.js', 'config.js', 'config.json', 'background.js', 'render3d.js', 'ui.js', 'content.js', 'bridge.js', 'popup.html', 'popup.css', 'popup.js',
+FILES = ['manifest.json', 'site.js', 'config.js', 'config.json', 'background.js', 'render3d.js', 'ui.js', 'content.js', 'bridge.js', 'popup.html', 'popup.js',
          'icons/16.png', 'icons/32.png', 'icons/48.png', 'icons/128.png']
-KIT = {'kit/grug.css': 'static/grug/grug.css', 'kit/grug.js': 'static/grug/grug.js', 'kit/days.js': 'my-skins/days.js'}   # the site's own files, as they are: no copy is kept here
+KIT = {'kit/grug.css': 'static/grug/grug.css', 'kit/grug.js': 'static/grug/grug.js', 'kit/days.js': 'my-skins/days.js', 'kit/ext.js': 'static/grug/ext.js', 'window.css': 'skins/ext/window/window.css', 'window.js': 'skins/ext/window/window.js', 'window.html': None}   # the site's own files, as they are: no copy is kept here
 SITE = 'https://grugdigital.com'
 PANEL = '/skins/ext/'
 DRAW = HERE.parents[1] / 'skins/experimental/heads/render3d.js'
@@ -38,6 +38,21 @@ if DRAW.exists():
     (HERE / 'render3d.js').write_text('/* Written by build.py from skins/experimental/heads/render3d.js. Change it there. */\n'
                                       'var Grug3D = (function () {\n\'use strict\';\n' + code + '\nreturn { render, body };\n})();\n')
 
+# the window's page on the site (skins/ext/window/) uses two files of the extension, and gets a ?v= on all of them so a browser never pairs a new page with an old copy
+WINDOW = HERE.parents[1] / 'skins/ext/window'
+for n in ('ui.js', 'render3d.js'):
+    (WINDOW / n).write_text(f'/* Written by src/roblox-ext/build.py from src/roblox-ext/{n}. Change it there. */\n' + (HERE / n).read_text())
+def stamped(m):
+    f = HERE.parents[1] / m[2][1:] if m[2][0] == '/' else WINDOW / m[2]
+    return f'{m[1]}="{m[2]}?v={hashlib.sha256(f.read_bytes()).hexdigest()[:10]}"'
+page = re.sub(r'\b(href|src)="((?:/static/|/my-skins/)?[\w/.-]+\.(?:css|js))(?:\?v=\w+)?"', stamped, (WINDOW / 'index.html').read_text())
+(WINDOW / 'index.html').write_text(page)
+# ... and the copy that goes in the extension, for when the site can't be reached
+own = re.sub(r'\?v=\w+', '', page).replace('/static/grug/', 'kit/').replace('/my-skins/days.js', 'kit/days.js').replace('<script src="window.js">', '<script src="site.js"></script>\n<script src="bridge.js"></script>\n<script src="window.js">')
+own = re.sub(r'<!-- What is in.*?-->\n', '', own, flags=re.S)
+assert not re.search(r'(?:href|src)="/(?!")', own.replace('data-site="/', '')), 'the window asks for a file the extension does not carry: add it to KIT'
+(HERE / 'window.html').write_text(own)
+
 json.loads(LIVE.read_text())   # stop here if it isn't JSON
 # "games" in the live file also says, for copies 0.3 to 0.5, where on Roblox's page a game goes (nowhere any more): not for this one
 text = re.sub(r'("most": \d+),\n(?:    "(?:pages|row|tile|picture|name|stats)": .*\n)+', r'\1\n', LIVE.read_text())
@@ -46,7 +61,7 @@ assert set(json.loads(text)['games']) == {'on', 'ids', 'tag', 'about', 'most'}, 
 (HERE / 'config.json').write_text(text)
 version = json.loads((HERE / 'manifest.json').read_text())['version']
 dist = HERE / 'dist'
-source = lambda n: HERE.parents[1] / KIT[n] if n in KIT else HERE / n
+source = lambda n: HERE.parents[1] / KIT[n] if KIT.get(n) else HERE / n
 
 if a.site:
     site = a.site.rstrip('/')
