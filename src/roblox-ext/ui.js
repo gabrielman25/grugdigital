@@ -40,7 +40,7 @@ var GrugUI = (function () {
     '.find{display:flex;gap:8px}.find .btn{flex:1;height:48px;font-size:14px}' +
     '.home .site{align-self:center;height:28px;flex:none;padding:0 12px;font-size:12px;background-color:transparent;color:var(--r-quiet)}' +
     '.mineTop{display:flex;align-items:center;margin-top:4px}.mineTop b{flex:1;font-size:16px;font-weight:700}.mineTop button{height:32px;padding:0 12px;font-size:12px}' +
-    '.few{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.few button{padding:4px 0;height:92px}.few canvas{height:84px}';
+    '.few{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.few button{padding:4px 0;height:92px;overflow:hidden}.few canvas{height:84px}';
 
   // ---------- the skins kept in this browser: one storage key each, 'skin:<what it was made from>' ----------
   var PNG = /^data:image\/png;base64,[A-Za-z0-9+\/=]{100,400000}$/, KINDS = { shirt: 'Shirt', tshirt: 'T-shirt', pants: 'Pants', outfit: 'Outfit' };

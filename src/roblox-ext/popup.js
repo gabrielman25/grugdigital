@@ -31,21 +31,30 @@
   var picked = null;   // drawn once each time the window opens: [{ id, name, icon }]
   async function games() {
     var G = C.games, box = $('play'), off = !G.on || kept.hideGames || !G.ids.length;
-    box.hidden = off || !picked || !picked.length;
+    show();
     if (off || picked) return;
     picked = [];
     var list = await ask({ t: 'games', ids: G.ids }) || [];
     if (list.length > 4) list = list.map(function (g) { return [Math.random(), g]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; });
     picked = list.slice(0, Math.min(G.most, 4));   // one row, so the window never scrolls
-    box.querySelector('b').textContent = G.tag; box.querySelector('p').textContent = G.about;
-    $('games').className = picked.length < 3 ? 'few' : '';
+    box.querySelector('b').textContent = G.tag; about(box.querySelector('p'), G.about);
+    $('games').className = picked.length < 3 ? 'wide' : '';
     picked.forEach(function (g) {
       var a = document.createElement('a'), img = document.createElement('img'), name = document.createElement('span'), go = document.createElement('i');
       a.href = 'https://www.roblox.com/games/' + g.id + '/'; a.target = '_blank'; a.rel = 'noopener'; a.title = g.name;
       img.src = g.icon; img.alt = ''; name.textContent = g.name; go.textContent = 'Play';
       a.append(img, name, go); $('games').appendChild(a);
     });
-    box.hidden = !picked.length || !!kept.hideGames || $('home').hidden;
+    off = !!kept.hideGames || $('home').hidden; show();
+    function show() {
+      box.hidden = off || !picked || !picked.length;
+      var site = $('home').querySelector('.site'); if (site) site.hidden = !box.hidden;   // the line under the heading links there too, and the window stays under Chrome's 600 pixels
+    }
+  }
+  function about(p, text) {   // the settings' words, with Grug Digital in them as the way to our site
+    var name = 'Grug Digital', at = text.indexOf(name), a = document.createElement('a');
+    a.href = GRUG_SITE + '/'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = name;
+    p.append(text.slice(0, at), a, text.slice(at + name.length));
   }
   $('back').innerHTML = GrugUI.ICON.back; $('back').onclick = home;
   frame.addEventListener('load', function () { try { frame.contentWindow.postMessage({ type: 'grug-ext', v: 3, look: look, show: showing }, GRUG_SITE); } catch (e) {} });
