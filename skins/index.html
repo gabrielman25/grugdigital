@@ -138,8 +138,8 @@ button{font:inherit;color:inherit}
 .extcard ol{display:grid;gap:.6rem;margin:1.1rem 0;padding:0;list-style:none;counter-reset:n}.extcard li{display:flex;flex-wrap:wrap;align-items:center;gap:0 .35rem;position:relative;min-height:1.7rem;padding-left:2.4rem;counter-increment:n}
 .extcard li::before{content:counter(n);position:absolute;left:0;top:0;display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--g-surface-3);font-weight:800;font-size:var(--g-fs-sm)}
 .extgo{display:inline-flex;align-items:center;gap:.5rem;min-height:1.7rem;padding:0;border:0;background:none;cursor:pointer}.extgo span{padding:.25rem .6rem;border-radius:var(--g-r-pill);background:var(--g-surface-3);font-weight:700;font-size:var(--g-fs-xs)}
-.extcard p{margin:0;font-size:var(--g-fs-sm);line-height:1.4}.extcard .ext-pc{margin-bottom:.8rem;font-size:1rem}.ext-ad{color:var(--g-muted)}.ext-ad a{color:inherit}
-.extcard:not(.is-away) .ext-pc,.extcard.is-away .ext-get,.extcard:not(.is-new) .ext-new,.extcard.is-new .ext-new~.ext-have,.extcard.is-new ol,.extcard.is-new .ext-get>a{display:none}
+.extcard p{margin:0;font-size:var(--g-fs-sm);line-height:1.4}.extcard .ext-pc{margin-bottom:.8rem;font-size:1rem;font-weight:700}.ext-ad{color:var(--g-muted)}.ext-ad a{color:inherit}
+.extcard:not(.is-away) .ext-phone,.extcard.is-away .ext-get,.extcard.is-away .ext-ad,.extcard.is-new .ext-pc,.extcard:not(.is-new) .ext-new,.extcard.is-new .ext-new~.ext-have,.extcard.is-new ol,.extcard.is-new .ext-get>a{display:none}
 .ext-new p{margin:.9rem 0 1rem;font-size:1rem}.ext-last .extgo{vertical-align:middle}
 .ext-have{min-height:2rem;margin:0 0 .7rem;padding:0;border:0;background:none;color:inherit;font:700 var(--g-fs-sm)/1.2 var(--g-font);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
 @media (max-width:860px){.ext{width:2.75rem;min-height:2.75rem;padding:0;justify-content:center}.ext span{display:none}}
@@ -398,6 +398,8 @@ body[data-step=look]:not(.busy) #hero,body[data-step=get] #hero{pointer-events:a
   <div class="extcard" id="extcard" role="dialog" aria-labelledby="exth" tabindex="-1" hidden>
     <button class="extx" type="button" aria-label="Close"><i data-g-icon="cross"></i></button>
     <h2 id="exth">Make skins right on Roblox</h2>
+    <p class="ext-pc">Needs Chrome on a computer.</p>
+    <a class="g-btn g-btn--primary ext-phone" href="/my-skins/">My skins</a>
     <div class="ext-get">
       <a class="g-btn g-btn--primary" href="/static/roblox-ext/grug-skins-extension.zip" download><i data-g-icon="arrow_down_to_line"></i>Download</a>
       <ol>
@@ -413,7 +415,6 @@ body[data-step=look]:not(.busy) #hero,body[data-step=get] #hero{pointer-events:a
       </div>
       <button type="button" class="ext-have">I have an older one</button>
     </div>
-    <p class="ext-pc">It's for Chrome on a computer. Open grugdigital.com/skins there.</p>
     <p class="ext-ad">Its window also shows one of our own games or packs at a time. <a href="/privacy.html#extension">Privacy</a></p>
   </div>
   <div class="g-nav-links">
@@ -553,11 +554,11 @@ function bad(i,words){
   c.classList.toggle('is-away',!can);
   function show(o){c.hidden=!o;b.setAttribute('aria-expanded',String(o));if(o)c.focus({preventScroll:true});}
   b.onclick=function(){show(c.hidden);};c.querySelector('.extx').onclick=function(){show(false);b.focus({preventScroll:true});};
-  c.querySelector('.g-btn').onclick=function(){this.classList.add('is-done');};
+  c.querySelector('.ext-get .g-btn').onclick=function(){this.classList.add('is-done');};
   /* #update: where "Update" in an older copy leads (skins/ext/config.json). The new files go over the old ones: another folder is another extension to Chrome, without the skins */
-  function renew(){c.classList.add('is-new');$('exth').textContent='Get the new version';}
+  function renew(){if(!can)return;c.classList.add('is-new');$('exth').textContent='Get the new version';}
   import('/skins/kit/ext-update.js').then(function(U){   // no folder to pick in this browser: the steps with the download are all there is
-    if(!U.can){c.querySelector('.ext-have').hidden=true;c.classList.remove('is-new');if(location.hash==='#update')$('exth').textContent='Get the new version';renew=function(){};return;}
+    if(!U.can){c.querySelector('.ext-have').hidden=true;c.classList.remove('is-new');if(can&&location.hash==='#update')$('exth').textContent='Get the new version';renew=function(){};return;}
     $('extup').onclick=async function(){var b2=this,say=c.querySelector('.ext-say');b2.disabled=true;
       try{var r=await U.update();b2.hidden=true;$('exth').textContent=r.restarts?"You're up to date":'Almost there';say.hidden=!r.restarts;say.textContent='Version '+r.version+' is in. Your skins are still there.';c.querySelector('.ext-last').hidden=r.restarts;}
       catch(e){if(e.name!=='AbortError')say.textContent=e.message==='notit'?"That isn't its folder. chrome://extensions shows which one it is, under Details.":e.message==='no'?'Chrome needs your yes to put the new files in.':"That didn't work. Try again in a minute.";}
