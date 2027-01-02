@@ -5,8 +5,6 @@
    - "Skins" in Roblox's top menu: the home view (ui.js), with Make my skin, Find shirts, Find pants and My skins. On a
      profile, a button next to Add Friend makes that player's skin.
      Where Roblox has no place for one, the same thing is a small button at the bottom right.
-   - in Charts, a few of Grug Digital's own games, each marked "Sponsored" with an (i) that says who and why (C.games: which ones and how many are
-     on the site). The switch for them is in the toolbar button.
    - whatever else the site asks for: buttons on any page that open a page of ours in the panel (C.buttons), and style
      rules (C.css). Never on the sign-in, settings and payment pages (PRIVATE).
    Each opens a panel on the right with the site's own page in it (GRUG_PANEL in site.js), which does the converting. The last shirt,
@@ -59,7 +57,6 @@
     '.grugmc-big:hover,.grugmc-player:hover{' + layer(T.hover) + '}.grugmc-big:active,.grugmc-player:active{' + layer(T.press) + '}' +
     '.grugmc-card:focus-visible,.grugmc-big:focus-visible,.grugmc-player:focus-visible{outline:2px solid ' + T.text + ';outline-offset:2px}' +
     '.grugmc-main{background-color:' + T.main + ';color:' + T.mainOn + '}' +
-    '.grugmc-tag{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 2px;color:' + T.soft + ';font:500 14px/20px ' + FONT + ';white-space:nowrap;cursor:pointer}.grugmc-tag svg{flex:none}' +
     '.grugmc-tight>li a{padding-left:10px!important;padding-right:10px!important}';
   (document.head || document.documentElement).appendChild(css);
 
@@ -207,66 +204,6 @@
   }
   function $open(b, id) { if (b.panel === 'home') openHome(); else frame({ on: location.pathname, id: id }, null, b.panel, b.label); }
 
-  // Grug's games in Charts. Where each one goes is drawn once a visit, so nothing jumps about while the page is open
-  var spread = null, gamesFor = '', gameList = [], hideGames = false;
-  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
-  function gameTiles(away) {
-    var G = C.games, on = !away && G.on && !hideGames && G.ids.length && onPage(G.pages, location.pathname);
-    if (!on) { document.querySelectorAll('.grugmc-game').forEach(function (e) { e.remove(); }); spread = null; return; }
-    var key = G.ids.join(',');
-    if (gamesFor !== key) { gamesFor = key; gameList = []; spread = null; ask({ t: 'games', ids: G.ids }).then(function (l) { if (gamesFor === key) { gameList = l || []; route(); } }); return; }
-    if (!gameList.length) return;
-    var rows = all(document, G.row).filter(function (r) { return r.offsetWidth && r.children.length > 3; });
-    if (!rows.length) return;
-    if (!spread) spread = shuffle(gameList.slice()).slice(0, G.most).map(function (g) { return { game: g, at: 2 + Math.floor(Math.random() * 4) }; });   // among the ones in view, never first
-    // one a row; a page that is a single long grid gets them further and further down it
-    spread.forEach(function (s, i) {
-      var row = rows[rows.length > 1 ? i : 0], at = rows.length > 1 ? s.at : s.at + i * 9;
-      if (!row || row.querySelector('.grugmc-game[data-g="' + s.game.id + '"]')) return;
-      var kids = Array.from(row.children).filter(function (k) { return !k.classList.contains('grugmc-game'); }), next = kids[at];
-      var like = all(row, G.tile).filter(function (t) { return !t.classList.contains('grugmc-game'); })[0], tile = next && like && gameTile(like, s.game);
-      if (tile) row.insertBefore(tile, next);
-    });
-  }
-  function gameTile(like, g) {   // one of the row's own tiles, copied, so it is whatever Roblox's tiles are today
-    var t = like.cloneNode(true), a = t.querySelector('a[href]'), img = one(t, C.games.picture), name = one(t, C.games.name), stats = one(t, C.games.stats);
-    if (!a || !img || !name || !stats) return null;
-    [t].concat(Array.from(t.querySelectorAll('*'))).forEach(function (e) { Array.from(e.attributes).forEach(function (x) { if (x.name === 'id' || /^data-/.test(x.name)) e.removeAttribute(x.name); }); });
-    t.classList.add('grugmc-game'); t.dataset.g = g.id;
-    a.href = 'https://www.roblox.com/games/' + g.id + '/'; a.removeAttribute('aria-hidden'); a.tabIndex = 0;
-    img.removeAttribute('srcset'); img.src = g.icon; img.alt = g.name;
-    name.textContent = g.name; name.title = g.name;
-    stats.textContent = ''; stats.appendChild(sponsored());
-    return t;
-  }
-
-  /* "Sponsored" and the (i) beside it, as Roblox shows it on its own sponsored tiles. Pointing at it (or tapping it, or
-     reaching it with the keyboard) opens a box like Roblox's that says it is Grug Digital's and why it is there. */
-  function sponsored() {
-    var s = document.createElement('span'); s.className = 'grugmc-tag'; s.tabIndex = 0; s.setAttribute('role', 'button'); s.setAttribute('aria-label', C.games.tag + '. ' + C.games.about);
-    s.innerHTML = '<span></span><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor"/><path d="M8 7.250v3.750" stroke="currentColor" stroke-width="1.200" stroke-linecap="round"/><circle cx="8" cy="5" r=".8" fill="currentColor"/></svg>';
-    s.firstChild.textContent = C.games.tag;
-    s.addEventListener('mouseenter', function () { tip(s); }); s.addEventListener('focus', function () { tip(s); });
-    s.addEventListener('mouseleave', tipAway); s.addEventListener('blur', tipAway);
-    s.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); tip(s); });
-    return s;
-  }
-  var tipT = 0;
-  function tip(by) {
-    mount(); clearTimeout(tipT);
-    var b = $('.tip'), i = by.lastChild.getBoundingClientRect();
-    b.querySelector('b').textContent = C.games.tag;
-    var p = b.querySelector('p'), word = 'our website', at = C.games.about.lastIndexOf(word), link = b.querySelector('a');
-    p.textContent = at < 0 ? C.games.about + ' ' : C.games.about.slice(0, at);
-    link = link || document.createElement('a'); link.href = C.games.contact; link.target = '_blank'; link.rel = 'noopener'; link.textContent = word;
-    p.appendChild(link); if (at >= 0) p.appendChild(document.createTextNode(C.games.about.slice(at + word.length)));
-    b.hidden = false;
-    var w = b.offsetWidth, h = b.offsetHeight, x = i.right + 4;   // right of the (i), or left of it at the edge of the window
-    if (x + w > innerWidth - 8) x = Math.max(8, i.left - w - 4);
-    b.style.left = x + 'px'; b.style.top = Math.max(8, Math.min(i.top - 8, innerHeight - h - 8)) + 'px';
-  }
-  function tipAway() { clearTimeout(tipT); tipT = setTimeout(function () { if (root) $('.tip').hidden = true; }, 180); }   // time to reach the link
-
   // ---------- the panel and the quick button, in a shadow root so Roblox's styles stay out ----------
   var root = null, $ = function (s) { return root.querySelector(s); };
   function mount() {
@@ -290,9 +227,7 @@
       '.fab{position:fixed;z-index:2147482999;gap:0;height:40px;padding:0 10px;border:1px solid var(--r-line);background-color:var(--r-raised);color:var(--r-text);font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.16)}' +
       '.fab span{max-width:0;overflow:hidden;opacity:0;line-height:1.3;transition:max-width .18s ease,opacity .18s ease,margin .18s ease}' +
       '.fab.wide span,.fab:hover span,.fab:focus-visible span{max-width:200px;opacity:1;margin:0 4px 0 8px}' +
-      '.tip{position:fixed;z-index:2147483001;width:232px;padding:10px;border:1px solid rgba(255,255,255,.14);border-radius:8px;background:#121215;color:#f7f7f8;font:500 12px/17px ' + FONT + ';box-shadow:0 4px 16px rgba(0,0,0,.3)}.tip b{display:block;margin-bottom:4px;font-weight:700}.tip p{margin:0}.tip a{color:inherit;text-decoration:underline}' +
       '</style>' +
-      '<div class="tip" role="tooltip" hidden><b></b><p></p></div>' +
       '<button class="fab" hidden>' + ICON.skin + '<span></span></button>' +
       '<section class="panel" hidden aria-label="Minecraft skin">' +
         '<div class="top"><button class="ib back" aria-label="Back" hidden>' + ICON.back + '</button><b>Grug Skins</b><button class="ib x" aria-label="Close">' + ICON.close + '</button></div>' +
@@ -301,8 +236,6 @@
         '<iframe title="Minecraft skin"></iframe>' +
         '<a class="btn slow" target="_blank" rel="noopener" hidden>Open on grugdigital.com</a>' +
       '</section>';
-    $('.tip').onmouseenter = function () { clearTimeout(tipT); }; $('.tip').onmouseleave = tipAway;
-    addEventListener('scroll', function () { if (root) $('.tip').hidden = true; }, { passive: true, capture: true });
     $('.x').onclick = close;
     $('.back').onclick = openHome;
     $('iframe').addEventListener('load', function () { try { this.contentWindow.postMessage({ type: 'grug-ext', v: 3, look: look(), show: showing }, GRUG_SITE); } catch (e) {} });
@@ -412,21 +345,20 @@
     else if (onPage(C.pages.mine, path)) want = { label: C.words.mine, wide: true, act: openMine };
     else want = inMenu ? null : { label: C.words.nav, wide: false, act: openHome };
     quick(); cards();
-    var away = PRIVATE.test(path); siteLook(away); siteButtons(away); gameTiles(away);
+    var away = PRIVATE.test(path); siteLook(away); siteButtons(away);
   }
   addEventListener('resize', function () { soon(); });
   var t = 0;
   function soon() { if (!t) t = setTimeout(function () { t = 0; route(); }, 300); }
-  Promise.all([ask({ t: 'config' }), store.get('hideQuick'), store.get('hideGames')]).then(function (a) {
+  Promise.all([ask({ t: 'config' }), store.get('hideQuick')]).then(function (a) {
     if (!a[0]) return;
-    C = a[0]; hideQuick = !!a[1]; hideGames = !!a[2]; route();
+    C = a[0]; hideQuick = !!a[1]; route();
     new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'href'] });
   });
   chrome.storage.onChanged.addListener(function (ch) {   // new settings from the site, or the popup's switch: no reload needed
     if (ch.config && ch.config.newValue) C = ch.config.newValue;
     if (ch.hideQuick) hideQuick = !!ch.hideQuick.newValue;
-    if (ch.hideGames) hideGames = !!ch.hideGames.newValue;
-    if (C && (ch.config || ch.hideQuick || ch.hideGames)) route();
+    if (C && (ch.config || ch.hideQuick)) route();
   });
   chrome.runtime.onMessage.addListener(function (m, s, reply) { if (m && m.t === 'me?') reply(signedIn()); });   // the toolbar button asks who is signed in here
 })();

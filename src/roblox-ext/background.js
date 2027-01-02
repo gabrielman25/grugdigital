@@ -47,7 +47,7 @@ function item(id) {
     .catch(function () { return { error: 'offline' }; });
 }
 var played = { key: '', at: 0, list: [] };
-function games(ids) {   // what the promoted games are called and look like, from our server; kept ten minutes
+function games(ids) {   // what our own games are called and look like, for the toolbar button's window, from our server; kept ten minutes
   var key = ids.join(',');
   if (played.key === key && Date.now() - played.at < 10 * 60 * 1000) return Promise.resolve(played.list);
   return fetch(GRUG_SITE + '/api/roblox?games=' + key, { credentials: 'omit' })

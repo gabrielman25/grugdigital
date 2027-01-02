@@ -16,12 +16,27 @@ label{display:flex;align-items:center;gap:8px;padding:0 16px 8px;font-size:12px;
 #set{padding-bottom:8px}
 label input{width:16px;height:16px;margin:0;accent-color:var(--r-main)}
 iframe{flex:1;width:100%;border:0}
+#play{padding:0 16px 12px}
+#play b{display:block;font-size:16px;font-weight:700}
+#play p{margin:0 0 8px;font-size:12px;color:var(--r-quiet)}
+#play p a{color:inherit}
+#games{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#games a{display:block;min-width:0;border-radius:8px;color:var(--r-text);text-decoration:none;font-size:12px;font-weight:600;line-height:16px}
+#games img{display:block;width:100%;aspect-ratio:1;border-radius:8px;object-fit:cover;background:var(--r-std)}
+#games span{display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#games i{display:none}
+#games.wide{grid-template-columns:1fr}
+#games.wide a{display:flex;align-items:center;gap:12px;padding:8px;background-color:var(--r-raised);font-size:14px}
+#games.wide img{flex:none;width:64px}
+#games.wide span{flex:1;margin:0;line-height:20px;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#games.wide i{display:block;flex:none;padding:8px 16px;border-radius:8px;background:#9BE338;color:#1F1A17;font-style:normal;font-weight:700}
 </style>
 </head>
 <body>
 <div class="top"><button class="ib" id="back" type="button" aria-label="Back" hidden></button><img src="icons/128.png" alt=""><b>Grug Skins</b><a class="btn" id="update" target="_blank" rel="noopener" hidden>Update</a></div>
 <div id="home"></div>
-<div id="set"><label><input type="checkbox" id="quick">Show Skins in Roblox’s menu</label><label><input type="checkbox" id="games">Show sponsored Grug games in Charts</label></div>
+<section id="play" hidden><b></b><p></p><div id="games"></div></section>
+<div id="set"><label><input type="checkbox" id="quick">Show Skins in Roblox’s menu</label><label><input type="checkbox" id="showGames">Show Grug Digital games</label></div>
 <iframe id="frame" title="Minecraft skin" hidden></iframe>
 <script src="site.js"></script>
 <script src="config.js"></script>
