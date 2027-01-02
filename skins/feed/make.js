@@ -8,9 +8,11 @@ import { Skin } from '../experimental/heads/core.js';
 import { drawHead, drawNeck } from '../experimental/heads/head/index.js';
 import { rng } from '../experimental/heads/color.js';
 const RED = '#c2412f';
-// a new one: its settings and its 128 x 128 picture (16x, as the converter starts with)
-export function fresh(seed) {
-  const o = randomOutfit(seed, { set: rng('kind-' + seed).weigh({ street: 8, medieval: 2 }) });
+// a new one: its settings and its 128 x 128 picture (16x, as the converter starts with). like: { set, tops } for one of a kind, which the
+// daily skin asks for (../../my-skins/days.js): the first of this seed's outfits with such a top
+export function fresh(seed, like) {
+  let o = randomOutfit(seed, { set: like ? like.set : rng('kind-' + seed).weigh({ street: 8, medieval: 2 }) });
+  for (let i = 1; like && i < 150 && !like.tops.includes(o.top.kind); i++) o = randomOutfit(seed + '-' + i, { set: like.set });
   if (o.head.iris === RED) o.head.iris = '#6b4022';
   if (o.head.beard === 'long') o.head.beard = 'full';   // it hangs down on the shirt, which the converter's catalog can't do
   // put together as the converter does it, so what is shown is what they get: the body, the head on it, and what hangs down from the neck only where nothing is raised

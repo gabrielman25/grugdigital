@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" data-g-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My skins · Grug Digital</title>
+<!-- seo: written by src/seo/seo_head.py (re-run it, don't edit by hand) -->
+<meta property="og:site_name" content="Grug Digital">
+<meta property="og:type" content="website">
+<meta property="og:title" content="My skins · A new Minecraft skin every day · Grug Digital">
+<meta property="og:description" content="Your Minecraft skins in one place, and a new one to open every day. Kept in this browser.">
+<meta property="og:url" content="https://grugdigital.com/my-skins/">
+<meta property="og:image" content="https://grugdigital.com/static/og/grug-digital-custom-avatars-and-free-games.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Grug Digital">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="My skins · A new Minecraft skin every day · Grug Digital">
+<meta name="twitter:description" content="Your Minecraft skins in one place, and a new one to open every day. Kept in this browser.">
+<meta name="twitter:image" content="https://grugdigital.com/static/og/grug-digital-custom-avatars-and-free-games.jpg">
+<meta name="twitter:image:alt" content="Grug Digital">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://grugdigital.com/#org","name":"Grug Digital","alternateName":"Grug","url":"https://grugdigital.com/","logo":{"@type":"ImageObject","url":"https://grugdigital.com/static/arcade/grug-digital-logo.png"},"sameAs":["https://www.youtube.com/@PolySwitchOfficial","https://www.instagram.com/grugdigital","https://discord.gg/3ENePvNGJy","https://polysw.itch.io/"]},{"@type":"WebPage","url":"https://grugdigital.com/my-skins/","name":"My skins · A new Minecraft skin every day · Grug Digital","isPartOf":{"@id":"https://grugdigital.com/#site"},"publisher":{"@id":"https://grugdigital.com/#org"}}]}</script>
+<!-- /seo -->
+<meta name="description" content="Your Minecraft skins in one place, and a new one to open every day. Kept in this browser.">
+<link rel="icon" href="/favicon.png">
+<link rel="canonical" href="https://grugdigital.com/my-skins/">
+<meta name="theme-color" content="#EFEFEF">
+<!-- My skins: the skins a visitor made or kept, today's skin, and their Roblox picture. "See all" in the Grug Digital extension opens it. With the extension
+     everything comes from it (static/grug/ext.js says how); without it, and on phones, it is kept in this browser. Nothing here is sent to a server, except a
+     typed Roblox username, to look up its picture. today/ is the daily skin's card, days.js its kinds, skins.js this page. -->
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="/static/grug/menu.css">
+<link rel="stylesheet" href="/my-skins/today/today.css">
+<link rel="stylesheet" href="/my-skins/skins.css">
+<script src="/static/grug/grug.js" defer></script>
+<script src="/static/grug/menu.js" defer></script>
+<script src="/static/grug/ext.js"></script>
+<script src="/my-skins/days.js"></script>
+<script type="module" src="/my-skins/skins.js"></script>
+</head>
+<body class="g-root">
+<nav class="g-nav" aria-label="Grug Digital">
+  <a href="/" aria-label="Grug Digital home"><span data-g-logo="lockup"></span></a>
+  <div class="g-nav-links">
+    <a class="g-btn g-btn--primary g-btn--sm" data-g-accent="purple" href="/gold/"><i data-g-icon="gem"></i>Gold</a>
+    <button class="gm-open" type="button" aria-label="Menu" aria-expanded="false" aria-controls="gmenu"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<main>
+  <div class="two">
+    <section class="you g-has-pattern" id="you" data-g-accent="lime" aria-label="You">
+      <div class="g-pattern" data-g-pattern="mosaic"></div>
+      <span class="face" id="face"></span>
+      <div class="who"><h1 id="name">You</h1>
+        <form id="form"><input class="g-input g-input--pill" name="u" aria-label="Roblox username" placeholder="Roblox name" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" required><button class="g-btn g-btn--ink" data-haptic="firm">That’s me</button></form>
+        <p id="bad" role="alert" hidden></p>
+        <button class="change" id="change" type="button" data-haptic="tick" hidden>Change</button>
+      </div>
+    </section>
+    <section id="today" aria-label="Today’s skin"></section>
+  </div>
+  <header class="bar"><h2>My skins</h2><nav id="tabs" aria-label="Kinds"></nav><a class="g-btn g-btn--primary" href="/skins/" data-haptic="tap"><i data-g-icon="plus"></i>Make a skin</a></header>
+  <div class="all" id="all"></div>
+</main>
+<dialog class="sheet" id="sheet" aria-label="Minecraft skin"><button class="g-btn g-btn--icon" type="button" aria-label="Close" data-haptic="tick"><i data-g-icon="cross"></i></button><iframe title="Minecraft skin"></iframe></dialog>
+</body>
+</html>

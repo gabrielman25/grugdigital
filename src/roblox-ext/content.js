@@ -1,4 +1,4 @@
-/* Grug Skins (Chrome extension) · on roblox.com, in Roblox's own look:
+/* Grug Digital (Chrome extension) · on roblox.com, in Roblox's own look:
    - a small button on every classic shirt, T-shirt and pants card, styled like Roblox's "3D" switch, which opens out to
      "Minecraft shirt" (or pants) when the card is pointed at; the same button, full width, under Add to cart on an item's
      own page;
@@ -230,7 +230,7 @@
       '</style>' +
       '<button class="fab" hidden>' + ICON.skin + '<span></span></button>' +
       '<section class="panel" hidden aria-label="Minecraft skin">' +
-        '<div class="top"><button class="ib back" aria-label="Back" hidden>' + ICON.back + '</button><b>Grug Skins</b><button class="ib x" aria-label="Close">' + ICON.close + '</button></div>' +
+        '<div class="top"><button class="ib back" aria-label="Back" hidden>' + ICON.back + '</button><b>Grug Digital</b><button class="ib x" aria-label="Close">' + ICON.close + '</button></div>' +
         '<div class="wear" hidden></div>' +
         '<div class="home" hidden></div>' +
         '<iframe title="Minecraft skin"></iframe>' +
@@ -238,9 +238,8 @@
       '</section>';
     $('.x').onclick = close;
     $('.back').onclick = openHome;
-    $('iframe').addEventListener('load', function () { try { this.contentWindow.postMessage({ type: 'grug-ext', v: 3, look: look(), show: showing }, GRUG_SITE); } catch (e) {} });
+    $('iframe').addEventListener('load', function () { if (this.src === 'about:blank') return; try { this.contentWindow.postMessage({ type: 'grug-ext', v: 3, look: look(), show: showing }, GRUG_SITE); } catch (e) {} });
     $('.panel').addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') close(); });   // Roblox's shortcuts stay out of the box
-    store.set('look', look());   // for the toolbar button and My skins
   }
   // Roblox's colours and font as they are on this page now, for the page in the panel to wear
   function look() {
@@ -266,7 +265,7 @@
   function open() { mount(); $('.panel').hidden = false; quick(); }
   var showing = null, kept = GrugUI.keeper();   // showing: a skin from My skins, for the page in the panel to show
   function frame(params, saved, page, title) {   // page: another page of ours than the skin maker, for C.buttons
-    open(); $('.top b').textContent = title || 'Grug Skins'; showing = GrugUI.card(saved); kept.start(saved);
+    open(); $('.top b').textContent = title || 'Grug Digital'; showing = GrugUI.card(saved); kept.start(saved);
     var url = (page ? GRUG_SITE + page : PANEL) + '?' + new URLSearchParams(params).toString();
     $('.panel').classList.remove('short');
     $('.home').hidden = true; $('.back').hidden = false; $('.slow').hidden = true; if (!params.item) $('.wear').hidden = true;
@@ -274,7 +273,7 @@
     clearTimeout(slow); slow = setTimeout(function () { if (saved) return; $('.slow').href = url; $('.slow').hidden = false; }, 12000);   // the page never said hello: offer it in a tab
   }
   async function openHome() {
-    open(); clearTimeout(slow); $('.top b').textContent = 'Grug Skins';
+    open(); clearTimeout(slow); $('.top b').textContent = 'Grug Digital';
     $('.panel').classList.add('short');
     $('iframe').hidden = true; $('iframe').src = 'about:blank'; $('.slow').hidden = true; $('.back').hidden = true; $('.wear').hidden = true; $('.home').hidden = false;
     var draw = function (me) {

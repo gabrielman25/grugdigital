@@ -149,9 +149,9 @@ def build_pages(G):
                         ('terms.html', '/terms.html', 'Terms of service · Grug Digital', OG['home'])]:
         P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=og, og_alt='Grug Digital', og_title=t, graph=[{'@type': 'WebPage', 'url': SITE + u, 'name': t, 'publisher': {'@id': SITE + '/#org'}}], images=[]))
     for f, u, t in [('gold/index.html', '/gold/', 'Grug Gold · More Pearls every day · Grug Digital'), ('toolbox/index.html', '/toolbox/', 'Free tools for making games · Grug Digital'),
-                    ('wallet/index.html', '/wallet/', 'Wallet · Grug Digital'),
+                    ('wallet/index.html', '/wallet/', 'Wallet · Grug Digital'), ('my-skins/index.html', '/my-skins/', 'My skins · A new Minecraft skin every day · Grug Digital'),
                     ('studio/index.html', '/studio/', 'Character Studio · Blocky avatars and Minecraft skins · Grug')]:
-        P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=OG['home'], og_alt='Grug Digital', og_title=t, lastmod='2026-12-07',
+        P.append(dict(file=f, url=SITE + u, title=None, desc=None, og=OG['home'], og_alt='Grug Digital', og_title=t, lastmod='2027-01-02' if u == '/my-skins/' else '2026-12-07',
                       graph=[{'@type': 'WebPage', 'url': SITE + u, 'name': t, 'isPartOf': {'@id': SITE + '/#site'}, 'publisher': {'@id': SITE + '/#org'}}], images=[]))
     P.append(roblox_to_minecraft())
     P.append(dict(sitemap_only=True, url=SITE + '/roblox-to-minecraft/convert/', images=[]))

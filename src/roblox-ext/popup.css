@@ -1,0 +1,90 @@
+/* Grug Digital (Chrome extension) · the toolbar button's window, in the brand kit (kit/, copied from the site by build.py). Chrome allows 800 x 600 at most:
+   it is 384 x 596, and nothing in it scrolls but the converter's own page. */
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+html,body{margin:0;width:384px;height:var(--h,596px);overflow:hidden;background:var(--g-bg)}
+body{position:relative;font-size:16px;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+button,a,input{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.view{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;padding:12px 14px 14px;background:var(--g-bg)}
+.view .g-btn{box-shadow:none;transition:transform .28s var(--g-ease-bounce),background-color .2s}
+.view .g-btn:hover{filter:none;transform:translateY(-2px)}
+.view .g-btn:active{transform:scale(.93);transition-duration:.08s}
+.top{flex:none;display:flex;align-items:center;gap:8px;height:44px}
+.top .g-btn{min-height:40px;padding:0 13px;font-size:15px}
+.top .back{width:40px;padding:0;margin-left:-2px}
+.top .name{font:800 22px/1 var(--g-font);letter-spacing:-.025em}
+.go{gap:8px;margin-right:auto}
+.go .g-logo{height:22px}
+#toNews.has{--_bg:var(--g-yellow);--_fg:var(--g-ink)}
+.me{flex:none;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}
+.face{flex:none;position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--g-lime);color:var(--g-ink);font-size:22px;transition:transform .3s var(--g-ease-bounce)}
+.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.me:hover .face{transform:scale(1.07)}.me:active .face{transform:scale(.93)}
+
+/* today's skin: the day's colour and a gift at once, then the card itself (the site's /my-skins/today/) over it */
+.today{flex:1 1 0;min-height:0;position:relative;isolation:isolate;overflow:hidden;border-radius:22px;background:var(--g-accent);color:var(--g-on-accent);--g-pattern-color:var(--g-on-accent);--g-pattern-alpha:.07}
+.today iframe{position:absolute;inset:0;z-index:2;width:100%;height:100%;border:0;opacity:0;transition:opacity .3s}
+.today.up iframe{opacity:1}
+.today .gift{position:absolute;right:0;top:0;bottom:0;width:48%;display:grid;place-items:center;font-size:120px;line-height:0}
+.today .say{position:absolute;left:6%;top:0;bottom:56px;width:56%;display:flex;flex-direction:column;justify-content:center}
+.today .say small{font:700 14px/1.2 var(--g-font)}
+.today .say b{font:900 40px/.9 var(--g-font);letter-spacing:-.035em;max-width:5.4em;margin-top:5px}
+.today.up .gift,.today.up .say{visibility:hidden}
+
+.make{flex:none;display:flex;gap:8px;margin:0;height:52px}
+.make .g-btn{min-height:52px;font-size:17px;font-weight:800;flex:none}
+.make .g-btn--icon{width:52px;font-size:20px}
+#mine,.make input{flex:1;min-width:0}
+#mine{justify-content:flex-start;padding:0 12px 0 6px;gap:9px;font-size:16px}
+#mine .face{width:40px;height:40px;background:var(--g-white);font-size:20px}
+.make input{min-height:52px;padding:0 18px;font-weight:600;-webkit-user-select:text;user-select:text}
+.make:not(.typing) input,.make:not(.typing) #makeU,.make.typing #mine,.make.typing [data-find]{display:none}
+.make.first #else{display:none}
+
+.skins{flex:none}
+.skins h2{display:flex;align-items:center;gap:7px;height:24px;margin:0 2px 8px;font:800 17px/1 var(--g-font);letter-spacing:-.02em}
+.skins h2 span{color:var(--g-muted)}
+.skins h2 button{margin-left:auto;display:flex;align-items:center;gap:5px;height:28px;padding:0 2px 0 8px;border:0;background:none;color:inherit;font:700 15px/1 var(--g-font);letter-spacing:-.01em;cursor:pointer}
+.skins h2 button i{transition:transform .28s var(--g-ease-bounce)}.skins h2 button:hover i{transform:translateX(4px)}
+.few{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.few>*{position:relative;height:88px;padding:0;border:0;border-radius:15px;overflow:hidden;background:var(--g-accent);color:var(--g-on-accent)}
+.few button{cursor:pointer;transition:transform .28s var(--g-ease-bounce)}
+.few canvas{position:absolute;left:50%;top:3px;width:106px;height:106px;margin-left:-53px;transition:transform .35s var(--g-ease-bounce)}
+.few button:hover{transform:translateY(-3px)}.few button:hover canvas{transform:scale(1.1)}.few button:active{transform:scale(.94)}
+.few span{display:grid;place-items:center;background:var(--g-surface-3);color:var(--g-line);font-size:26px}
+
+/* one of ours, a new one each time the window opens */
+.ad{flex:none;display:flex;align-items:center;gap:12px;height:76px;padding:7px 12px 7px 7px;border-radius:18px;background:var(--g-surface);color:inherit;text-decoration:none;transition:transform .28s var(--g-ease-bounce)}
+.ad:hover{transform:translateY(-2px)}.ad:active{transform:scale(.98)}
+.ad img{flex:none;width:96px;height:76px;object-fit:cover;border-radius:12px;background:var(--g-surface-3)}
+.ad{padding-top:0;padding-bottom:0;height:88px}.ad img{width:92px;height:74px}.ad.game img{width:74px}
+.ad span{flex:1;min-width:0}
+.ad b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 16px/1.15 var(--g-font);letter-spacing:-.02em}
+.ad em{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:2px;font:500 13px/1.18 var(--g-font);color:var(--g-text-2)}
+.ad small{display:block;margin-top:2px;font:600 12px/1.25 var(--g-font);color:var(--g-muted)}
+.ad .g-btn{flex:none;min-height:38px;padding:0 15px;font-size:15px;font-style:normal}
+
+#maker{padding-bottom:0}
+#maker iframe{flex:1;width:calc(100% + 28px);margin:-8px -14px 0;border:0}
+
+.list{flex:1;min-height:0;display:grid;grid-template-rows:repeat(4,1fr);gap:10px}
+.list a{min-height:0;display:flex;align-items:center;gap:14px;padding:8px 12px 8px 8px;border-radius:20px;background:var(--g-surface);color:inherit;text-decoration:none;transition:transform .28s var(--g-ease-bounce)}
+.list a:hover{transform:translateY(-3px)}.list a:active{transform:scale(.97)}
+.list .pic{flex:none;height:100%;aspect-ratio:1.28;border-radius:14px;overflow:hidden;background:var(--g-accent);color:var(--g-on-accent);display:grid;place-items:center;font-size:44px}
+.list img{width:100%;height:100%;object-fit:cover;display:block}
+.list b{display:block;font:800 19px/1.08 var(--g-font);letter-spacing:-.025em}
+.list small{display:block;margin-top:6px;font:600 13px/1.2 var(--g-font);color:var(--g-muted)}
+.list a>i{margin-left:auto;font-size:18px}
+
+#you .card{flex:1 1 0;min-height:0;position:relative;isolation:isolate;border-radius:22px;overflow:hidden;background:var(--g-lime);color:var(--g-ink);--g-pattern-color:var(--g-ink);--g-pattern-alpha:.06;display:grid;place-items:center}
+#you .card img{position:absolute;z-index:1;inset:8px 0 0;width:100%;height:calc(100% - 8px);object-fit:contain}
+#you .nobody{font-size:120px;position:relative;z-index:1}
+#you form{flex:none;display:flex;gap:8px;margin:0}
+#you form .g-input{min-height:46px;font-weight:600;-webkit-user-select:text;user-select:text}#you form .g-btn{min-height:46px}
+.bad{margin:-4px 6px 0;font:700 14px/1.2 var(--g-font);color:var(--g-orange-deep)}
+.sets{flex:none;border-radius:20px;background:var(--g-surface);padding:4px 16px}
+.sets label{display:flex;align-items:center;justify-content:space-between;gap:12px;height:46px;font:700 15px/1.1 var(--g-font);letter-spacing:-.01em;cursor:pointer}
+.fine{flex:none;display:flex;justify-content:space-between;margin:0 6px;font:600 13px/1 var(--g-font);color:var(--g-muted)}.fine a{color:inherit}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* a low screen, where Chrome gives the window less room */
+@media (max-height:560px){.few>*{height:66px}.few canvas{width:88px;height:88px;margin-left:-44px}.view{gap:9px}.make,.make .g-btn{height:46px;min-height:46px}.make .g-btn--icon{width:46px}#mine .face{width:36px;height:36px}.ad{height:72px}.ad img{width:76px;height:60px}.ad.game img{width:60px}.ad em{-webkit-line-clamp:1}.today .gift{font-size:96px}}

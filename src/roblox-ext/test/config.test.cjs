@@ -25,3 +25,8 @@ const g = copy(); g.cards.card = ['.new']; g.words.shirt = 'MC shirt'; const o =
 assert.deepStrictEqual([o.cards.card, o.words.shirt, o.cards.name], [['.new'], 'MC shirt', live.cards.name]);
 assert(C.newer('0.10.0', '0.9.9') && !C.newer('0.2.0', '0.2.0') && !C.newer('0.1.9', '0.2'));
 console.log('settings ok');
+// the news file: what the window takes as it is (popup.js, news)
+const N = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../skins/ext/news.json'), 'utf8')).news, root = path.join(__dirname, '../../..');
+assert(N.length >= 1 && new Set(N.map(n => n.id)).size === N.length);
+for (const n of N) { assert(/^[a-z0-9-]{1,60}$/.test(n.id) && /^\d{4}-\d\d-\d\d$/.test(n.date) && n.title && n.title.length <= 60, n.id); if (n.pic) assert(fs.existsSync(path.join(root, n.pic)), n.pic); if (n.url[0] === '/') assert(fs.existsSync(path.join(root, n.url, 'index.html')), n.url); else assert(/^https:\/\/(polysw\.itch\.io|www\.roblox\.com|discord\.gg|www\.youtube\.com)\//.test(n.url), n.url); }
+console.log('news ok');

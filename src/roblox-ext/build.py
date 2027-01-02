@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Packs the Grug Skins Chrome extension.
+"""Packs the Grug Digital Chrome extension (Grug Skins until 0.6: the zip keeps that name, people have links to it).
 
   python3 src/roblox-ext/build.py                 → src/roblox-ext/dist/grug-skins-extension.zip, and the same file in
                                                     static/roblox-ext/, where grugdigital.com/skins/ offers it
@@ -9,7 +9,7 @@
                                                   → the same, opening another panel page than /skins/ext/ (test builds only)
 
 The settings are written once, in skins/ext/config.json (the live file on the site). This copies them into the extension
-as the ones it starts with (less what only older copies read), and skins/ext/to-site.js (how a skin gets to the site's catalog). The 3D pictures of My skins are drawn by the site's skins/experimental/heads/render3d.js: this writes it
+as the ones it starts with (less what only older copies read), with the brand kit and the days of the daily skin from the site (KIT). The 3D pictures of My skins are drawn by the site's skins/experimental/heads/render3d.js: this writes it
 into render3d.js here, as a plain script, so there is one source. Where that file is missing the copy here stays.
 """
 import argparse, json, re, shutil, sys, zipfile
@@ -17,12 +17,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LIVE = HERE.parents[1] / 'skins/ext/config.json'
-FILES = ['manifest.json', 'site.js', 'config.js', 'config.json', 'background.js', 'render3d.js', 'ui.js', 'content.js', 'popup.html', 'popup.js',
-         'gallery.html', 'gallery.js', 'to-site.js',
+FILES = ['manifest.json', 'site.js', 'config.js', 'config.json', 'background.js', 'render3d.js', 'ui.js', 'content.js', 'bridge.js', 'popup.html', 'popup.css', 'popup.js',
          'icons/16.png', 'icons/32.png', 'icons/48.png', 'icons/128.png']
+KIT = {'kit/grug.css': 'static/grug/grug.css', 'kit/grug.js': 'static/grug/grug.js', 'kit/days.js': 'my-skins/days.js'}   # the site's own files, as they are: no copy is kept here
 SITE = 'https://grugdigital.com'
 PANEL = '/skins/ext/'
-SEND = HERE.parents[1] / 'skins/ext/to-site.js'
 DRAW = HERE.parents[1] / 'skins/experimental/heads/render3d.js'
 
 ap = argparse.ArgumentParser()
@@ -39,7 +38,6 @@ if DRAW.exists():
     (HERE / 'render3d.js').write_text('/* Written by build.py from skins/experimental/heads/render3d.js. Change it there. */\n'
                                       'var Grug3D = (function () {\n\'use strict\';\n' + code + '\nreturn { render, body };\n})();\n')
 
-shutil.copyfile(SEND, HERE / 'to-site.js')
 json.loads(LIVE.read_text())   # stop here if it isn't JSON
 # "games" in the live file also says, for copies 0.3 to 0.5, where on Roblox's page a game goes (nowhere any more): not for this one
 text = re.sub(r'("most": \d+),\n(?:    "(?:pages|row|tile|picture|name|stats)": .*\n)+', r'\1\n', LIVE.read_text())
@@ -48,6 +46,7 @@ assert set(json.loads(text)['games']) == {'on', 'ids', 'tag', 'about', 'most'}, 
 (HERE / 'config.json').write_text(text)
 version = json.loads((HERE / 'manifest.json').read_text())['version']
 dist = HERE / 'dist'
+source = lambda n: HERE.parents[1] / KIT[n] if n in KIT else HERE / n
 
 if a.site:
     site = a.site.rstrip('/')
@@ -55,22 +54,24 @@ if a.site:
         sys.exit('--site wants an address like https://branch.grugdigital.pages.dev')
     out = dist / 'test'
     shutil.rmtree(out, ignore_errors=True)
-    for f in FILES:
+    for f in [*FILES, *KIT]:
         (out / f).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(HERE / f, out / f)
+        shutil.copyfile(source(f), out / f)
     (out / 'site.js').write_text((out / 'site.js').read_text().replace(SITE, site).replace(f"'{PANEL}'", f"'{a.panel or PANEL}'"))
     m = json.loads((out / 'manifest.json').read_text())
     m['name'] += ' (test)'
     own = re.sub(r':\d+$', '', site) + '/*'   # a permission has no port
     m['host_permissions'] = [own if h.startswith(SITE) else h for h in m['host_permissions']]
+    for c in m['content_scripts']:
+        c['matches'] = [own if h.startswith(SITE) else h for h in c['matches']]
     (out / 'manifest.json').write_text(json.dumps(m, indent=2))
     print(out)
 else:
     dist.mkdir(exist_ok=True)
     z = dist / 'grug-skins-extension.zip'
     with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED) as f:
-        for n in FILES:
-            f.writestr(zipfile.ZipInfo(n, (2026, 1, 1, 0, 0, 0)), (HERE / n).read_bytes(), zipfile.ZIP_DEFLATED)
+        for n in [*FILES, *KIT]:
+            f.writestr(zipfile.ZipInfo(n, (2026, 1, 1, 0, 0, 0)), source(n).read_bytes(), zipfile.ZIP_DEFLATED)
     served = HERE.parents[1] / 'static/roblox-ext' / z.name
     served.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(z, served)

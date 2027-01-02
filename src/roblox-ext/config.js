@@ -1,4 +1,4 @@
-/* Grug Skins (Chrome extension) · the settings that say where things are on roblox.com: which addresses are which page,
+/* Grug Digital (Chrome extension) · the settings that say where things are on roblox.com: which addresses are which page,
    the selectors for cards and the Buy box, the button words, and an off switch per button.
    They come from grugdigital.com/skins/ext/config.json, so when Roblox changes its pages the fix is an edit to that file
    and every installed copy has it within the hour. config.json in this folder is the copy it starts with, and what it

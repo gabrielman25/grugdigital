@@ -37,7 +37,7 @@ looking good and working properly and using the same great format".
 | `static/grug/phone-app.css` | all of the phone look |
 | `static/grug/app.webmanifest`, `static/grug/app/` | the installed app: its name, **Grug Store** (the owner's call; the website stays Grug Digital), and icons. Keep `id` as it is, so installed copies update. A changed icon gets a new file name |
 | `static/grug/maker.css`, `maker.js` | the look of maker pages, phone and computer |
-| `static/grug/menu.js` | the menu. The store and Megan read the same list |
+| `static/grug/menu.js` | the menu, and the visitor's Roblox picture in the bar (it opens `/my-skins/`). The store and Megan read the same list |
 | `src/phone/` | the check |
 
 After a change to a phone-app file, a maker page or the kit: `python3 src/brand/stamp.py`. Without it, visitors keep an old copy for hours.

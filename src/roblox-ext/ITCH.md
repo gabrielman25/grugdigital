@@ -1,5 +1,8 @@
 # itch.io page (draft text)
 
+**Since 1.0 this no longer matches the extension.** Lines that need new words from Astra's trends research: the title (now "Grug Digital: Roblox to Minecraft Skin Converter"), the short description, "Our games", "Privacy", and new lines for the
+daily skin, the Roblox picture on grugdigital.com, My skins and the news.
+
 Save the page as a **Draft** first (Edit → Visibility & access → Draft), and publish it after a look.
 
 - **Title:** Grug Skins: Roblox to Minecraft (Chrome extension)

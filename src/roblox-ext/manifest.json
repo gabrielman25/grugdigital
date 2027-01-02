@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Grug Skins: Roblox to Minecraft",
-  "short_name": "Grug Skins",
-  "version": "0.6.0",
+  "name": "Grug Digital: Roblox to Minecraft Skin Converter",
+  "short_name": "Grug Digital",
+  "version": "1.0.0",
   "description": "Turn Roblox classic shirts, T-shirts, pants and whole outfits into Minecraft skins, with a head to match, right on roblox.com.",
-  "homepage_url": "https://grugdigital.com/skins/",
+  "homepage_url": "https://grugdigital.com/",
   "permissions": [
     "storage",
     "unlimitedStorage",
@@ -13,6 +13,8 @@
   "host_permissions": [
     "https://www.roblox.com/*",
     "https://users.roblox.com/*",
+    "https://thumbnails.roblox.com/*",
+    "https://*.rbxcdn.com/*",
     "https://grugdigital.com/*"
   ],
   "background": {
@@ -30,11 +32,22 @@
         "content.js"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://grugdigital.com/*"
+      ],
+      "js": [
+        "ui.js",
+        "bridge.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
     }
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Grug Skins"
+    "default_title": "Grug Digital"
   },
   "icons": {
     "16": "icons/16.png",

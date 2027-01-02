@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" data-g-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Today’s skin · Grug Digital</title>
+<!-- The daily skin's card by itself, for the top of the Grug Digital extension's window (src/roblox-ext/popup.js). LIVE FOR EVERY INSTALLED COPY: a change to
+     today.js reaches everyone at once. Messages: out grug-today { state } when it is drawn, grug-open { key } for "Use it". On the site itself the card is on /my-skins/. -->
+<link rel="stylesheet" href="/static/grug/grug.css">
+<link rel="stylesheet" href="today.css">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent!important}#card{position:absolute;inset:0;border-radius:0}</style>
+</head>
+<body class="g-root">
+<section id="card" aria-label="Today’s skin"></section>
+<script src="/static/grug/grug.js"></script>
+<script src="/static/grug/ext.js"></script>
+<script src="../days.js"></script>
+<script type="module">
+import { mount } from './today.js';
+const up = m => { if (parent !== window) parent.postMessage(m, '*'); };   // only that it is drawn, and a skin's key
+window.GRUG_FEEL = k => up({ type: 'grug-feel', k });
+await mount(document.getElementById('card'), { open: s => up({ type: 'grug-open', key: s.key }) });
+up({ type: 'grug-today', state: document.getElementById('card').dataset.s });
+</script>
+</body>
+</html>

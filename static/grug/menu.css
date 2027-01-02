@@ -65,6 +65,10 @@
   .gm-chat img{margin:0}
 }
 @media (max-width:640px){.g-nav-links .gm-chat{margin-left:0}}
+/* the visitor's own Roblox picture (menu.js, me) */
+.g-nav-links .gm-me.g-btn{flex:none;width:2.5rem;height:2.5rem;min-height:0;padding:0;overflow:hidden;--_bg:var(--g-lime);--_bd:transparent;transition:transform .28s var(--g-ease-bounce)}
+.g-nav-links .gm-me:hover{filter:none;transform:scale(1.08)}.g-nav-links .gm-me:active{transform:scale(.93)}
+.gm-me img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
 /* small phones: everything closer together, then Gold as its icon alone, so the menu button is never pushed off */
 @media (max-width:420px){
   .g-nav{gap:.5rem}

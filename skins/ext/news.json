@@ -1,0 +1,33 @@
+{
+ "about": "The news in the Grug Digital extension's window (src/roblox-ext/popup.js), newest first: the first four are shown, and the News button counts the ones a person hasn't seen. id: small letters, numbers and dashes, never used twice. title: 30 letters or so. pic: wide or square, from this site. url: this site, polysw.itch.io, www.roblox.com, discord.gg or www.youtube.com. A change here reaches every installed copy, with no new download. Only what is live.",
+ "news": [
+  {
+   "id": "book-restoration-simulator",
+   "date": "2027-01-01",
+   "title": "New game: Book Restoration Simulator",
+   "pic": "/static/grug/games/book-restoration-simulator.webp",
+   "url": "/book-restoration-simulator/"
+  },
+  {
+   "id": "minecraft-skin-renderer",
+   "date": "2027-01-01",
+   "title": "Pose and picture your Minecraft skin",
+   "pic": "/static/grug/experimental/minecraft-skin-renderer.webp",
+   "url": "/minecraft-skin-renderer/"
+  },
+  {
+   "id": "voxel-pet-maker",
+   "date": "2027-01-01",
+   "title": "Make your own voxel pet",
+   "pic": "/static/grug/experimental/voxel-pet-maker.webp",
+   "url": "/voxel-pet-maker/"
+  },
+  {
+   "id": "roblox-3d-shirt-maker",
+   "date": "2026-12-31",
+   "title": "Make a 3D shirt for Roblox",
+   "pic": "/static/grug/experimental/roblox-3d-shirt-maker.webp",
+   "url": "/roblox-3d-shirt-maker/"
+  }
+ ]
+}

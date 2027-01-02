@@ -1,6 +1,6 @@
 {
   "rev": 2,
-  "extension": { "latest": "0.6.0", "url": "https://grugdigital.com/skins/" },
+  "extension": { "latest": "1.0.0", "url": "https://grugdigital.com/skins/" },
   "on": { "quick": true, "cards": true, "item": true, "player": true, "nav": true },
   "pages": {
     "list": ["/catalog"],

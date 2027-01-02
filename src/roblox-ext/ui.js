@@ -1,9 +1,7 @@
-/* Grug Skins (Chrome extension) · what the panel on roblox.com, the toolbar button and the My skins page share: the look,
-   the home view (Make my skin, a username, Find shirts, Find pants, the last few skins), and the skins kept in this
-   browser.
+/* Grug Digital (Chrome extension) · the panel on roblox.com: its look and its home view (Make my skin, a username, Find shirts, Find pants, the last
+   few skins). And what everything shares (popup.js, bridge.js): the skins kept in this browser, and their 3D pictures.
    The look is Roblox's. Every colour is a --r-… name: on roblox.com they point at Roblox's own named colours, live
-   (T, below); elsewhere they are the values last seen there ('look' in storage), so the toolbar button and My skins are
-   dark when the player's Roblox is. */
+   (T, below); the toolbar button's window and the site wear the brand kit. */
 var GrugUI = (function () {
   'use strict';
   var FONT = '"Builder Sans","Helvetica Neue",Arial,sans-serif';
@@ -43,14 +41,16 @@ var GrugUI = (function () {
     '.few{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.few button{padding:4px 0;height:92px;overflow:hidden}.few canvas{height:84px}';
 
   // ---------- the skins kept in this browser: one storage key each, 'skin:<what it was made from>' ----------
-  var PNG = /^data:image\/png;base64,[A-Za-z0-9+\/=]{100,400000}$/, KINDS = { shirt: 'Shirt', tshirt: 'T-shirt', pants: 'Pants', outfit: 'Outfit' };
+  var PNG = /^data:image\/png;base64,[A-Za-z0-9+\/=]{100,400000}$/, KINDS = { shirt: 'Shirt', tshirt: 'T-shirt', pants: 'Pants', outfit: 'Outfit', daily: 'Daily skin' };
   function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
+  var ok = function (m) { return !!m && Object.prototype.hasOwnProperty.call(KINDS, m.kind) && PNG.test(m.x8) && PNG.test(m.x16) && Array.isArray(m.ids) && m.ids.some(function (x) { return /^\d{1,15}$/.test(x); }); };
+  var playerOf = function (m) { return /^[A-Za-z0-9_]{3,20}$/.test(m.user || '') ? m.user : ''; };
+  var record = function (m, key, at) { return { key: key, kind: m.kind, name: String(m.name || KINDS[m.kind]).slice(0, 200), user: playerOf(m), ids: m.ids.filter(function (x) { return /^\d{1,15}$/.test(x); }).slice(0, 3), x8: m.x8, x16: m.x16, at: at }; };
   function keep(m, was) {   // m: what the panel's page says it made. The same thing made again moves to the front; a player in new clothes is a new outfit. was: the key this one takes the place of. → its key
-    if (!m || !Object.prototype.hasOwnProperty.call(KINDS, m.kind) || !PNG.test(m.x8) || !PNG.test(m.x16) || !Array.isArray(m.ids)) return;
-    var ids = m.ids.filter(function (x) { return /^\d{1,15}$/.test(x); }).slice(0, 3), user = /^[A-Za-z0-9_]{3,20}$/.test(m.user || '') ? m.user : '';
-    if (!ids.length) return;
+    if (!ok(m)) return;
+    var ids = m.ids.filter(function (x) { return /^\d{1,15}$/.test(x); }).slice(0, 3), user = playerOf(m);
     var key = 'skin:' + (user ? 'u' + ids[0] + '-' + hash(m.x8) : 'i' + ids.slice().sort().join('-')), o = {};
-    o[key] = { key: key, kind: m.kind, name: String(m.name || KINDS[m.kind]).slice(0, 200), user: user, ids: ids, x8: m.x8, x16: m.x16, at: Date.now() };
+    o[key] = record(m, key, Date.now());
     try { chrome.storage.local.set(o); if (was && was !== key) chrome.storage.local.remove(was); } catch (e) {}
     return key;
   }
@@ -66,7 +66,7 @@ var GrugUI = (function () {
       try { chrome.storage.local.get(null, function (o) { ok(Object.keys(o || {}).filter(function (k) { return k.indexOf('skin:') === 0; }).map(function (k) { return o[k]; }).sort(function (a, b) { return b.at - a.at; })); }); } catch (e) { ok([]); }
     });
   }
-  var sub = function (s) { return s.user ? '@' + s.user : s.kind === 'outfit' ? 'Minecraft outfit' : 'Minecraft ' + (s.kind === 'pants' ? 'pants' : s.kind === 'tshirt' ? 'T-shirt' : 'shirt'); };
+  var sub = function (s) { return s.kind === 'daily' ? 'Daily skin' : s.user ? '@' + s.user : s.kind === 'outfit' ? 'Minecraft outfit' : 'Minecraft ' + (s.kind === 'pants' ? 'pants' : s.kind === 'tshirt' ? 'T-shirt' : 'shirt'); };
 
   /* the skin standing up in 3D, as the panel's page draws it where there is no WebGL (render3d.js, the site's own file). Each picture is drawn
      when it comes into view, one at a time, and kept: Map 'key, when, size' → canvas */
@@ -97,7 +97,7 @@ var GrugUI = (function () {
       '<form><input name="u" aria-label="Roblox username" placeholder="Roblox username" maxlength="20" autocomplete="off" spellcheck="false" required><button>Make skin</button></form>' +
       '<div class="find"><a class="btn" data-k="shirts">' + ICON.shirts + 'Find shirts</a><a class="btn" data-k="pants">' + ICON.pants + 'Find pants</a></div>' +
       '<div class="mineTop" hidden><b>My skins</b><button type="button">See all</button></div><div class="few"></div>' +
-      '<a class="btn site" href="https://grugdigital.com/" target="_blank" rel="noopener">Grug Digital</a>';
+      '<a class="btn site" href="https://grugdigital.com/" target="_blank" rel="noopener">grugdigital.com</a>';
     var mine = el.querySelector('.mine'), f = el.querySelector('form');
     if (state.me) { mine.hidden = false; mine.lastChild.textContent = state.mine; mine.title = state.me.name ? '@' + state.me.name : ''; mine.onclick = function () { on.make({ user: state.me.id }); }; }
     if (state.last) f.u.value = state.last;
@@ -114,25 +114,5 @@ var GrugUI = (function () {
     });
   }
 
-  // off roblox.com: wear the colours and font last seen there. → Promise of that look, to hand to the page in the frame
-  function wear() {
-    return new Promise(function (ok) {
-      chrome.storage.local.get('look', function (o) {
-        var look = o.look || {}, st = document.documentElement.style;
-        if (!o.look) Object.keys(NAMES).forEach(function (k) { look[k] = NAMES[k][1]; });
-        Object.keys(NAMES).forEach(function (k) { st.setProperty('--r-' + k, look[k] || NAMES[k][1]); });
-        ['500', '600', '700'].forEach(function (w) {
-          var file = { 500: 'Medium', 600: 'SemiBold', 700: 'Bold' }[w];
-          var u = (look.font && look.font[w]) || 'https://cdn.foundation.roblox.com/current/fonts/builder-sans/BuilderSans-' + file + '.woff2';
-          if (/^https:\/\/[a-z.]+\.(roblox|rbxcdn)\.com\/[^"\\]+$/.test(u)) { var f = new FontFace('Builder Sans', 'url("' + u + '")', { weight: w }); document.fonts.add(f); }
-        });
-        var s = document.createElement('style'); s.textContent = css + 'html,body{font:500 14px/1.4 ' + FONT + '}html{background:var(--r-panel);color:var(--r-text)}'; document.head.prepend(s);
-        // plain rgb() for the page in the frame, which takes nothing else
-        var probe = document.createElement('i'), out = { font: look.font || {} }; document.body.appendChild(probe);
-        Object.keys(NAMES).forEach(function (k) { probe.style.color = look[k] || NAMES[k][1]; out[k] = getComputedStyle(probe).color; }); probe.remove();
-        ok(out);
-      });
-    });
-  }
-  return { T: T, FONT: FONT, ICON: ICON, KINDS: KINDS, css: css, layer: layer, keep: keep, keeper: keeper, card: card, skins: skins, sub: sub, paint: paint, home: home, wear: wear };
+  return { T: T, FONT: FONT, ICON: ICON, KINDS: KINDS, css: css, layer: layer, ok: ok, record: record, keep: keep, keeper: keeper, card: card, skins: skins, sub: sub, paint: paint, home: home };
 })();

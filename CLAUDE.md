@@ -227,6 +227,10 @@ wide card (the Roblox skyboxes, the owner's call). `/roblox-skyboxes/` has its s
 dialogs: one screen, no page scroll, hardly any words. The comment at its top lists the pieces; `maker.js` beside it has the pills and tabs. After a change
 to a maker page or the kit run `python3 src/brand/stamp.py` (it gives the css and js a new `?v=`). First page: `/roblox-custom-chain-maker/`.
 
+**The Grug Digital extension and My skins** (January 2, 2027): the Chrome extension in `src/roblox-ext/` (read its README) is Grug Digital's own, and keeps the words "Roblox to Minecraft skin converter" in its name. `/my-skins/` is its
+"See all", a page of the site that also works without it: the visitor's skins, one to open every day, and their Roblox picture, which then stands in every storefront top bar (`me()` in `static/grug/menu.js`). Pages and games reach all
+of it through `window.GrugExt` (`static/grug/ext.js`), never another way. Its news is `skins/ext/news.json`: **add a line there when something goes live that Roblox players would want**. No server, and nothing about a visitor is sent.
+
 **The Voxel Pet Maker** (`/voxel-pet-maker/`, January 1, 2027, the owner's call: on the site and on the home page) is in **Experimental**. Its code is `src/voxel-pets/`,
 built into the page's `app.js`: change it there and read its README. Ten ready pets are free, everything else comes with the commercial license, like the cats in the Asset Studio.
 

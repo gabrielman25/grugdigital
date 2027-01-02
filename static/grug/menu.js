@@ -73,6 +73,7 @@
     { name: 'More', icon: 'star', accent: 'purple', links: [
       ['Grug Gold', '/gold/', '/static/grug/menu-previews/gold.webp'],
       ['All tools', '/toolbox/', '/static/grug/menu-previews/tools.webp'],
+      ['My skins', '/my-skins/', '/static/grug/menu-previews/my-skins.webp'],
       ['Wallet', '/wallet/', '/static/grug/menu-previews/wallet.webp'],
       ['Discord', 'https://discord.gg/3ENePvNGJy', '/static/grug/menu-previews/discord.webp'],
       ['itch.io', 'https://polysw.itch.io/', '/static/grug/menu-previews/itch.webp']] },
@@ -314,6 +315,18 @@
   function chat() {
     return '<a class="g-btn g-btn--ink g-btn--sm gm-chat" href="' + CHAT[1] + '" aria-label="' + CHAT[0] + '" title="' + CHAT[0] + '"><img src="' + CHAT[2] + '64.webp" srcset="' + CHAT[2] + '64.webp 2x, ' + CHAT[2] + '128.webp 4x" alt="" width="26" height="26"><b>' + CHAT[0] + '</b></a>';
   }
+  // the visitor's Roblox picture, before the menu button, once there is one: the Grug Digital extension puts it in this browser, or they type their
+  // name on /my-skins/ (static/grug/ext.js). It opens My skins
+  function me() {
+    var r = null; try { r = (JSON.parse(localStorage.getItem('grug.profile.v1') || 'null') || {}).roblox; } catch (e) {}
+    var pic = r && /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(r.head || '') ? r.head : '';
+    [].forEach.call(document.querySelectorAll('.g-nav-links'), function (bar) {
+      var open = bar.querySelector('.gm-open'), a = bar.querySelector('.gm-me'); if (!open) return;
+      if (!pic) { if (a) a.remove(); return; }
+      if (!a) { a = document.createElement('a'); a.className = 'g-btn gm-me'; a.href = '/my-skins/'; a.title = 'My skins'; a.setAttribute('aria-label', 'My skins'); a.appendChild(new Image()).alt = ''; bar.insertBefore(a, open); }
+      a.firstChild.src = pic;
+    });
+  }
   function wire() {
     [].forEach.call(document.querySelectorAll('.g-nav-links'), function (bar) {
       if (bar.querySelector('.gm-open') && !bar.querySelector('.gm-social')) {
@@ -321,6 +334,7 @@
         if (window.GRUG && GRUG.hydrate) GRUG.hydrate(bar);
       }
     });
+    me(); window.addEventListener('grug:profile', me); window.addEventListener('storage', function (e) { if (e.key === 'grug.profile.v1') me(); });
     if (location.pathname === '/roblox-custom-chain-maker/' && document.body.dataset.build === 'site') {
       import('/roblox-custom-chain-maker/experimental.js');
     }
