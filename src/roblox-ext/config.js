@@ -26,16 +26,15 @@ var GrugConfig = (function () {
   var roblox = function (v) { try { var u = new URL(v); return u.protocol === 'https:' && u.hostname === 'www.roblox.com' && v.length < 300 ? u.href : null; } catch (e) { return null; } };   // Find shirts, Find pants
   var px = function (v) { return typeof v === 'number' && v >= 0 && v <= 600 ? Math.round(v) : null; };
 
-  // the games put into Charts: Roblox place numbers, as in roblox.com/games/<number>/
+  // our own games in the toolbar button's window: Roblox place numbers, as in roblox.com/games/<number>/. The live file's "games" has more
+  // in it, for copies 0.3 to 0.5, which put them in Roblox's Charts: this version doesn't read that, and has nothing that could
   var gameValue = function (v, k) {
     if (k === 'on') return typeof v === 'boolean' ? v : null;
     if (k === 'most') return typeof v === 'number' && v >= 1 && v <= 12 ? Math.round(v) : null;
-    if (k === 'tag') return text(v, 28);                       // never empty: a game is always marked
-    if (k === 'about') return text(v, 400) && /Grug Digital/.test(v) && /extension/i.test(v) ? v : null;   // the box always says who, and why it's there
-    if (k === 'contact') return link(v);
+    if (k === 'tag') return text(v, 28);                       // the heading over them
+    if (k === 'about') return text(v, 400) && /Grug Digital/.test(v) && /extension/i.test(v) ? v : null;   // the line under it always says who, and why they're there
     if (k === 'ids') return Array.isArray(v) ? v.map(String).filter(function (x) { return /^\d{1,18}$/.test(x); }).slice(0, 40) : null;
-    if (k === 'pages') return list(v, path);
-    return list(v, selector);
+    return null;
   };
   // new buttons on any Roblox page, each opening a page of ours in the panel: { id, on, pages, at, where, look, label, panel }
   var buttons = function (v) {

@@ -34,6 +34,11 @@ skin turns in 3D right there. Download it at x8 (classic) or x16 (HD), for Java 
 
 Works in Chrome, Edge, Brave and Opera.
 
+### Our games
+
+The extension's own window, behind its toolbar button, shows a few Grug Digital Roblox games. Untick **Show Grug Digital games** there
+to hide them. It adds nothing to Roblox's Charts.
+
 ### Privacy
 
 The extension remembers only the last shirt and pants you made. To make a skin it sends the item's number or the

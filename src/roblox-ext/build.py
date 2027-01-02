@@ -9,7 +9,7 @@
                                                   → the same, opening another panel page than /skins/ext/ (test builds only)
 
 The settings are written once, in skins/ext/config.json (the live file on the site). This copies them into the extension
-as the ones it starts with, and skins/ext/to-site.js (how a skin gets to the site's catalog). The 3D pictures of My skins are drawn by the site's skins/experimental/heads/render3d.js: this writes it
+as the ones it starts with (less what only older copies read), and skins/ext/to-site.js (how a skin gets to the site's catalog). The 3D pictures of My skins are drawn by the site's skins/experimental/heads/render3d.js: this writes it
 into render3d.js here, as a plain script, so there is one source. Where that file is missing the copy here stays.
 """
 import argparse, json, re, shutil, sys, zipfile
@@ -41,7 +41,11 @@ if DRAW.exists():
 
 shutil.copyfile(SEND, HERE / 'to-site.js')
 json.loads(LIVE.read_text())   # stop here if it isn't JSON
-shutil.copyfile(LIVE, HERE / 'config.json')
+# "games" in the live file also says, for copies 0.3 to 0.5, where on Roblox's page a game goes (nowhere any more): not for this one
+text = re.sub(r'("most": \d+),\n(?:    "(?:pages|row|tile|picture|name|stats)": .*\n)+', r'\1\n', LIVE.read_text())
+text = re.sub(r'    "contact": .*\n', '', text)
+assert set(json.loads(text)['games']) == {'on', 'ids', 'tag', 'about', 'most'}, 'the "games" section of skins/ext/config.json changed shape'
+(HERE / 'config.json').write_text(text)
 version = json.loads((HERE / 'manifest.json').read_text())['version']
 dist = HERE / 'dist'
 

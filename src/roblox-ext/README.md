@@ -1,4 +1,4 @@
-# Grug Skins: Roblox to Minecraft (Chrome extension 0.5)
+# Grug Skins: Roblox to Minecraft (Chrome extension 0.6)
 
 Turns Roblox classic clothing and outfits into Minecraft skins right on roblox.com.
 
@@ -13,6 +13,8 @@ Turns Roblox classic clothing and outfits into Minecraft skins right on roblox.c
 - **My skins** keeps every skin made, with its head and accessories, and opens it again to change.
 - **Customize on Grug Digital** (in the panel) and **Customize** (on each of My skins, new in 0.5) open that skin in the big catalog on
   grugdigital.com/skins/, wearing the same clothes and head.
+- **Our Roblox games**, in the toolbar button's window only (new in 0.6): a picture, a name and Play for each, and a line that says whose they are
+  and why they're there. **Nothing of them goes into Roblox's own pages** (the owner's call, January 1, 2027): see "Our games" below.
 
 ## Install (for testing, or from the itch.io zip)
 
@@ -25,7 +27,7 @@ Works in Chrome, Edge, Brave and Opera (anything built on Chromium).
 
 ## Where people get it
 
-grugdigital.com/skins/ has it in the bar on every screen ("Chrome extension"): a card with the download, these steps and a line about the sponsored
+grugdigital.com/skins/ has it in the bar on every screen ("Chrome extension"): a card with the download, these steps and a line about our
 games. The file is `static/roblox-ext/grug-skins-extension.zip`. **After any change to the extension, run `python3 src/roblox-ext/build.py`** and commit
 that zip with it: the build writes it there. The itch.io page has its own copy, uploaded by hand.
 
@@ -58,12 +60,25 @@ it, with no new version to download (that matters for a zip from itch.io, which 
 If Roblox changes its pages and a button goes missing, the places to look are in `content.js`: `.item-card-container`
 (cards), `.item-card-thumb-container` (where the card button goes) and `.item-purchase-btns-container` (under Buy).
 
+## Our games
+
+Which ones is the `games` section of `skins/ext/config.json`, so a game is added or taken out with no new download: `on`, `ids` (the numbers from
+`roblox.com/games/<number>/`) and `most` (the window shows four at most, in one row, picked at random when there are more; one or two get a wide card).
+`tag` is the heading and `about` the line under it, which always names Grug Digital and the extension. Names and pictures come from
+`grugdigital.com/api/roblox?games=`. People turn them off with "Show Grug Digital games" in the window.
+
+**Versions 0.3 to 0.5 put these games in Roblox's Charts**, and those copies are still out there (a zip never updates itself). They go by the rest of the
+section: `pages` says which Roblox pages get games, and the others where on the page. So `pages` is `["/none"]` and the others `.grug-none`, which is nowhere,
+and every old copy stopped within about an hour. **Never change or remove those keys**: without them an old copy goes back to the Charts places
+it came with. `test/config.test.cjs` checks it. `extension.latest` is what makes their window show **Update**.
+
 ## Privacy
 
 The extension keeps the skins you made (with how their heads are set) and the last shirt, T-shirt and pants, in this browser. To make a skin it sends the
 item's number or the player's username or number to grugdigital.com, which works like grugdigital.com/skins/: each skin
 made is posted, with the Roblox username when there is one, to the Grug Digital staff's Discord so we can check it (see
-grugdigital.com/privacy.html). It doesn't read anything else on Roblox, and it never sees your Roblox password.
+grugdigital.com/privacy.html). Opening the toolbar button's window asks grugdigital.com for the
+names and pictures of our games, with nothing about the person. It doesn't read anything else on Roblox, and it never sees your Roblox password.
 
 Not made by, affiliated with or endorsed by Roblox Corporation or Mojang / Microsoft.
 
