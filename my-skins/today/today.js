@@ -89,19 +89,19 @@ export async function mount(el, on = {}) {
     } catch (e) { console.error(e); early = null; dress(); small.textContent = 'Try again'; }
     if (shake) shake.cancel(); busy = false; if (early) setTimeout(() => { const b = box.lastElementChild; if (b && document.activeElement === document.body) b.focus({ preventScroll: true }); }, 60);
   };
-  const rise = () => { [...box.children].forEach((b, i) => play(b, [{ transform: 'translateY(14px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 90 + i * 70, easing: BOUNCE, fill: 'backwards' })); [small, big, left].forEach((t, i) => play(t, [{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: i * 45, fill: 'backwards' })); };
+  const rise = all => {   // the buttons come up; the words too when they are new ones [...box.children].forEach((b, i) => play(b, [{ transform: 'translateY(14px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 90 + i * 70, easing: BOUNCE, fill: 'backwards' })); if (all) [small, big, left].forEach((t, i) => play(t, [{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: i * 45, fill: 'backwards' })); };
   const skin = () => ({ kind: 'daily', ids: [kept.id], name: now.day.name, x8: kept.x8, x16: kept.x16 });
   async function keep() {
     if (busy) return; busy = true; feel('double');
-    try { const key = await X.keep(skin()); await put({ state: 'kept', key }); dress(); act('cheer'); shower(); rise(); } catch (e) { console.error(e); }
+    try { const key = await X.keep(skin()); await put({ state: 'kept', key }); dress(); act('cheer'); shower(); rise(true); } catch (e) { console.error(e); }
     busy = false;
   }
   async function bin() {
     if (busy) return; busy = true; feel('leave');
-    try { await play($('canvas'), [{ transform: 'none', opacity: 1 }, { transform: 'scale(1.06)', opacity: 1, offset: .25 }, { transform: 'translateY(40%) scale(.1) rotate(-14deg)', opacity: 0 }], { duration: 460, easing: 'cubic-bezier(.5,0,.8,.5)' }); await put({ state: 'gone', key: '' }); dress(); play(icon, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: BOUNCE }); rise(); } catch (e) { console.error(e); }
+    try { await play($('canvas'), [{ transform: 'none', opacity: 1 }, { transform: 'scale(1.06)', opacity: 1, offset: .25 }, { transform: 'translateY(40%) scale(.1) rotate(-14deg)', opacity: 0 }], { duration: 460, easing: 'cubic-bezier(.5,0,.8,.5)' }); await put({ state: 'gone', key: '' }); dress(); play(icon, [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: BOUNCE }); rise(true); } catch (e) { console.error(e); }
     busy = false;
   }
-  async function back() { if (busy) return; busy = true; feel('tap'); try { await put({ state: 'open' }); dress(); act('land'); rise(); } catch (e) { console.error(e); } busy = false; }
+  async function back() { if (busy) return; busy = true; feel('tap'); try { await put({ state: 'open' }); dress(); act('land'); rise(true); } catch (e) { console.error(e); } busy = false; }
   function use() { feel('tap'); act('wave'); if (on.open) on.open({ key: kept.key, ...skin() }); }
 
   X.on(async what => { if (what !== 'today' || busy) return; const v = await X.today(); if (JSON.stringify(v) !== JSON.stringify(kept)) { kept = v; dress(); } });

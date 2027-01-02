@@ -19,7 +19,8 @@ main{max-width:72rem;margin:0 auto;padding:1.5rem clamp(1rem,3vw,2rem) 5rem}
 #tabs button{flex:none;min-height:2.5rem;padding:0 .95rem;border:0;border-radius:99px;background:none;color:var(--g-text-2);font:700 1rem/1 var(--g-font);letter-spacing:-.01em;cursor:pointer;transition:background-color .2s,transform .28s var(--g-ease-bounce)}
 #tabs button:hover{background:var(--g-hover)}#tabs button:active{transform:scale(.94)}
 #tabs button[aria-pressed=true]{background:var(--g-ink);color:var(--g-white)}
-.bar .g-btn{flex:none}
+.bar .g-btn{flex:none;margin-left:auto}
+.you:not(.has) h1{display:none}
 .all{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr));gap:1.4rem 1rem}
 .one{position:relative;min-width:0;transition:opacity .3s}
 .one .pic{position:relative;isolation:isolate;display:block;width:100%;aspect-ratio:1/1.08;padding:0;border:0;border-radius:1.25rem;overflow:hidden;background:var(--g-accent);--g-pattern-color:var(--g-on-accent);--g-pattern-alpha:.06;cursor:pointer;transition:transform .35s var(--g-ease-bounce)}
@@ -47,7 +48,7 @@ main{max-width:72rem;margin:0 auto;padding:1.5rem clamp(1rem,3vw,2rem) 5rem}
   #today{height:15rem;order:-1}
   .you{flex-direction:row;justify-content:flex-start;text-align:left;padding:.7rem .9rem;gap:.8rem}
   .face{width:3.6rem;height:3.6rem;font-size:1.7rem}
-  .who{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.who h1{flex:1;min-width:0;font-size:1.45rem}.who form{flex:1}.change{margin:0}.you:not(.has) h1{display:none}.who p{flex-basis:100%;margin:0}
+  .who{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.who h1{flex:1;min-width:0;font-size:1.45rem}.who form{flex:1}.change{margin:0}.who p{flex-basis:100%;margin:0}
   .bar{flex-wrap:wrap;gap:.7rem;margin:1.3rem 0 .9rem}.bar h2{flex:1;font-size:1.9rem}#tabs{order:3;flex:1 0 100%;margin:0 -1rem;padding:0 1rem}
   .all{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem .75rem}
 }

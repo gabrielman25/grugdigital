@@ -72,8 +72,8 @@ async function findUser(q) {
 /* username → user. Roblox's username lookup answers 429 to Cloudflare's shared addresses when it's busy, so: Cloudflare's
    edge cache first (a public name → id, kept a day; nothing about whoever asked), then the lookup, then the profile page's
    redirect (roblox.com/users/profile?username= → /users/<id>/profile), which is counted separately. */
-async function byName(name) {
-  const cache = typeof caches !== 'undefined' ? caches.default : null;
+async function byName(name, keep = true) {
+  const cache = keep && typeof caches !== 'undefined' ? caches.default : null;
   const K = 'https://grugdigital.com/__cache/roblox-user/' + name.toLowerCase();
   if (cache) { try { const hit = await cache.match(K); if (hit) return hit.json(); } catch (e) {} }
   let u;
@@ -225,13 +225,11 @@ export async function onRequestPost({request}) {
     if (typeof username !== 'string' || !NAME.test(username)) return bad();
   } catch {return bad()}
   try {
-    const safe = {cache:'no-store', redirect:'error', credentials:'omit',
-      referrerPolicy:'no-referrer', signal:AbortSignal.timeout(10500)};
-    const result = await rb('https://users.roblox.com/v1/usernames/users',
-      {usernames:[username],excludeBannedUsers:true},2,safe);
-    if (!Array.isArray(result?.data)) return reply({error:'roblox'},502);
-    if (!result.data.length) return reply({error:'notfound'});
-    const id = result.data[0]?.id;
+    // Cloudflare refuses redirect:'error', cache and credentials here, and then nothing is asked at all
+    const safe = {redirect:'manual', signal:AbortSignal.timeout(10500)};
+    const user = await byName(username, false);   // false: the name isn't kept anywhere
+    if (!user) return reply({error:'notfound'});
+    const id = user.id;
     if (!Number.isSafeInteger(id) || id <= 0) return reply({error:'roblox'},502);
     const picture = await rb('https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds='
       +id+'&size=420x420&format=Png&isCircular=false',undefined,2,safe);
